@@ -1,4 +1,3 @@
 The program runs:
     x is a new List of Number.
     The program prints x is containing "a".
-Note: expect: the item must be a Number

@@ -1,0 +1,2 @@
+tests/errors/mixed-logic.epp:2: error: 'and' and 'or' are mixed
+  hint: add parentheses to show which belongs together

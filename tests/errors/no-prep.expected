@@ -1,0 +1,2 @@
+tests/errors/no-prep.epp:3: error: expected 'at' but found '.'
+  hint: 'item' needs 'at' and a value here

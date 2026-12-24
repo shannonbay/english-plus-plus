@@ -1,0 +1,1 @@
+Runtime error at tests/failures/position-zero.epp, line 3: position 0 does not exist, because the length is 3

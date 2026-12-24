@@ -1,0 +1,2 @@
+tests/errors/filter-are.epp:3: error: expected 'are' but found 'is'
+  hint: write for example: the players that are victorious

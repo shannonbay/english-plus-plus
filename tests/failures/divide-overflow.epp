@@ -1,4 +1,3 @@
 The program runs:
     x is -1.
     The program prints -9223372036854775808 divided by x.
-Note: expect: line 3: the result does not fit

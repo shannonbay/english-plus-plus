@@ -1,0 +1,2 @@
+tests/errors/unknown-type.epp:1: error: nothing defines the type 'Dog'
+  hint: define it: A Dog has a Number called size.

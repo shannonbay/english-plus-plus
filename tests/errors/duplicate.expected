@@ -1,0 +1,2 @@
+tests/errors/duplicate.epp:3: error: this verb is already defined for these types
+  hint: the other definition of 'runs' is in tests/errors/duplicate.epp, line 1

@@ -1,0 +1,2 @@
+tests/errors/map-key-type.epp:2: error: a Truth cannot be the key of a map
+  hint: keys are Text or Number

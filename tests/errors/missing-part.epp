@@ -1,4 +1,3 @@
 A Point has a Number called x and a Number called y.
 The program runs:
     p is a new Point with x 1.
-Note: expect: a Point has: x, y

@@ -1,0 +1,2 @@
+tests/errors/sort-map.epp:3: error: only a list can be sorted, but this is a Map of Text to Number
+  hint: to sort a map, sort its keys: names is the keys of ages.

@@ -1,4 +1,3 @@
 The program runs:
     x is a new Map of Number to Number.
     The program prints the value of 4 in x.
-Note: expect: the map has no value for 4

@@ -1,0 +1,2 @@
+tests/errors/redeclare.epp:3: error: 'x' already exists
+  hint: write 'x becomes ...' to change it, or choose another name

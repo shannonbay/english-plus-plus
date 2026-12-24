@@ -1,0 +1,2 @@
+tests/errors/hyphen.epp:3: error: nothing is called 'x-1' here
+  hint: names may contain hyphens, so write 'minus' with spaces to subtract

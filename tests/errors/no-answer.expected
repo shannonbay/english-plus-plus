@@ -1,0 +1,2 @@
+tests/errors/no-answer.epp:1: error: 'size' can end without an answer
+  hint: make every path reach 'The answer is ...' or 'The program fails with ...'

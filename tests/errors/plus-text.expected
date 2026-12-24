@@ -1,0 +1,2 @@
+tests/errors/plus-text.epp:2: error: 'plus' adds numbers, but this is a Text
+  hint: write 'followed by' to join text

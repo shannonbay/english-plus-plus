@@ -1,0 +1,2 @@
+tests/errors/sort-noun.epp:3: error: nothing defines the noun 'colour'
+  hint: sort by a part of a thing or by a noun, for example: The program sorts words by length.

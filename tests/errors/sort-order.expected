@@ -1,0 +1,2 @@
+tests/errors/sort-order.epp:3: error: a Truth has no order
+  hint: sort by a Number or a Text, for example: The program sorts players by score.

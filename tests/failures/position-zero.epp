@@ -1,4 +1,3 @@
 The program runs:
     x is a new List of Number with 1, 2, 3.
     The item of x at 0 becomes 1.
-Note: expect: position 0 does not exist

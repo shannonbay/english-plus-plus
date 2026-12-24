@@ -2,4 +2,3 @@ The program runs:
     If true:
         x is 1.
     The program prints x.
-Note: expect: nothing is called 'x' here

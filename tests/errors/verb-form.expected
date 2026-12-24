@@ -1,0 +1,2 @@
+tests/errors/verb-form.epp:1: error: the verb 'print' must agree with its subject
+  hint: write it as in 'the program prints'

@@ -1,0 +1,2 @@
+tests/errors/two-word-part.epp:1: error: the name of a value must be one word
+  hint: join the words with a hyphen: unit-price

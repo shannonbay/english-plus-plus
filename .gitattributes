@@ -1,2 +1,3 @@
 *.epp text eol=lf
 *.expected text eol=lf
+tests/*.in -text

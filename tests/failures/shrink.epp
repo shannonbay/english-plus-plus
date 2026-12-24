@@ -1,4 +1,3 @@
 The program runs:
     x is a new List of Number.
     x shrinks to 5.
-Note: expect: cannot shrink to 5

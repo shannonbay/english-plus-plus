@@ -1,0 +1,2 @@
+tests/errors/global-call.epp:1: error: a global value cannot depend on your own definitions
+  hint: start with a simple value, and change it in 'The program runs:'

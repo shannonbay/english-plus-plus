@@ -1,0 +1,2 @@
+tests/errors/no-article.epp:2: error: a noun phrase needs an article
+  hint: write 'the length of ...'

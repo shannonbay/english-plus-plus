@@ -1,0 +1,2 @@
+tests/errors/missing-part.epp:3: error: this new Point is missing some parts
+  hint: a Point has: x, y

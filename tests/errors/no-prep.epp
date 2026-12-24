@@ -1,4 +1,3 @@
 The program runs:
     x is a new List of Number.
     The program prints the item of x.
-Note: expect: 'item' needs 'at'

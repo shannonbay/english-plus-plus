@@ -1,0 +1,2 @@
+tests/errors/indent.epp:3: error: this sentence is indented too far
+  hint: align it with the sentence above it

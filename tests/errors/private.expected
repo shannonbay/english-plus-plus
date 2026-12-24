@@ -1,0 +1,2 @@
+tests/errors/private.epp:2: error: 'raw-word' is private to the runtime
+  hint: names may not begin with 'raw-'

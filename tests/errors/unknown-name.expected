@@ -1,0 +1,2 @@
+tests/errors/unknown-name.epp:2: error: nothing is called 'y' here
+  hint: introduce it first: y is 0.

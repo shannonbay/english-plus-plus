@@ -1,0 +1,2 @@
+tests/errors/no-period.epp:3: error: expected '.' but found 'The'
+  hint: every sentence ends with a period; put parentheses around a nested expression

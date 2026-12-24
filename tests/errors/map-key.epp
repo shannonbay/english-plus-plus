@@ -1,4 +1,3 @@
 The program runs:
     x is a new Map of Text to Number.
     The value of 1 in x becomes 2.
-Note: expect: the key must be a Text, but this is a Number

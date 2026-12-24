@@ -1,0 +1,2 @@
+tests/errors/map-key.epp:3: error: the key must be a Text, but this is a Number
+  hint: convert it: the text of value

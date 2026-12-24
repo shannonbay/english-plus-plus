@@ -1,0 +1,2 @@
+tests/errors/filter-bare.epp:3: error: 'that are' chooses items of a list, but this is a Number
+  hint: write 'the' before the list, as in 'the length of the players that are ready', or put parentheses around it

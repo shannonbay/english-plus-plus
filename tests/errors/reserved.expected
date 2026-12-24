@@ -1,0 +1,2 @@
+tests/errors/reserved.epp:2: error: 'to' cannot name a value
+  hint: this word is part of the grammar, so choose another

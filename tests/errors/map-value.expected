@@ -1,0 +1,2 @@
+tests/errors/map-value.epp:3: error: expected 'in' but found 'at'
+  hint: 'value' needs 'in' and a value here

@@ -1,0 +1,2 @@
+tests/errors/symbol.epp:2: error: this symbol is not part of English++
+  hint: write 'plus' for numbers, or 'followed by' to join text

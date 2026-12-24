@@ -1,0 +1,2 @@
+tests/errors/unknown-verb.epp:2: error: nothing defines: the program prints List of Number
+  hint: these exist: the program prints Text; the program prints Number; the program prints Truth

@@ -1,0 +1,2 @@
+tests/errors/scope.epp:4: error: nothing is called 'x' here
+  hint: introduce it first: x is 0.

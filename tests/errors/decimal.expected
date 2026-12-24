@@ -1,0 +1,2 @@
+tests/errors/decimal.epp:2: error: a Number must be whole
+  hint: scale the value, for example count cents instead of dollars
