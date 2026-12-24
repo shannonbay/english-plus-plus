@@ -1,0 +1,43 @@
+Note: Makes far more objects than are kept, so that memory must be reclaimed, and checks what is kept.
+
+A Tree has a Number called value and a List of Tree called branches.
+
+The tree of a Number called depth from a Number called value is a Tree:
+    result is a new Tree with value value, branches a new List of Tree.
+    If depth is greater than 0:
+        For each i from 1 to 3:
+            The branches of result gains the tree of (depth minus 1) from (value times 3 plus i).
+    The answer is result.
+
+The sum of a Tree called tree is a Number:
+    total is the value of tree.
+    For each branch in the branches of tree:
+        total becomes total plus the sum of branch.
+    The answer is total.
+
+The program runs:
+    Note: One tree lives through everything.
+    kept is the tree of 6 from 0.
+    names is a new Map of Text to Text.
+    good is true.
+    For each round from 1 to 60:
+        other is the tree of 6 from round.
+        If the sum of other is not the sum of (the tree of 6 from round):
+            good becomes false.
+        key is "key " followed by round modulo 7.
+        The value of key in names becomes "round " followed by round.
+        line is "".
+        For each i from 1 to 400:
+            line becomes line followed by i followed by ",".
+        If the length of (the pieces of line by ",") is not 401:
+            good becomes false.
+        numbers is a new List of Number.
+        For each i from 1 to 5000:
+            numbers gains (i times 7919) modulo 5003.
+        The program sorts numbers.
+        If the item of numbers at 1 is not 1 or the item of numbers at 5000 is not 5002:
+            good becomes false.
+    The program prints good.
+    The program prints the sum of kept.
+    For each key in names:
+        The program prints key followed by ": " followed by the value of key in names.

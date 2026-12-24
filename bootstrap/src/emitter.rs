@@ -88,6 +88,9 @@ impl Emitter {
                 self.parser.error(token, &format!("nothing defines the type '{}'", name), &format!("define it: A {} has a Number called size.", name));
             }
         }
+        self.bytes(&[0x55, 0x48, 0x89, 0xE5, 0x48, 0x81, 0xEC]);
+        let frame = self.code.len();
+        self.int(0);
         for global in self.parser.globals.clone() {
             self.parser.pos = global.token + 3;
             self.parser.inside_runtime = self.global_types.len() < self.parser.runtime_globals;
@@ -109,6 +112,7 @@ impl Emitter {
         self.push();
         let exit = self.runtime("exits");
         self.call(exit, 2);
+        self.patch(frame, self.most_slots * 8);
         for f in self.parser.functions.clone() {
             self.function(f);
         }
@@ -377,22 +381,10 @@ impl Emitter {
                 };
                 let list = self.slot();
                 self.store_local(list);
-                self.number(0);
-                let index = self.slot();
-                self.store_local(index);
                 self.check_new_name(&n.name(), n.token);
-                let value = self.declare(n.name(), item, true);
-                let top = self.code.len();
-                self.local(&[0x48, 0x8B, 0x85], list);
-                self.local(&[0x48, 0x8B, 0x8D], index);
-                self.bytes(&[0x48, 0x3B, 0x08]);
-                let end = self.jump(&[0x0F, 0x8D]);
-                self.bytes(&[0x48, 0x8B, 0x40, 0x10, 0x48, 0x8B, 0x04, 0xC8]);
-                self.store_local(value);
+                let walk = self.start_walk(list, n.name(), item);
                 let marks = self.loop_body(&n.kids[1]);
-                self.local(&[0x48, 0xFF, 0x85], index);
-                self.jump_back(top);
-                self.land(end);
+                self.finish_walk(walk);
                 self.end_loop(marks);
                 self.locals.truncate(names);
                 self.slots = slots;
@@ -464,6 +456,61 @@ impl Emitter {
         }
     }
 
+    /// Begins a loop over the list in a slot, and introduces a name for each item.
+    /// Returns the index, the top of the loop, and the jump to its end.
+    fn start_walk(&mut self, list: i32, name: String, item: String) -> (i32, usize, usize) {
+        self.number(0);
+        let index = self.slot();
+        self.store_local(index);
+        let value = self.declare(name, item, true);
+        let top = self.code.len();
+        self.local(&[0x48, 0x8B, 0x85], list);
+        self.local(&[0x48, 0x8B, 0x8D], index);
+        self.bytes(&[0x48, 0x3B, 0x08]);
+        let end = self.jump(&[0x0F, 0x8D]);
+        self.bytes(&[0x48, 0x8B, 0x40, 0x10, 0x48, 0x8B, 0x04, 0xC8]);
+        self.store_local(value);
+        (index, top, end)
+    }
+    fn finish_walk(&mut self, walk: (i32, usize, usize)) {
+        self.local(&[0x48, 0xFF, 0x85], walk.0);
+        self.jump_back(walk.1);
+        self.land(walk.2);
+    }
+
+    /// Makes a new list of the items for which a condition is true.
+    fn filter(&mut self, n: &Node) -> String {
+        let (names, slots) = (self.locals.len(), self.slots);
+        let typ = self.expression(&n.kids[0]);
+        let item = match element(&typ) {
+            Some(t) => t.to_string(),
+            None => self.parser.error(n.token, &format!("'that are' chooses items of a list, but this is a {}", typ), "write 'the' before the list, as in 'the length of the players that are ready', or put parentheses around it"),
+        };
+        let list = self.slot();
+        self.store_local(list);
+        self.number(0);
+        self.push();
+        self.call_runtime("raw-list", 1);
+        let result = self.slot();
+        self.store_local(result);
+        let walk = self.start_walk(list, n.name(), item);
+        self.want(&n.kids[1], "Truth", "a condition");
+        self.bytes(&[0x48, 0x85, 0xC0]);
+        let no = self.jump(&[0x0F, 0x84]);
+        self.local(&[0x48, 0x8B, 0x85], result);
+        self.push();
+        let (_, value, _, _) = self.lookup(&n.name()).unwrap();
+        self.local(&[0x48, 0x8B, 0x85], value);
+        self.push();
+        self.call_runtime("raw-gains", 2);
+        self.land(no);
+        self.finish_walk(walk);
+        self.local(&[0x48, 0x8B, 0x85], result);
+        self.locals.truncate(names);
+        self.slots = slots;
+        typ
+    }
+
     /// Makes a list of what to compare, and then sorts both lists together.
     fn sort(&mut self, n: &Node) {
         let (names, slots) = (self.locals.len(), self.slots);
@@ -479,17 +526,7 @@ impl Emitter {
         self.call_runtime("raw-list", 1);
         let ranks = self.slot();
         self.store_local(ranks);
-        self.number(0);
-        let index = self.slot();
-        self.store_local(index);
-        let value = self.declare("raw-item".into(), item, true);
-        let top = self.code.len();
-        self.local(&[0x48, 0x8B, 0x85], list);
-        self.local(&[0x48, 0x8B, 0x8D], index);
-        self.bytes(&[0x48, 0x3B, 0x08]);
-        let end = self.jump(&[0x0F, 0x8D]);
-        self.bytes(&[0x48, 0x8B, 0x40, 0x10, 0x48, 0x8B, 0x04, 0xC8]);
-        self.store_local(value);
+        let walk = self.start_walk(list, "raw-item".into(), item);
         self.local(&[0x48, 0x8B, 0x85], ranks);
         self.push();
         let rank = self.expression(&n.kids[1]);
@@ -498,9 +535,7 @@ impl Emitter {
         }
         self.push();
         self.call_runtime("raw-gains", 2);
-        self.local(&[0x48, 0xFF, 0x85], index);
-        self.jump_back(top);
-        self.land(end);
+        self.finish_walk(walk);
         for slot in [list, ranks] {
             self.local(&[0x48, 0x8B, 0x85], slot);
             self.push();
@@ -796,6 +831,7 @@ impl Emitter {
                 }
                 typ
             }
+            "filter" => self.filter(n),
             "map" => {
                 let typ = n.name();
                 self.number((map_types(&typ).unwrap().0 == "Text") as i64);
@@ -940,6 +976,18 @@ impl Emitter {
             }
             "raw-byte" => {
                 self.bytes(&[0x0F, 0xB6, 0x00]);
+                return "Number".into();
+            }
+            "raw-frame" => {
+                self.bytes(&[0x48, 0x89, 0xE8]);
+                return "Number".into();
+            }
+            "raw-globals" => {
+                self.rip(&[0x48, 0x8D, 0x05], Target::Global, 0);
+                return "Number".into();
+            }
+            "raw-global-count" => {
+                self.number(self.parser.globals.len() as i64);
                 return "Number".into();
             }
             "raw-address" => return "Number".into(),

@@ -40,7 +40,7 @@ The total of a List of Expense called expenses is a Number:
 - `the` before a plain name is optional: `total` and `the total` are the same.
 - `Note:` at the start of a sentence makes the rest of the line a comment.
 - There are no operator symbols.
-- These words cannot be names: `an the is becomes and or not if otherwise while for of new true false program answer work loop`, and the prepositions listed below.
+- These words cannot be names: `an the is becomes and or not if otherwise while for of new true false program answer work loop that`, and the prepositions listed below.
 
 ## Declarations
 
@@ -115,6 +115,17 @@ From tightest to loosest:
 
 A preposition belongs to the nearest noun that can take it.
 
+To choose items from a list, write `that are` and an adjective or comparison. The result is a new list:
+
+```
+winners is the players that are victorious.
+The program prints the length of the scores that are at least 50.
+For each word in the words that are not empty:
+low is the scores that are greater than 0 and are less than 10.
+```
+
+`that` belongs to the nearest phrase that begins with `the`, so `the badges of player that are long` is about the badges. A comparison here takes one simple value: `that are less than (limit minus 1)`.
+
 New values: `a new Map of Text to Number`, `a new List of Number`, `a new List of Number with 1, 2, 3`, `a new Point with x 1 and y 2`. A new thing needs all of its parts.
 
 Text escapes: `\n \r \t \" \\`.
@@ -128,7 +139,7 @@ Text escapes: `\n \r \t \" \\`.
 - Sorting changes the list itself, and works by any Number or Text. Items that tie keep their order, so to break ties, sort by the least important value first. Sort the keys of a map by its values with `The program sorts names by falling value in ages.`
 - Lists, maps and things are shared, not copied. `is` asks whether both sides are the same one.
 - There is no null. To express "maybe none", use an empty list.
-- Memory is not reclaimed until the program ends.
+- Memory is reclaimed automatically. There is nothing to free.
 
 ## Built in
 

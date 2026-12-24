@@ -55,7 +55,7 @@ pub const PREPOSITIONS: &[&str] =
 
 const RESERVED: &[&str] = &[
     "an", "the", "is", "becomes", "and", "or", "not", "if", "otherwise", "while", "for", "of", "new", "true", "false",
-    "program", "answer", "work", "loop",
+    "program", "answer", "work", "loop", "that",
 ];
 
 /// These words may name a value, because their place in a sentence shows which is meant.
@@ -95,6 +95,7 @@ impl Parser {
             signatures: [
                 "noun item at ", "noun byte at ", "noun length ", "noun embedding ", "noun raw-word ",
                 "noun raw-byte ", "noun raw-address ", "noun raw-text ", "adjective empty ",
+                "noun raw-frame ", "noun raw-globals ", "noun raw-global-count ",
                 "noun value in ", "noun keys ", "adjective containing * ",
             ]
             .map(String::from)
@@ -679,6 +680,11 @@ impl Parser {
     fn compared(&mut self, left: Node) -> Node {
         let token = self.pos;
         self.pos += 1;
+        self.predicate(left, token, false)
+    }
+
+    /// What follows 'is' or 'that are'. After 'that are', a comparison takes one simple value.
+    fn predicate(&mut self, left: Node, token: usize, short: bool) -> Node {
         let negative = self.accept("not");
         let word = self.peek().clone();
         let next = self.ahead(1).string();
@@ -696,7 +702,7 @@ impl Parser {
             self.pos += 2;
             result.kind = "compare";
             result.text = two.into();
-            result.kids = vec![left, self.joined()];
+            result.kids = vec![left, if short { self.argument() } else { self.joined() }];
         } else if adjective {
             self.pos += 1;
             result.kind = "adjective";
@@ -706,7 +712,7 @@ impl Parser {
         } else {
             result.kind = "compare";
             result.text = "same".into();
-            result.kids = vec![left, self.joined()];
+            result.kids = vec![left, if short { self.argument() } else { self.joined() }];
         }
         if negative {
             result = Node { kind: "not", token, kids: vec![result], ..Default::default() };
@@ -726,7 +732,7 @@ impl Parser {
         let object = format!("{}* ", signature);
         if self.signed(&object) && self.starts_value() {
             signature = object;
-            let value = self.primary();
+            let value = self.argument();
             node.kids.push(value);
         }
         while self.peek().kind == Kind::Word {
@@ -737,7 +743,7 @@ impl Parser {
             signature = longer;
             node.preps.push(self.peek().string());
             self.pos += 1;
-            let value = self.primary();
+            let value = self.argument();
             node.kids.push(value);
         }
         if !self.signatures.contains(&signature) {
@@ -799,6 +805,40 @@ impl Parser {
     }
 
     fn primary(&mut self) -> Node {
+        let value = self.simple_value();
+        self.filtered(value)
+    }
+
+    /// A value inside a noun phrase. 'that' belongs to the nearest phrase that begins
+    /// with 'the', so in 'the badges of player that are long' it is not about the player.
+    fn argument(&mut self) -> Node {
+        let phrase = self.peek().is("the") || self.peek().is_mark("(");
+        let value = self.simple_value();
+        if phrase { self.filtered(value) } else { value }
+    }
+
+    /// Reads any 'that are ...' after a list. The second child is a condition about
+    /// a hidden name for each item.
+    fn filtered(&mut self, list: Node) -> Node {
+        let mut list = list;
+        while self.accept("that") {
+            self.expect("are", "write for example: the players that are victorious");
+            loop {
+                let token = self.pos;
+                let name = format!("raw-item-{}", token).into_bytes();
+                let item = Node { kind: "variable", text: name.clone(), token, ..Default::default() };
+                let condition = self.predicate(item, token, true);
+                list = Node { kind: "filter", text: name, token, kids: vec![list, condition], preps: vec![] };
+                if !(self.peek().is("and") && self.ahead(1).is("are")) {
+                    break;
+                }
+                self.pos += 2;
+            }
+        }
+        list
+    }
+
+    fn simple_value(&mut self) -> Node {
         let token = self.pos;
         let t = self.peek().clone();
         let leaf = |kind, text| Node { kind, text, token, ..Default::default() };
@@ -839,7 +879,7 @@ impl Parser {
             if !self.signed(&format!("noun {} ", word)) {
                 self.error(token, &format!("nothing defines the noun '{}'", word), &format!("define it: The {} of a Text called text is a Number:", word));
             }
-            node.kids.push(self.primary());
+            node.kids.push(self.argument());
             self.arguments(&mut node);
             return node;
         }

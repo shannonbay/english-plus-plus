@@ -24,6 +24,9 @@ An Emitter called emitter compiles:
         name is the name of mention.
         If name is not listed in builtin and (the thing of parser for name) is empty:
             The program fails with the complaint of parser at (the token of mention) for ("nothing defines the type '" followed by name followed by "'") with ("define it: A " followed by name followed by " has a Number called size.").
+    emitter emits "55 48 89 E5 48 81 EC".
+    frame is the length of the code of emitter.
+    emitter appends 0.
     For each global in the globals of parser:
         The spot of parser becomes the token of global plus 3.
         The inside-runtime of parser becomes the length of the global-types of emitter is less than the runtime-globals of parser.
@@ -43,6 +46,7 @@ An Emitter called emitter compiles:
     emitter loads 0.
     emitter pushes.
     emitter calls the runtime-index of emitter for "exits" with 2.
+    emitter patches the most-slots of emitter times 8 at frame.
     For each i from 1 to the length of the functions of parser:
         The current of emitter becomes i.
         emitter translates the item of the functions of parser at i.
@@ -381,12 +385,24 @@ An Emitter called emitter visits a Node called node:
         The program fails with the complaint of the parser of emitter at (the token of source) for ("'For each' needs a list, but this is a " followed by type) with "to count, write: For each i from 1 to 10:".
     list is the slot of emitter.
     emitter keeps list.
+    emitter checks (the text of node) at (the token of node).
+    walk is the walk of emitter over list for (the text of node) as (the element of type).
+    mark is the length of the breaks of emitter.
+    emitter repeats the item of parts at 2.
+    emitter finishes walk.
+    emitter leaves mark.
+    The locals of emitter shrinks to names.
+    The slots of emitter becomes slots.
+
+Note: A loop over the list in a slot, with a name for each item.
+A Walk has a Number called index, a Number called value, a Number called top, and a Number called finish.
+
+The walk of an Emitter called emitter over a Number called list for a Text called name as a Text called type is a Walk:
     emitter loads 0.
     index is the slot of emitter.
     emitter keeps index.
-    emitter checks (the text of node) at (the token of node).
     value is the slot of emitter.
-    emitter introduces (the text of node) as (the element of type) at value with true.
+    emitter introduces name as type at value with true.
     top is the length of the code of emitter.
     emitter emits "48 8B 85" for list.
     emitter emits "48 8B 8D" for index.
@@ -394,14 +410,43 @@ An Emitter called emitter visits a Node called node:
     finish is the jump of emitter with "0F 8D".
     emitter emits "48 8B 40 10 48 8B 04 C8".
     emitter keeps value.
-    mark is the length of the breaks of emitter.
-    emitter repeats the item of parts at 2.
-    emitter emits "48 FF 85" for index.
-    emitter returns to top.
-    emitter lands finish.
-    emitter leaves mark.
+    The answer is a new Walk with index index, value value, top top, finish finish.
+
+An Emitter called emitter finishes a Walk called walk:
+    emitter emits "48 FF 85" for the index of walk.
+    emitter returns to the top of walk.
+    emitter lands the finish of walk.
+
+Note: Makes a new list of the items for which a condition is true, and answers with its type.
+The choice of a Node called node by an Emitter called emitter is a Text:
+    parts is the children of node.
+    names is the length of the locals of emitter.
+    slots is the slots of emitter.
+    type is the outcome of (the item of parts at 1) by emitter.
+    If the element of type is "":
+        The program fails with the complaint of the parser of emitter at (the token of node) for ("'that are' chooses items of a list, but this is a " followed by type) with "write 'the' before the list, as in 'the length of the players that are ready', or put parentheses around it".
+    list is the slot of emitter.
+    emitter keeps list.
+    emitter loads 0.
+    emitter pushes.
+    emitter calls "raw-list" for 1.
+    result is the slot of emitter.
+    emitter keeps result.
+    walk is the walk of emitter over list for (the text of node) as (the element of type).
+    emitter wants (the item of parts at 2) as "Truth" for "a condition".
+    emitter emits "48 85 C0".
+    no is the jump of emitter with "0F 84".
+    emitter emits "48 8B 85" for result.
+    emitter pushes.
+    emitter emits "48 8B 85" for the value of walk.
+    emitter pushes.
+    emitter calls "raw-gains" for 2.
+    emitter lands no.
+    emitter finishes walk.
+    emitter emits "48 8B 85" for result.
     The locals of emitter shrinks to names.
     The slots of emitter becomes slots.
+    The answer is type.
 
 Note: Makes a list of what to compare, and then sorts both lists together.
 An Emitter called emitter sorts a Node called node:
@@ -420,18 +465,7 @@ An Emitter called emitter sorts a Node called node:
     emitter calls "raw-list" for 1.
     ranks is the slot of emitter.
     emitter keeps ranks.
-    emitter loads 0.
-    index is the slot of emitter.
-    emitter keeps index.
-    value is the slot of emitter.
-    emitter introduces "raw-item" as (the element of type) at value with true.
-    top is the length of the code of emitter.
-    emitter emits "48 8B 85" for list.
-    emitter emits "48 8B 8D" for index.
-    emitter emits "48 3B 08".
-    finish is the jump of emitter with "0F 8D".
-    emitter emits "48 8B 40 10 48 8B 04 C8".
-    emitter keeps value.
+    walk is the walk of emitter over list for "raw-item" as (the element of type).
     emitter emits "48 8B 85" for ranks.
     emitter pushes.
     rank is the outcome of key by emitter.
@@ -439,9 +473,7 @@ An Emitter called emitter sorts a Node called node:
         The program fails with the complaint of the parser of emitter at (the token of key) for ("a " followed by rank followed by " has no order") with "sort by a Number or a Text, for example: The program sorts players by score.".
     emitter pushes.
     emitter calls "raw-gains" for 2.
-    emitter emits "48 FF 85" for index.
-    emitter returns to top.
-    emitter lands finish.
+    emitter finishes walk.
     emitter emits "48 8B 85" for list.
     emitter pushes.
     emitter emits "48 8B 85" for ranks.
@@ -748,6 +780,8 @@ The outcome of a Node called node by an Emitter called emitter is a Text:
     If kind is "list":
         emitter lists node.
         The answer is the text of node.
+    If kind is "filter":
+        The answer is the choice of node by emitter.
     If kind is "map":
         emitter flags the key-type of the text of node is "Text".
         emitter calls "raw-map" for 1.
@@ -895,6 +929,15 @@ The meaning of a Node called node by an Emitter called emitter is a Text:
         The answer is "Number".
     If name is "raw-byte":
         emitter emits "0F B6 00".
+        The answer is "Number".
+    If name is "raw-frame":
+        emitter emits "48 89 E8".
+        The answer is "Number".
+    If name is "raw-globals":
+        emitter refers "48 8D 05" to "global" at 0.
+        The answer is "Number".
+    If name is "raw-global-count":
+        emitter loads the length of the globals of parser.
         The answer is "Number".
     If name is "raw-address":
         The answer is "Number".

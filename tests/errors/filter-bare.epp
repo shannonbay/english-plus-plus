@@ -1,0 +1,4 @@
+The program runs:
+    x is a new List of Number.
+    The program prints the length of x that are greater than 1.
+Note: expect: write 'the' before the list

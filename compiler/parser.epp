@@ -24,13 +24,13 @@ A Parser has a List of Token called tokens, a Number called spot, a List of Func
 
 The prepositions is a new List of Text with "to", "from", "in", "into", "with", "at", "by", "on", "onto", "for", "as", "under", "over", "than".
 
-The grammar-words is a new List of Text with "an", "the", "is", "becomes", "and", "or", "not", "if", "otherwise", "while", "for", "of", "new", "true", "false", "program", "answer", "work", "loop".
+The grammar-words is a new List of Text with "an", "the", "is", "becomes", "and", "or", "not", "if", "otherwise", "while", "for", "of", "new", "true", "false", "program", "answer", "work", "loop", "that".
 
 Note: These words may name a value, because their place in a sentence shows which is meant.
 The operators is a new List of Text with "a", "plus", "minus", "times", "divided", "modulo", "followed".
 
 The beginning of a Text called runtime is a Parser:
-    signatures is a new List of Text with "noun item at ", "noun byte at ", "noun length ", "noun embedding ", "noun raw-word ", "noun raw-byte ", "noun raw-address ", "noun raw-text ", "adjective empty ", "noun value in ", "noun keys ", "adjective containing * ".
+    signatures is a new List of Text with "noun item at ", "noun byte at ", "noun length ", "noun embedding ", "noun raw-word ", "noun raw-byte ", "noun raw-address ", "noun raw-text ", "adjective empty ", "noun raw-frame ", "noun raw-globals ", "noun raw-global-count ", "noun value in ", "noun keys ", "adjective containing * ".
     parser is a new Parser with tokens a new List of Token, spot 1, functions a new List of Function, things a new List of Thing, globals a new List of Global, signatures signatures, files a new List of Text, mentions a new List of Parameter, runtime-globals 0, runtime-signatures 0, inside-runtime false.
     parser loads runtime from runtime-name.
     The runtime-globals of parser becomes the length of the globals of parser.
@@ -590,6 +590,16 @@ The comparison of a Parser called parser is a Node:
 The compared of a Parser called parser from a Node called left is a Node:
     token is the spot of parser.
     parser advances.
+    The answer is the predicate of parser from left at token with false.
+
+Note: What a comparison compares with. After 'that are' it is one simple value.
+The measure of a Parser called parser with a Truth called short is a Node:
+    If short:
+        The answer is the argument of parser.
+    The answer is the joined of parser.
+
+Note: What follows 'is' or 'that are'.
+The predicate of a Parser called parser from a Node called left at a Number called token with a Truth called short is a Node:
     negated is parser is accepting "not".
     word is the peek of parser.
     after is the peek of parser over 1.
@@ -616,7 +626,7 @@ The compared of a Parser called parser from a Node called left is a Node:
     Otherwise:
         If order is not "same":
             The spot of parser becomes the spot of parser plus 2.
-        The children of result gains the joined of parser.
+        The children of result gains the measure of parser with short.
     If negated:
         The answer is the negative of result at token.
     The answer is result.
@@ -634,7 +644,7 @@ A Node called node completes from a Parser called parser:
     object is signature followed by "* ".
     If parser is knowing object and parser is starting-value:
         signature becomes object.
-        The children of node gains the primary of parser.
+        The children of node gains the argument of parser.
     While the kind of the peek of parser is "word":
         longer is signature followed by the text of the peek of parser followed by " ".
         If parser is not knowing longer:
@@ -642,7 +652,7 @@ A Node called node completes from a Parser called parser:
         signature becomes longer.
         The preps of node gains the text of the peek of parser.
         parser advances.
-        The children of node gains the primary of parser.
+        The children of node gains the argument of parser.
     If signature is not listed in (the signatures of parser):
         next is "".
         For each full in the signatures of parser:
@@ -689,6 +699,35 @@ The product of a Parser called parser is a Node:
     The answer is left.
 
 The primary of a Parser called parser is a Node:
+    The answer is the filtered of (the simple value of parser) by parser.
+
+Note: A value inside a noun phrase. 'that' belongs to the nearest phrase that begins
+Note: with 'the', so in 'the badges of player that are long' it is not about the player.
+The argument of a Parser called parser is a Node:
+    phrase is the peek of parser is saying "the" or the peek of parser is marking "(".
+    value is the simple value of parser.
+    If phrase:
+        The answer is the filtered of value by parser.
+    The answer is value.
+
+Note: Reads any 'that are ...' after a list. The second child is a condition about
+Note: a hidden name for each item.
+The filtered of a Node called source by a Parser called parser is a Node:
+    result is source.
+    While parser is accepting "that":
+        parser expects "are" with "write for example: the players that are victorious".
+        more is true.
+        While more:
+            token is the spot of parser.
+            name is "raw-item-" followed by token.
+            condition is the predicate of parser from (the node of "variable" for name at token) at token with true.
+            result becomes the pairing of result and condition as "filter" for name at token.
+            more becomes the peek of parser is saying "and" and (the peek of parser over 1) is saying "are".
+            If more:
+                The spot of parser becomes the spot of parser plus 2.
+    The answer is result.
+
+The simple value of a Parser called parser is a Node:
     token is the spot of parser.
     next is the peek of parser.
     If parser is passing "(":
@@ -721,7 +760,7 @@ The primary of a Parser called parser is a Node:
         If parser is not knowing ("noun " followed by word followed by " "):
             The program fails with the complaint of parser at token for ("nothing defines the noun '" followed by word followed by "'") with ("define it: The " followed by word followed by " of a Text called text is a Number:").
         result is the node of "noun" for word at token.
-        The children of result gains the primary of parser.
+        The children of result gains the argument of parser.
         result completes from parser.
         The answer is result.
     name is the fresh-name of parser for "a value".

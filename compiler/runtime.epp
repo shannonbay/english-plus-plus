@@ -3,10 +3,30 @@ Note: Names that begin with "raw-" are only available in this file.
 Note: A Text in memory is its length (8 bytes), its bytes, then at least one zero.
 Note: A List in memory is its length, its capacity, and the address of its items.
 
-The raw-heap-next is 0.
-The raw-heap-end is 0.
+Note: The heap is one large reserved range of addresses, and memory is added to it in chunks.
+Note: Each cell in it is a size (8 bytes) and then an object, whose address is a multiple of 16.
+Note: Each 16 bytes of the heap have a tag: 0 if no object starts there, 1 for an object that may
+Note: hold addresses, 2 for one that does not, such as a text. While collecting, 2 more means "in use".
+Note: New objects come from the span between raw-next and raw-end, which holds only zeros.
+Note: The other free spans are linked: a size, and then the address of the next span.
+The raw-stack-base is the raw-frame of 0.
+The raw-heap-size is 68719476736.
+The raw-heap is the raw-reservation of raw-heap-size.
+The raw-tags is the raw-reservation of (raw-heap-size divided by 16).
+The raw-found is the raw-reservation of (raw-heap-size divided by 2).
+The raw-found-count is 0.
+The raw-found-ready is raw-found.
+The raw-frontier is raw-heap plus 8.
+The raw-ready is raw-heap.
+The raw-next is 0.
+The raw-end is 0.
+The raw-spans is 0.
+The raw-last-span is 0.
+Note: Collect after this many new bytes, or as many as were in use after the last time if that is more.
+The raw-budget is 67108864.
+The raw-spent is 0.
 The raw-scratch is the raw-memory of 64.
-The raw-buffer is the raw-memory of 65536.
+The raw-buffer is the raw-cell of 65536 as 2.
 The raw-buffered is 0.
 The raw-input is the raw-blank of 65536.
 The raw-input-spot is 0.
@@ -19,19 +39,207 @@ The raw-output-is-console is the raw-windows-call of "GetFileType" with raw-outp
 
 Note: ---- Memory ----
 
-The raw-memory of a Number called size is a Number:
-    needed is (size plus 7) divided by 8 times 8.
-    If raw-heap-next plus needed is greater than raw-heap-end:
-        chunk is 1048576.
-        If needed is greater than chunk:
-            chunk becomes needed.
-        raw-heap-next becomes the raw-windows-call of "VirtualAlloc" with 0, chunk, 12288, 4.
-        If raw-heap-next is 0:
-            The program fails with "Runtime error: out of memory".
-        raw-heap-end becomes raw-heap-next plus chunk.
-    start is raw-heap-next.
-    raw-heap-next becomes raw-heap-next plus needed.
+The raw-reservation of a Number called size is a Number:
+    start is the raw-windows-call of "VirtualAlloc" with 0, size, 8192, 4.
+    If start is 0:
+        The program raw-dies.
     The answer is start.
+
+A Number called start raw-commits a Number called size:
+    If the raw-windows-call of "VirtualAlloc" with start, size, 4096, 4 is 0:
+        The program raw-dies.
+
+Note: Reports that memory ran out, without using any.
+The program raw-dies:
+    message is "Runtime error: out of memory\n".
+    device is the raw-windows-call of "GetStdHandle" with -12.
+    If raw-output-is-console or raw-buffered is greater than 0:
+        The program raw-flushes.
+    If raw-scratch is greater than 0:
+        The program raw-emits the raw-address of message plus 8 for the length of message to device.
+    The program exits with 1.
+
+Note: An object that holds zeros and may come to hold addresses.
+The raw-memory of a Number called size is a Number:
+    The answer is the raw-cell of size as 1.
+
+The raw-cell of a Number called size as a Number called tag is a Number:
+    needed is (size plus 23) divided by 16 times 16.
+    cell is raw-next.
+    If raw-next plus needed is at most raw-end:
+        raw-next becomes raw-next plus needed.
+    Otherwise, if needed is at least 4096:
+        cell becomes the raw-room of needed.
+        needed becomes the raw-word of cell.
+    Otherwise:
+        The program raw-provides needed.
+        cell becomes raw-next.
+        raw-next becomes raw-next plus needed.
+    The raw-word of cell becomes needed.
+    object is cell plus 8.
+    The raw-byte of (raw-tags plus (object minus raw-heap) divided by 16) becomes tag.
+    The answer is object.
+
+Note: Room for one large object, which leaves the current span as it is. The room begins with its
+Note: size, which may be a little more than was needed.
+The raw-room of a Number called needed is a Number:
+    If raw-spent is greater than raw-budget:
+        The program raw-collects.
+    before is 0.
+    span is raw-spans.
+    For each try from 1 to 64:
+        If span is 0:
+            The loop ends.
+        size is the raw-word of span.
+        after is the raw-word of (span plus 8).
+        If size is at least needed:
+            If size minus needed is at least 4096:
+                rest is span plus needed.
+                The raw-word of rest becomes size minus needed.
+                The raw-word of (rest plus 8) becomes after.
+                after becomes rest.
+                size becomes needed.
+            If before is 0:
+                raw-spans becomes after.
+            Otherwise:
+                The raw-word of (before plus 8) becomes after.
+            span raw-clears size.
+            The raw-word of span becomes size.
+            The answer is span.
+        before becomes span.
+        span becomes after.
+    start is the raw-extension of needed.
+    The raw-word of start becomes needed.
+    The answer is start.
+
+Note: Replaces the current span with one that has room for a small object.
+The program raw-provides a Number called needed:
+    If raw-spent is greater than raw-budget:
+        The program raw-collects.
+    The program raw-retires.
+    While raw-spans is not 0:
+        span is raw-spans.
+        size is the raw-word of span.
+        raw-spans becomes the raw-word of (span plus 8).
+        If size is at least needed:
+            Note: Take a part of a large span, because all of it must be cleared.
+            If size is greater than 266240:
+                rest is span plus 262144.
+                The raw-word of rest becomes size minus 262144.
+                The raw-word of (rest plus 8) becomes raw-spans.
+                raw-spans becomes rest.
+                size becomes 262144.
+            span raw-clears size.
+            raw-next becomes span.
+            raw-end becomes span plus size.
+            The work ends.
+    raw-next becomes the raw-extension of 262144.
+    raw-end becomes raw-next plus 262144.
+
+A Number called start raw-clears a Number called size:
+    cleared is the raw-windows-call of "RtlZeroMemory" with start, size.
+    raw-spent becomes raw-spent plus size.
+
+Note: New memory from the end of the heap, which holds only zeros.
+The raw-extension of a Number called size is a Number:
+    start is raw-frontier.
+    If start plus size is greater than raw-ready minus 8:
+        chunk is (size plus 1048591) divided by 1048576 times 1048576.
+        If raw-ready plus chunk is greater than raw-heap plus raw-heap-size:
+            The program raw-dies.
+        raw-ready raw-commits chunk.
+        (raw-tags plus (raw-ready minus raw-heap) divided by 16) raw-commits chunk divided by 16.
+        raw-ready becomes raw-ready plus chunk.
+    raw-frontier becomes start plus size.
+    raw-spent becomes raw-spent plus size.
+    The answer is start.
+
+Note: Leaves the rest of the current span free until the next collection.
+The program raw-retires:
+    If raw-next is less than raw-end:
+        The raw-word of raw-next becomes raw-end minus raw-next.
+    raw-next becomes 0.
+    raw-end becomes 0.
+
+Note: Finds every object that the program can still reach, and frees the others.
+Note: Any value that looks like the address of an object counts as one. Every value lives on the
+Note: stack, in a global or in an object while memory is requested, so nothing in use is missed.
+The program raw-collects:
+    The program raw-retires.
+    here is the raw-frame of 0.
+    here raw-scans raw-stack-base.
+    globals is the raw-globals of 0.
+    globals raw-scans globals plus the raw-global-count of 0 times 8.
+    While raw-found-count is greater than 0:
+        raw-found-count becomes raw-found-count minus 1.
+        object is the raw-word of (raw-found plus raw-found-count times 8).
+        object raw-scans object plus the raw-word of (object minus 8) minus 8.
+    The program raw-sweeps.
+
+Note: Marks the objects whose addresses are between two places in memory.
+A Number called start raw-scans a Number called finish:
+    spot is start.
+    low is raw-heap.
+    high is raw-frontier.
+    While spot is less than finish:
+        word is the raw-word of spot.
+        If word is greater than low and word is less than high:
+            distance is word minus low.
+            If distance modulo 16 is 0:
+                place is raw-tags plus distance divided by 16.
+                tag is the raw-byte of place.
+                If tag is 1:
+                    The raw-byte of place becomes 3.
+                    room is raw-found plus raw-found-count times 8.
+                    If room is raw-found-ready:
+                        room raw-commits 1048576.
+                        raw-found-ready becomes raw-found-ready plus 1048576.
+                    The raw-word of room becomes word.
+                    raw-found-count becomes raw-found-count plus 1.
+                Otherwise, if tag is 2:
+                    The raw-byte of place becomes 4.
+        spot becomes spot plus 8.
+
+Note: Turns everything that is not marked into free spans.
+The program raw-sweeps:
+    raw-spans becomes 0.
+    raw-last-span becomes 0.
+    used is 0.
+    free is 0.
+    cell is raw-heap plus 8.
+    While cell is less than raw-frontier:
+        size is the raw-word of cell.
+        place is raw-tags plus (cell plus 8 minus raw-heap) divided by 16.
+        tag is the raw-byte of place.
+        If tag is greater than 2:
+            The raw-byte of place becomes tag minus 2.
+            used becomes used plus size.
+            If free is not 0:
+                free raw-joins cell.
+                free becomes 0.
+        Otherwise:
+            If tag is not 0:
+                The raw-byte of place becomes 0.
+            If free is 0:
+                free becomes cell.
+        cell becomes cell plus size.
+    If free is not 0:
+        free raw-joins cell.
+    raw-spent becomes 0.
+    raw-budget becomes the maximum of used and 67108864.
+
+Note: Makes one span of the free cells between two places. Very small ones wait for a neighbor.
+A Number called start raw-joins a Number called finish:
+    size is finish minus start.
+    The raw-word of start becomes size.
+    If size is less than 64:
+        The work ends.
+    The raw-word of (start plus 8) becomes 0.
+    If raw-last-span is 0:
+        raw-spans becomes start.
+    Otherwise:
+        The raw-word of (raw-last-span plus 8) becomes start.
+    raw-last-span becomes start.
 
 A Number called target raw-copies a Number called count from a Number called source:
     done is 0.
@@ -43,7 +251,7 @@ A Number called target raw-copies a Number called count from a Number called sou
         done becomes done plus 1.
 
 The raw-blank of a Number called size is a Text:
-    start is the raw-memory of (size plus 9).
+    start is the raw-cell of (size plus 9) as 2.
     The raw-word of start becomes size.
     The answer is the raw-text of start.
 

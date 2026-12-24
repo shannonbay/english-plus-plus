@@ -66,6 +66,21 @@ fn cases(folder: &str) -> Vec<(String, String, String)> {
         .collect()
 }
 
+/// Runs a check on every item, a few at a time. Antivirus programs scan each new
+/// executable, which takes longer than compiling it.
+fn each<T: Sync>(items: &[T], check: impl Fn(&T) + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| {
+                while let Some(item) = items.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    check(item);
+                }
+            });
+        }
+    });
+}
+
 #[test]
 fn compiles_itself() {
     let second = compile("compiler/epp.epp", "self").unwrap();
@@ -76,13 +91,14 @@ fn compiles_itself() {
 
 #[test]
 fn programs_print_what_is_expected() {
-    for (source, name, code) in [("tests/basics.epp", "basics", 7), ("tests/words.epp", "words", 0), ("tests/maps.epp", "maps", 0), ("examples/tour.epp", "tour", 0), ("examples/hello.epp", "hello", 0)] {
+    let programs = [("tests/basics.epp", "basics", 7), ("tests/words.epp", "words", 0), ("tests/maps.epp", "maps", 0), ("tests/filters.epp", "filters", 0), ("tests/churn.epp", "churn", 0), ("examples/tour.epp", "tour", 0), ("examples/hello.epp", "hello", 0)];
+    each(&programs, |&(source, name, code)| {
         let program = compile(source, name).unwrap();
         let out = run(&program, &["x", "y z", ""], "first\r\nabc\ndef");
         let expected = std::fs::read_to_string(root().join(format!("tests/{}.expected", name))).unwrap();
         assert_eq!(String::from_utf8_lossy(&out.stdout), expected.replace("\r\n", "\n"), "{}", source);
         assert_eq!(out.status.code(), Some(code), "{}", source);
-    }
+    });
 }
 
 #[test]
@@ -108,19 +124,19 @@ fn the_guide_shows_programs_that_work() {
 
 #[test]
 fn mistakes_are_explained() {
-    for (source, name, expect) in cases("tests/errors") {
-        let error = compile(&source, &format!("error-{}", name)).expect_err(&source);
-        assert!(error.contains(&expect), "{}: {}", source, error);
-    }
+    each(&cases("tests/errors"), |(source, name, expect)| {
+        let error = compile(source, &format!("error-{}", name)).expect_err(source);
+        assert!(error.contains(expect.as_str()), "{}: {}", source, error);
+    });
 }
 
 #[test]
 fn failures_are_explained() {
-    for (source, name, expect) in cases("tests/failures") {
-        let program = compile(&source, &format!("failure-{}", name)).unwrap();
+    each(&cases("tests/failures"), |(source, name, expect)| {
+        let program = compile(source, &format!("failure-{}", name)).unwrap();
         let out = run(&program, &[], "");
         let error = String::from_utf8_lossy(&out.stderr);
         assert_eq!(out.status.code(), Some(1), "{}", source);
-        assert!(error.contains(&expect), "{}: {}", source, error);
-    }
+        assert!(error.contains(expect.as_str()), "{}: {}", source, error);
+    });
 }

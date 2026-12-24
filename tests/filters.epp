@@ -1,0 +1,49 @@
+Note: Phrases that choose items from a list.
+
+A Player has a Text called name, a Number called score, and a List of Text called badges.
+
+A Player called player is victorious:
+    The answer is the score of player is at least 50.
+
+A Player called player is above a Number called limit:
+    The answer is the score of player is greater than limit.
+
+The names of a List of Player called players is a Text:
+    result is a new List of Text.
+    For each player in players:
+        result gains the name of player.
+    The answer is the joining of result with " ".
+
+The primes is a new List of Number with 2, 3, 5, 7.
+The big-primes is the primes that are greater than 4.
+
+The program runs:
+    players is a new List of Player.
+    players gains a new Player with name "ann", score 80, badges a new List of Text with "red", "blue", "gold".
+    players gains a new Player with name "bob", score 20, badges a new List of Text.
+    players gains a new Player with name "cyd", score 50, badges a new List of Text.
+    The program prints the names of the players that are victorious.
+    The program prints the names of the players that are not victorious.
+    The program prints the length of the players that are above 30.
+    The program prints the names of the players that are above 30 that are not above 60.
+    The program prints the names of the players that are above 30 and are not above 60.
+    For each player in players that are victorious:
+        The program prints the name of player.
+    ann is the item of the players that are victorious at 1.
+    The program prints the joining of (the badges of ann that are not "blue") with ",".
+    The program prints the length of the badges of ann.
+    numbers is a new List of Number with 5, 1, 9, 3, 7.
+    limit is 4.
+    chosen is the numbers that are greater than limit that are less than 9.
+    The program sorts chosen.
+    The program prints the item of chosen at 1 plus the item of chosen at 2.
+    The program prints the length of the numbers that are greater than 4 plus 1.
+    The program prints the numbers that are greater than 100 is empty.
+    big is numbers that are at least 5.
+    big gains 1.
+    The program prints the length of big followed by "/" followed by the length of numbers.
+    The program prints the length of big-primes.
+    words is a new List of Text with "apple", "fig", "grape".
+    found is the words that are containing "ap".
+    The program prints the joining of found with " ".
+    The program prints the length of the words that are not containing (the item of the words that are starting with "f" at 1).
