@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Spot the mistake</title>
+<meta name="claude:search" content="A ten-minute reading test. People read eight short computer programs written in two different styles, decide whether each does what it should, and point at the line with the mistake. Yellow and white pages with numbered, clickable lines, like proofreading. Also shows the combined results. Similar to a quiz, survey or code-reading experiment.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17150d);--ink:light-dark(#1b1a14,#f4f0df);--field:light-dark(#ffd84a,#4a3c05);--soft:light-dark(#fff6d1,#29240f);--red:light-dark(#c4161c,#ff8078);--quiet:light-dark(#5d5946,#bdb698)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+header{background:var(--field)}
+header>*,main>*{max-width:900px;margin-inline:auto}
+h1{font:600 clamp(32px,6vw,50px)/1.05 Outfit,sans-serif;margin-block:0 12px}
+h2{font:600 24px/1.2 Outfit,sans-serif;margin-block:32px 8px}
+p{max-width:66ch;margin-block:0 12px}header p,main>p{max-width:900px}
+.quiet{color:var(--quiet)}
+ol.code{list-style:none;margin-block:16px;padding:0;background:var(--soft);border-radius:10px;overflow:hidden;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none}
+.code button{display:flex;width:100%;gap:14px;border:0;background:none;color:inherit;font:inherit;text-align:start;padding:7px 14px;min-height:36px}
+.code button span:first-child{color:var(--quiet);width:1.4em;text-align:end;flex:none}
+.code .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.code.pick button{cursor:pointer}.code.pick button:hover{background:var(--field)}
+.code .on{outline:3px solid var(--red);outline-offset:-3px;border-radius:10px}
+.code.plain button{cursor:default}
+.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--ink);background:none;color:inherit;cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-block:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+fieldset{border:0;padding:0;margin-block:24px}legend{font-weight:600;padding:0;margin-bottom:8px}
+label.o{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input[type=radio]{width:20px;height:20px;accent-color:var(--red)}
+textarea{width:100%;min-height:90px;font:16px "JetBrains Mono",monospace;padding:10px;border:2px solid var(--quiet);border-radius:8px;background:var(--bg);color:var(--ink)}
+.bar{height:26px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--field)}
+.cmp{display:grid;grid-template-columns:minmax(80px,120px) minmax(0,1fr) minmax(90px,auto);gap:8px 14px;align-items:center;margin-block:12px}
+</style></head><body>
+<div id="app"><header><h1>Spot the mistake</h1><p>Loading…</p></header></div>
+<script type="application/json" id="items">
+[
+{"id":"discount","task":"A shop takes 10 off every order of 100 or more. For each order the program should print the price to pay.",
+"tests":[["100\n99\n250\n","90\n99\n240\n"]],
+"epp":["The program runs:","    For each line in the lines of the input of the program:","        price is the number of line.","        If price is at least 100:","            price becomes price minus 10.","        The program prints price."],
+"py":["import sys","for line in sys.stdin:","    price = int(line)","    if price >= 100:","        price = price - 10","    print(price)"],
+"bug":{"epp":[4,"        If price is greater than 100:"],"py":[4,"    if price > 100:"]},
+"why":"An order of exactly 100 should get the discount too."},
+{"id":"warmest","task":"The program reads the temperature of each day, which can be below zero, and should print the highest one.",
+"tests":[["-5\n-2\n-9\n","-2\n"],["3\n8\n-1\n","8\n"]],
+"epp":["The program runs:","    temperatures is the number of each line in the lines of the input of the program.","    highest is the item of temperatures at 1.","    For each temperature in temperatures:","        If temperature is greater than highest:","            highest becomes temperature.","    The program prints highest."],
+"py":["import sys","temperatures = [int(line) for line in sys.stdin]","highest = temperatures[0]","for temperature in temperatures:","    if temperature > highest:","        highest = temperature","print(highest)"],
+"bug":{"epp":[3,"    highest is 0."],"py":[3,"highest = 0"]},
+"why":"If every day is below zero, nothing is higher than the 0 it starts with, so it prints 0."},
+{"id":"ride","task":"Children may go on a ride if they are at least 140 cm tall. If they are with an adult, 120 cm is enough. Each line has a height, and yes or no for the adult. The program should print who may ride.",
+"tests":[["140 no\n139 no\n120 yes\n119 yes\n150 yes\n","may ride\ntoo small\nmay ride\ntoo small\nmay ride\n"]],
+"epp":["The program runs:","    For each line in the lines of the input of the program:","        words is the pieces of line by \" \".","        height is the number of the item of words at 1.","        adult is the item of words at 2.","        If height is at least 140 or (height is at least 120 and adult is \"yes\"):","            The program prints \"may ride\".","        Otherwise:","            The program prints \"too small\"."],
+"py":["import sys","for line in sys.stdin:","    words = line.split()","    height = int(words[0])","    adult = words[1]","    if height >= 140 or (height >= 120 and adult == \"yes\"):","        print(\"may ride\")","    else:","        print(\"too small\")"],
+"bug":{"epp":[6,"        If height is at least 140 or (height is at least 120 or adult is \"yes\"):"],"py":[6,"    if height >= 140 or (height >= 120 or adult == \"yes\"):"]},
+"why":"With the second 'or', any child of 120 cm may ride alone, and any child with an adult may ride at any height."},
+{"id":"podium","task":"Each line has the name and points of a player. The program should print the names of all players, starting with the one who has the most points.",
+"tests":[["ann 5\nbob 9\ncyd 7\n","bob\ncyd\nann\n"]],
+"epp":["The program runs:","    points is a new Map of Text to Number.","    For each line in the lines of the input of the program:","        words is the pieces of line by \" \".","        name is the item of words at 1.","        The value of name in points becomes the number of the item of words at 2.","    names is the keys of points.","    The program sorts names by falling value in points.","    For each name in names:","        The program prints name."],
+"py":["import sys","points = {}","for line in sys.stdin:","    words = line.split()","    name = words[0]","    points[name] = int(words[1])","names = list(points)","names.sort(key=points.get, reverse=True)","for name in names:","    print(name)"],
+"bug":{"epp":[8,"    The program sorts names by value in points."],"py":[8,"names.sort(key=points.get)"]},
+"why":"This sorts from the fewest points to the most."},
+{"id":"transfer","task":"Ann and Bob each have 50. Each line is an amount that Ann wants to send to Bob. If she does not have enough, nothing should happen. At the end the program should print what Ann has and what Bob has.",
+"tests":[["30\n40\n10\n","10\n90\n"]],
+"epp":["The program runs:","    ann is 50.","    bob is 50.","    For each line in the lines of the input of the program:","        amount is the number of line.","        If amount is at most ann:","            ann shrinks by amount.","            bob grows by amount.","    The program prints ann.","    The program prints bob."],
+"py":["import sys","ann = 50","bob = 50","for line in sys.stdin:","    amount = int(line)","    if amount <= ann:","        ann -= amount","        bob += amount","print(ann)","print(bob)"],
+"bug":{"epp":[8,"        bob grows by amount."],"py":[8,"    bob += amount"]},
+"why":"This line is not inside the 'if', so Bob gets the money even when Ann does not have enough."},
+{"id":"average","task":"The program reads the test scores of a class. A score of 0 means that the student was absent. It should print the average score of the students who were there, without the fraction.",
+"tests":[["10\n0\n20\n","15\n"]],
+"epp":["The program runs:","    scores is the number of each line in the lines of the input of the program.","    sum is 0.","    count is 0.","    For each score in scores:","        If score is greater than 0:","            sum grows by score.","            count grows by 1.","    The program prints sum divided by count."],
+"py":["import sys","scores = [int(line) for line in sys.stdin]","sum = 0","count = 0","for score in scores:","    if score > 0:","        sum += score","        count += 1","print(sum // count)"],
+"bug":{"epp":[9,"    The program prints sum divided by the length of scores."],"py":[9,"print(sum // len(scores))"]},
+"why":"It divides by the size of the whole class, including the students who were absent."},
+{"id":"password","task":"Each line has a user name and a password. A password is good if it has at least 8 characters and does not contain the user name. The program should print good or bad.",
+"tests":[["ann mysecret1\nbob bobsecret\ncyd short\n","good\nbad\nbad\n"]],
+"epp":["The program runs:","    For each line in the lines of the input of the program:","        words is the pieces of line by \" \".","        name is the item of words at 1.","        password is the item of words at 2.","        If the length of password is at least 8 and password is not containing name:","            The program prints \"good\".","        Otherwise:","            The program prints \"bad\"."],
+"py":["import sys","for line in sys.stdin:","    words = line.split()","    name = words[0]","    password = words[1]","    if len(password) >= 8 and name not in password:","        print(\"good\")","    else:","        print(\"bad\")"],
+"bug":{"epp":[6,"        If the length of password is at least 8 and password is not name:"],"py":[6,"    if len(password) >= 8 and password != name:"]},
+"why":"It only checks that the password is not the same as the name, so bobsecret counts as good for bob."},
+{"id":"change","task":"A ticket machine has coins of 50, 20 and 10. The program reads an amount and should print the coins to give as change, using as few coins as possible.",
+"tests":[["80\n","50\n20\n10\n"],["40\n","20\n20\n"]],
+"epp":["The program runs:","    amount is the number of the line of the program.","    coins is a new List of Number with 50, 20, 10.","    For each coin in coins:","        While amount is at least coin:","            The program prints coin.","            amount shrinks by coin."],
+"py":["amount = int(input())","coins = [50, 20, 10]","for coin in coins:","    while amount >= coin:","        print(coin)","        amount -= coin"],
+"bug":{"epp":[3,"    coins is a new List of Number with 10, 20, 50."],"py":[2,"coins = [10, 20, 50]"]},
+"why":"It tries the smallest coin first, so it pays everything in coins of 10."}
+]
+</script>
+<script>
+{
+const items=JSON.parse(document.getElementById('items').textContent),app=document.getElementById('app');
+const LEVELS=['I have never written a program','I have tried it a little','I write programs regularly'];
+const RECIPE=['Boil a pan of water.','Put the egg into the boiling water.','Wait for 8 seconds.','Take the egg out and cool it.'];
+let S={step:'start',exp:null,plan:[],answers:[],id:'',saved:''},shown=0,away=false,pick=0,noted=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const lines=p=>{const t=[...items.find(x=>x.id===p.i)[p.l]];if(p.b){const[n,x]=items.find(x=>x.id===p.i).bug[p.l];t[n-1]=x}return t};
+const code=(t,cls,on)=>`<ol class="code ${cls}">${t.map((x,i)=>`<li><button type="button" data-n="${i+1}" ${cls==='plain'?'tabindex="-1"':''} class="${on===i+1?'on':''}"><span>${i+1}</span><span class="t" style="padding-inline-start:${x.search(/\S/)+2}ch;text-indent:-2ch">${esc(x.trim())}</span></button></li>`).join('')}</ol>`;
+const right=a=>a.b?a.a==='no'&&a.n===items.find(x=>x.id===a.i).bug[a.l][0]:a.a==='yes';
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+const limit=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),ms))]);
+const database=async()=>{try{return window.claude?.use?await limit(window.claude.use('db'),10000):null}catch{return null}};
+const draw=h=>{app.innerHTML=h;scrollTo(0,0)};
+const on=(q,f)=>document.querySelectorAll(q).forEach(e=>e.addEventListener('click',()=>f(e)));
+
+function start(){
+  draw(`<header><h1>Spot the mistake</h1>
+<p>You will read 8 short computer programs. For each one, decide whether it does what it should. If not, point at the line that is wrong. <b>You do not need to know anything about programming.</b> It takes about ten minutes.</p>
+<p>Try it with this recipe for a hard-boiled egg. Tap the line that is wrong:</p>${code(RECIPE,'pick',0)}<p id="hint" role="status">&nbsp;</p></header>
+<main><p>The programs are written in two different styles. About half of them have one mistake. A mistake is always about what the program does, never about spelling or punctuation. Please do not run the programs, look anything up or ask anyone, and avoid breaks while a program is on the screen, because the time counts.</p>
+<fieldset><legend>How much programming have you done?</legend>${LEVELS.map((x,i)=>`<label class="o"><input type="radio" name="exp" id="exp${i}" value="${i}" ${S.exp===i?'checked':''}>${x}</label>`).join('')}</fieldset>
+<button class="btn main" id="go" ${S.exp===null?'disabled':''}>Start</button>
+<p class="quiet" style="margin-top:20px">Your answers, your times and the choice above are kept for this experiment, without your name. Everyone who can save answers here can also read them, and the owner of this page may be able to guess who you are from the time when they are saved.</p></main>`);
+  on('.code button',e=>{const ok=e.dataset.n==='3';document.querySelectorAll('.code .on').forEach(x=>x.classList.remove('on'));e.classList.add('on');
+    document.getElementById('hint').textContent=ok?'Right: 8 seconds is not enough. It should say minutes.':'That line is fine. Look for the one that would leave you with a raw egg.'});
+  document.querySelectorAll('[name=exp]').forEach(e=>e.addEventListener('change',()=>{S.exp=+e.value;document.getElementById('go').disabled=false}));
+  on('#go',()=>{
+    const kinds=shuffle([0,1,2,3,4,5,6,7]);
+    S.plan=shuffle(items.map((x,i)=>({i:x.id,l:kinds[i]%2?'epp':'py',b:kinds[i]%4>1?1:0})));
+    S.answers=[];S.saved='';S.id=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz012345'[b%32]).join('');
+    S.repeat=store('spot-done')?1:0;S.step='read';read()});
+}
+function read(again){
+  const k=S.answers.length,p=S.plan[k],x=items.find(x=>x.id===p.i);
+  pick=0;away=!!again;shown=performance.now();
+  draw(`<header><p>Program ${k+1} of ${S.plan.length}</p><h1 style="font-size:clamp(24px,4vw,32px);line-height:1.2">What it should do</h1><p style="font-size:18px">${esc(x.task)}</p></header>
+<main><div id="c">${code(lines(p),'plain',0)}</div><p id="q"><b>Does the program do that?</b></p>
+<div class="row" id="b"><button class="btn" data-a="yes">Yes, it is right</button><button class="btn" data-a="no">No, there is a mistake</button><button class="btn" data-a="unsure">I can’t tell</button></div></main>`);
+  on('#b .btn',e=>{
+    if(e.dataset.a!=='no')return answer(e.dataset.a,0);
+    const ms=performance.now()-shown;
+    document.getElementById('c').innerHTML=code(lines(p),'pick',0);
+    document.getElementById('q').innerHTML='<b>Tap the line that is wrong.</b>';
+    document.getElementById('b').innerHTML='<button class="btn main" id="ok" disabled>That is the line</button><button class="btn" id="un">I am not sure which line</button><button class="btn" id="back">Go back</button>';
+    on('.code button',l=>{pick=+l.dataset.n;document.querySelectorAll('.code .on').forEach(o=>o.classList.remove('on'));l.classList.add('on');document.getElementById('ok').disabled=false});
+    on('#ok',()=>answer('no',pick,ms));on('#un',()=>answer('no',0,ms));
+    on('#back',()=>{const t=shown,w=away;read();shown=t;away=w});
+  });
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
+function answer(a,n,decided){
+  const ms=Math.round(performance.now()-shown);
+  S.answers.push({...S.plan[S.answers.length],a,n,ms,first:Math.round(decided??ms),away:away?1:0});
+  if(S.answers.length<S.plan.length)return read();
+  S.step='end';store('spot-done','1');end();save();
+}
+const record=()=>({v:1,id:S.id,exp:S.exp,repeat:S.repeat||0,at:Date.now(),answers:S.answers});
+// SPOT1.id.level.repeat.time.answers: each answer is program, language, faulty, answer, line, ms, ms to decide, away.
+const pack=r=>['SPOT1',r.id,r.exp,r.repeat,r.at.toString(36),r.answers.map(a=>[items.findIndex(x=>x.id===a.i),a.l==='epp'?1:0,a.b,'ynu'.indexOf(a.a[0]),a.n,a.ms.toString(36),a.first.toString(36),a.away].join('_')).join('-')].join('.');
+const unpack=c=>{const[,id,exp,repeat,at,list]=c.split('.');return{v:1,id,exp:+exp,repeat:+repeat,at:parseInt(at,36),answers:list.split('-').map(x=>{const f=x.split('_');return{i:items[f[0]].id,l:+f[1]?'epp':'py',b:+f[2],a:['yes','no','unsure'][f[3]],n:+f[4],ms:parseInt(f[5],36),first:parseInt(f[6],36),away:+f[7]}})}};
+async function save(){
+  if(S.saved)return;
+  const db=await database();
+  try{if(!db)throw 0;await limit(db.doc('runs/'+S.id).set(record()),15000);S.saved='yes'}catch{S.saved='no'}
+  if(S.step==='end')status();
+}
+function status(){
+  const e=document.getElementById('status');if(!e)return;
+  if(S.saved==='yes'){e.innerHTML='<p><b>Your answers are saved.</b> Thank you!</p>';return}
+  if(!S.saved){e.innerHTML='<p>Saving your answers…</p>';return}
+  e.innerHTML='<p><b>One last step:</b> your answers could not be saved from here. Please copy this code and send it to the person who asked you to take the test.</p><textarea id="mine" readonly aria-label="Your answers as a code"></textarea><div class="row"><button class="btn main" id="copy">Copy the code</button></div>';
+  const t=document.getElementById('mine');t.value=pack(record());
+  on('#copy',async b=>{try{await navigator.clipboard.writeText(t.value);b.textContent='Copied'}catch{t.select();b.textContent='Press Ctrl+C to copy'}});
+}
+function end(){
+  const n=S.answers.filter(right).length;
+  draw(`<header><h1>You got ${n} of ${S.answers.length} right</h1><div id="status"></div></header><main><p>Please do not tell others the answers if they still want to take the test. One style is Python. The other is English++, a new language that is meant to be easy for everyone to read, and this test checks whether it is.</p>
+${S.answers.map(a=>{const x=items.find(x=>x.id===a.i),b=x.bug[a.l][0];return`<h2>${right(a)?'Right':a.a==='unsure'?'You could not tell':'Not right'}: ${a.b?`line ${b} is wrong`:'there is no mistake'}</h2><p>${esc(x.task)}</p>${code(lines(a),'plain',a.b?b:0)}${a.b?`<p>${esc(x.why)}</p>`:''}`}).join('')}</main>`);
+  status();
+}
+const valid=r=>r&&r.v===1&&typeof r.id==='string'&&/^[a-z0-5]{9}$/.test(r.id)&&[0,1,2].includes(r.exp)&&Array.isArray(r.answers)&&r.answers.length===items.length&&r.answers.every(a=>items.some(x=>x.id===a.i)&&['epp','py'].includes(a.l)&&['yes','no','unsure'].includes(a.a)&&Number.isFinite(a.ms));
+async function results(){
+  draw('<header><h1>Results</h1><p>Loading the answers…</p></header>');
+  const db=await database(),runs=new Map();let trouble=db?'':'The saved answers can’t be read from here. Codes that you add below are only counted until you close this page.';
+  if(db)try{const s=await limit(db.collection('runs').limit(1000).get(),15000);s.docs.forEach(d=>{const r=d.data();if(valid(r))runs.set(r.id,r)})}catch{trouble='The saved answers can’t be read. They are only shown to people who may save answers here.'}
+  if(location.hash!=='#results')return;
+  const show=note=>{
+    const all=[...runs.values()].filter(r=>!r.repeat),med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length?a.length%2?a[m]:(a[m-1]+a[m])/2:0};
+    const part=(rs,title)=>{
+      if(!rs.length)return'';
+      const get=l=>rs.flatMap(r=>r.answers).filter(a=>a.l===l),pct=a=>a.length?Math.round(100*a.filter(right).length/a.length):0;
+      const better=rs.map(r=>['epp','py'].map(l=>r.answers.filter(a=>a.l===l&&right(a)).length)),w=better.filter(([e,p])=>e>p).length,l=better.filter(([e,p])=>e<p).length;
+      const row=(name,a,b)=>`<h3>${name}</h3><div class="cmp">${[['English++',a],['Python',b]].map(([n,[v,t]])=>`<b>${n}</b><div class="bar"><i style="width:${v}%"></i></div><span>${t}</span>`).join('')}</div>`;
+      const E=get('epp'),P=get('py'),bug=a=>a.filter(x=>x.b),fine=a=>a.filter(x=>!x.b),secs=a=>med(a.filter(x=>!x.away).map(x=>x.ms/1000)),top=Math.max(secs(E),secs(P),1);
+      return`<h2>${title}: ${rs.length} ${rs.length===1?'person':'people'}</h2>${row('Right answers',[pct(E),pct(E)+'%'],[pct(P),pct(P)+'%'])}${row('Mistakes found, with the right line',[pct(bug(E)),pct(bug(E))+'%'],[pct(bug(P)),pct(bug(P))+'%'])}${row('Correct programs accepted',[pct(fine(E)),pct(fine(E))+'%'],[pct(fine(P)),pct(fine(P))+'%'])}${row('Usual time for one program (median)',[100*secs(E)/top,Math.round(secs(E))+' s'],[100*secs(P)/top,Math.round(secs(P))+' s'])}<p>${w} did better with English++, ${l} with Python, and ${rs.length-w-l} equally well.</p>`};
+    draw(`<header><h1>Results</h1><p>${all.length?`Based on the first test of ${all.length} ${all.length===1?'person':'people'}.${all.length<20?' This is too few to draw a conclusion. Aim for at least 20 in the group that matters.':''}`:'No answers yet. Share this page, or add a code that someone sent you.'}</p>${trouble?`<p>${trouble}</p>`:''}</header>
+<main>${part(all,'Everyone')}${LEVELS.map((x,i)=>part(all.filter(r=>r.exp===i),['Never programmed','Tried it a little','Programs regularly'][i])).join('')}
+<h2>Add codes</h2><p>Paste one or more codes that people sent you.</p><textarea id="codes" aria-label="Codes to add"></textarea><div class="row"><button class="btn main" id="add">Add</button><button class="btn" id="data">Copy all data</button></div><p id="note" role="status">${esc(note||'')}</p>
+<p class="quiet">Tests that someone took again in the same browser are not counted. Times leave out programs during which the person left the page. This view does not update by itself.</p></main>`);
+    on('#data',async b=>{try{await navigator.clipboard.writeText(JSON.stringify([...runs.values()]));b.textContent='Copied'}catch{b.textContent='Could not copy'}});
+    on('#add',async()=>{
+      let good=0,bad=0,lost=0,old=0;
+      for(const m of document.getElementById('codes').value.split(/\s+/).filter(Boolean)){
+        let r=null;try{r=unpack(m)}catch{}
+        if(!valid(r)){bad++;continue}
+        if(runs.has(r.id)){old++;continue}
+        if(db)try{await limit(db.doc('runs/'+r.id).set(r),15000)}catch{lost++}
+        runs.set(r.id,r);good++}
+      show(`Added ${good}.${bad?` ${bad} could not be read.`:''}${old?` ${old} had been added before.`:''}${lost?` ${lost} could not be saved and will be gone when you close this page.`:''}`)});
+  };
+  show();
+}
+const route=()=>{if(location.hash==='#results')results();else if(S.step==='read')read(true);else if(S.step==='end'){end();if(S.saved!=='yes')save()}else start()};
+const boot=d=>{if(d&&d.step)S=d;route()};
+addEventListener('hashchange',route);
+window.claude?.hot?.snapshot(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+}
+</script></body></html>

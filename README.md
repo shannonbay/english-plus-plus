@@ -35,6 +35,7 @@ Download `epp.exe` from the [latest release](https://github.com/shannonbay/engli
 |---|---|
 | `compiler/` | The compiler, in English++. `runtime.epp` is the library built into every program |
 | `tests/`, `examples/` | Programs, mistakes and failures, with exactly what each must print |
+| `readability/` | A test of whether people spot mistakes more easily in English++ or in Python |
 | `bench/` | A comparison of how well LLMs write English++ and Python |
 
 ## Work on the compiler
