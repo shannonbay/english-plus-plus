@@ -40,6 +40,7 @@ The total of a List of Expense called expenses is a Number:
 - `the` before a plain name is optional: `total` and `the total` are the same.
 - `Note:` at the start of a sentence makes the rest of the line a comment.
 - There are no operator symbols.
+- These words cannot be names: `an the is becomes and or not if otherwise while for of new true false program answer work loop`, and the prepositions listed below.
 
 ## Declarations
 
@@ -54,6 +55,8 @@ The total of a List of Expense called expenses is a Number:
 | Another file | `The program uses "shapes.epp".` |
 
 - Verbs end in `s`. The words that carry extra values are: `to from in into with at by on onto for as under over than`, and for nouns also `and`.
+- Verbs, nouns and adjectives may have several words: `The roman numeral of a Number called n is a Text:`, `A Scanner called scanner skips spaces:`. Do not use articles or prepositions inside such a name.
+- The name of a value, a part or a global is always one word. Join words with a hyphen: `unit-price`.
 - One word can have several definitions with different types or prepositions. The types must match exactly.
 - A global value cannot depend on your own nouns or adjectives.
 
@@ -98,7 +101,7 @@ From tightest to loosest:
 2. `times`, `divided by`, `modulo`
 3. `plus`, `minus`
 4. `followed by` joins text. A Number or Truth is converted.
-5. `is`, `is not`, `is greater than`, `is less than`, `is at least`, `is at most`, `is empty`, `is not prime`
+5. `is`, `is not`, `is greater than`, `is less than`, `is at least`, `is at most`, `is empty`, `is not prime`. A chain groups to the left: `n is prime is not true`.
 6. `not`
 7. `and`, `or`. Mixing them needs parentheses. The right side runs only if it is needed.
 
@@ -137,7 +140,7 @@ Text escapes: `\n \r \t \" \\`.
 | `n is divisible by d` | Truth |
 | `the arguments of the program` | List of Text |
 | `the line of the program`, `the input of the program` | Text: the next line, or everything |
-| `the program is exhausted` | Truth, after a read found no more input |
+| `the program is exhausted` | Truth: no input is left. Check it before reading: `While the program is not exhausted:` |
 | `the contents of path`, `path is readable` | Text, Truth |
 | `the embedding of "file.txt"` | Text, read while compiling |
 

@@ -1,0 +1,66 @@
+Note: Names of several words, grammar words as names, reading to the end, and chained comparisons.
+
+A Count has a Text called word and a Number called times.
+
+A Scanner has a Text called text and a Number called spot.
+
+A Scanner called s skips spaces:
+    While s is within text and (the byte of (the text of s) at (the spot of s)) is 32:
+        The spot of s becomes the spot of s plus 1.
+
+A Scanner called s skips a Number called count:
+    The spot of s becomes the spot of s plus count.
+
+A Scanner called s is within text:
+    The answer is the spot of s is at most the length of the text of s.
+
+A Number called n is well formed for a Number called base:
+    The answer is n is less than base.
+
+The roman numeral of a Number called n is a Text:
+    values is a new List of Number with 10, 9, 5, 4, 1.
+    signs is a new List of Text with "X", "IX", "V", "IV", "I".
+    rest is n.
+    result is "".
+    For each i from 1 to the length of values:
+        While rest is at least the item of values at i:
+            result becomes result followed by the item of signs at i.
+            rest becomes rest minus the item of values at i.
+    The answer is result.
+
+The larger one of a Number called a and a Number called b is a Number:
+    If a is greater than b:
+        The answer is a.
+    The answer is b.
+
+The program runs:
+    The program prints the roman numeral of 29.
+    The program prints the roman-numeral of 4.
+    a is 3.
+    b is 4.
+    a becomes a times a.
+    The program prints a.
+    The program prints the larger one of a and b.
+    times is 5.
+    The program prints times times times.
+    plus is a plus times.
+    The program prints plus.
+    c is a new Count with word "x" and times 2.
+    The times of c becomes the times of c plus 1.
+    The program prints the times of c.
+    s is a new Scanner with text "   x  " and spot 1.
+    s skips spaces.
+    The program prints the spot of s.
+    spaces is 1.
+    s skips (spaces).
+    s skips spaces.
+    The program prints the spot of s.
+    The program prints s is within text.
+    The program prints 3 is well formed for 10.
+    The program prints 3 is not well-formed for 2.
+    The program prints 4 is divisible by 2 is true.
+    The program prints 4 is divisible by 2 is not true.
+    While the program is exhausted is not true:
+        entry is the line of the program.
+        The program prints "[" followed by entry followed by "]".
+    The program prints "(" followed by the line of the program followed by ")".

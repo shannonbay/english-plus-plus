@@ -253,6 +253,8 @@ The variable of an Emitter called emitter for a Node called node is a Local:
     hint is "introduce it first: " followed by name followed by " is 0.".
     If the position of "-" in name is greater than 0:
         hint becomes "names may contain hyphens, so write 'minus' with spaces to subtract".
+    If name is "minus":
+        hint becomes "to make a value negative, write: 0 minus value".
     The program fails with the complaint of the parser of emitter at (the token of node) for ("nothing is called '" followed by name followed by "' here") with hint.
 
 The slot of an Emitter called emitter is a Number:

@@ -76,7 +76,7 @@ fn compiles_itself() {
 
 #[test]
 fn programs_print_what_is_expected() {
-    for (source, name, code) in [("tests/basics.epp", "basics", 7), ("examples/tour.epp", "tour", 0), ("examples/hello.epp", "hello", 0)] {
+    for (source, name, code) in [("tests/basics.epp", "basics", 7), ("tests/words.epp", "words", 0), ("examples/tour.epp", "tour", 0), ("examples/hello.epp", "hello", 0)] {
         let program = compile(source, name).unwrap();
         let out = run(&program, &["x", "y z", ""], "first\r\nabc\ndef");
         let expected = std::fs::read_to_string(root().join(format!("tests/{}.expected", name))).unwrap();

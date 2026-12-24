@@ -54,10 +54,12 @@ pub const PREPOSITIONS: &[&str] =
     &["to", "from", "in", "into", "with", "at", "by", "on", "onto", "for", "as", "under", "over", "than"];
 
 const RESERVED: &[&str] = &[
-    "a", "an", "the", "is", "becomes", "and", "or", "not", "if", "otherwise", "while", "each", "plus", "minus",
-    "times", "divided", "modulo", "followed", "of", "called", "new", "true", "false", "has", "program", "answer",
-    "work", "loop",
+    "an", "the", "is", "becomes", "and", "or", "not", "if", "otherwise", "while", "for", "of", "new", "true", "false",
+    "program", "answer", "work", "loop",
 ];
+
+/// These words may name a value, because their place in a sentence shows which is meant.
+const OPERATORS: &[&str] = &["a", "plus", "minus", "times", "divided", "modulo", "followed"];
 
 pub struct Parser {
     pub tokens: Vec<Token>,
@@ -65,7 +67,7 @@ pub struct Parser {
     pub functions: Vec<Function>,
     pub things: Vec<Thing>,
     pub globals: Vec<Global>,
-    /// The ways each noun and adjective may be used, such as "noun item at ".
+    /// The ways each noun, verb and adjective may be used, such as "noun item at ".
     /// A star stands for the object of an adjective: "adjective matching * at ".
     pub signatures: Vec<String>,
     pub files: Vec<String>,
@@ -167,6 +169,52 @@ impl Parser {
         s
     }
 
+    /// Can this word continue a name of several words, such as "roman numeral"?
+    fn continues_name(&self, ahead: usize) -> bool {
+        let t = self.ahead(ahead);
+        let s = t.string();
+        t.kind == Kind::Word && !capital(&t.text) && !RESERVED.contains(&s.as_str()) && !PREPOSITIONS.contains(&s.as_str()) && !OPERATORS.contains(&s.as_str())
+    }
+
+    /// The number of words before 'of' in a noun phrase, or 0 if this is not one.
+    fn noun_words(&self) -> usize {
+        let mut count = 1;
+        while self.continues_name(count) {
+            count += 1;
+        }
+        if self.peek().kind == Kind::Word && self.ahead(count).is("of") { count } else { 0 }
+    }
+
+    /// Joins words with hyphens, so that "roman numeral" and "roman-numeral" are one name.
+    fn join_words(&mut self, count: usize) -> String {
+        let words: Vec<String> = (0..count).map(|i| self.ahead(i).string()).collect();
+        if count > 1 && words[0] == "raw" {
+            self.error(self.pos, "names that begin with 'raw' are private to the runtime", "choose another name");
+        }
+        self.pos += count;
+        words.join("-")
+    }
+
+    /// Extends a verb or adjective with the words that follow, if a definition has them.
+    fn longest_name(&mut self, kind: &str, first: String) -> String {
+        let mut name = first;
+        while self.continues_name(0) {
+            let longer = format!("{}-{}", name, self.peek().string());
+            if !self.signed(&format!("{} {} ", kind, longer)) && !self.signed(&format!("{} {}-", kind, longer)) {
+                break;
+            }
+            name = longer;
+            self.pos += 1;
+        }
+        name
+    }
+
+    fn one_word(&self, name: &str) {
+        if self.continues_name(0) {
+            self.error(self.pos, "the name of a value must be one word", &format!("join the words with a hyphen: {}-{}", name, self.peek().string()));
+        }
+    }
+
     fn typ(&mut self) -> String {
         let t = self.peek().clone();
         if t.kind != Kind::Word || !capital(&t.text) {
@@ -249,6 +297,13 @@ impl Parser {
         Param { name, typ, token }
     }
 
+    /// A parameter that no verb can follow.
+    fn inner_param(&mut self) -> Param {
+        let param = self.param();
+        self.one_word(&param.name);
+        param
+    }
+
     fn skip_to_next_declaration(&mut self) {
         while !(self.peek().first && self.peek().col <= 1) {
             self.pos += 1;
@@ -268,10 +323,17 @@ impl Parser {
                 let subject = Param { name: "program".into(), typ: "Program".into(), token };
                 return self.action(subject);
             }
+            let count = self.noun_words();
+            if count > 1 {
+                let name = self.join_words(count);
+                self.pos += 1;
+                return self.noun(name, token);
+            }
             let name = self.name("a noun or global value");
             if self.accept("of") {
                 return self.noun(name, token);
             }
+            self.one_word(&name);
             self.expect("is", "outside definitions, write: The limit is 10.");
             if self.globals.iter().any(|g| g.name == name) {
                 self.error(token, &format!("'{}' already exists", name), "choose another name");
@@ -301,7 +363,7 @@ impl Parser {
         }
         let mut fields: Vec<Param> = vec![];
         loop {
-            let field = self.param();
+            let field = self.inner_param();
             if fields.iter().any(|f| f.name == field.name) {
                 self.error(field.token, &format!("'{}' appears twice", field.name), "give each part its own name");
             }
@@ -322,20 +384,25 @@ impl Parser {
         let token = self.pos;
         let mut params = vec![subject];
         let kind = if self.accept("is") { "adjective" } else { "verb" };
-        let name = self.name(if kind == "verb" { "a verb" } else { "an adjective" });
+        let mut name = self.name(if kind == "verb" { "a verb" } else { "an adjective" });
         if kind == "verb" {
+            if OPERATORS.contains(&name.as_str()) {
+                self.error(token, &format!("'{}' cannot name a verb", name), "this word is part of the grammar, so choose another");
+            }
             if !name.ends_with('s') {
                 self.error(token, &format!("the verb '{}' must agree with its subject", name), &format!("write it as in 'the program {}s'", name));
             }
         }
+        while self.continues_name(0) {
+            name = name + "-" + &self.peek().string();
+            self.pos += 1;
+        }
         let object = self.peek().is("a") || self.peek().is("an");
         if object {
-            params.push(self.param());
+            params.push(self.inner_param());
         }
         let preps = self.params_after_prepositions(&mut params, false);
-        if kind == "adjective" {
-            self.sign(kind, &format!("{}{}", name, if object { " *" } else { "" }), &preps);
-        }
+        self.sign(kind, &format!("{}{}", name, if object { " *" } else { "" }), &preps);
         let result = if kind == "adjective" { "Truth" } else { "" };
         self.define(kind, name, preps, params, result.into(), token);
     }
@@ -346,7 +413,7 @@ impl Parser {
             self.expect("program", "a noun belongs to 'the program' or to a value such as 'a Text called name'");
             params.push(Param { name: "program".into(), typ: "Program".into(), token });
         } else {
-            params.push(self.param());
+            params.push(self.inner_param());
         }
         let preps = self.params_after_prepositions(&mut params, true);
         self.expect("is", "say what the noun is, for example: The area of a Shape called shape is a Number:");
@@ -363,7 +430,7 @@ impl Parser {
         while self.preposition() || (and && self.peek().is("and")) {
             preps.push(self.peek().string());
             self.pos += 1;
-            params.push(self.param());
+            params.push(self.inner_param());
         }
         preps
     }
@@ -507,10 +574,14 @@ impl Parser {
             self.period();
             return node("assign", vec![], vec![subject, value]);
         }
-        if verb.kind != Kind::Word || RESERVED.contains(&verb.string().as_str()) || PREPOSITIONS.contains(&verb.string().as_str()) {
+        if verb.kind != Kind::Word || RESERVED.contains(&verb.string().as_str()) || OPERATORS.contains(&verb.string().as_str()) || PREPOSITIONS.contains(&verb.string().as_str()) {
             self.error(self.pos, &format!("expected a verb but found {}", verb.show()), "a sentence is a subject, a verb and an object, for example: The program prints total.");
         }
         self.pos += 1;
+        if subject.kind == "variable" && (self.peek().is("is") || self.peek().is("becomes")) {
+            self.error(self.pos - 1, "the name of a value must be one word", &format!("join the words with a hyphen: {}-{}", subject.name(), verb.string()));
+        }
+        let name = self.longest_name("verb", verb.string());
         let mut kids = vec![subject];
         let mut preps = vec![];
         if !self.preposition() && !self.peek().is_mark(".") {
@@ -522,7 +593,7 @@ impl Parser {
             kids.push(self.expression());
         }
         self.period();
-        Node { kind: "act", text: verb.text, preps, token, kids }
+        Node { kind: "act", text: name.into_bytes(), preps, token, kids }
     }
 
     pub fn expression(&mut self) -> Node {
@@ -549,11 +620,16 @@ impl Parser {
     }
 
     fn comparison(&mut self) -> Node {
-        let left = self.joined();
-        let token = self.pos;
-        if !self.accept("is") {
-            return left;
+        let mut left = self.joined();
+        while self.peek().is("is") {
+            left = self.compared(left);
         }
+        left
+    }
+
+    fn compared(&mut self, left: Node) -> Node {
+        let token = self.pos;
+        self.pos += 1;
         let negative = self.accept("not");
         let word = self.peek().clone();
         let next = self.ahead(1).string();
@@ -565,7 +641,8 @@ impl Parser {
             ("at", "most") => "most",
             _ => "",
         };
-        let adjective = word.kind == Kind::Word && self.signed(&format!("adjective {} ", word.string()));
+        let adjective = word.kind == Kind::Word
+            && (self.signed(&format!("adjective {} ", word.string())) || (self.signed(&format!("adjective {}-{}", word.string(), next)) && self.ahead(1).kind == Kind::Word));
         if !two.is_empty() {
             self.pos += 2;
             result.kind = "compare";
@@ -574,7 +651,7 @@ impl Parser {
         } else if adjective {
             self.pos += 1;
             result.kind = "adjective";
-            result.text = word.text;
+            result.text = self.longest_name("adjective", word.string()).into_bytes();
             result.kids = vec![left];
             self.arguments(&mut result);
         } else {
@@ -691,7 +768,7 @@ impl Parser {
         if t.is("true") || t.is("false") {
             return leaf("truth", t.text);
         }
-        if t.is("a") || t.is("an") {
+        if t.is("an") || (t.is("a") && (self.peek().is("new") || (self.peek().kind == Kind::Word && capital(&self.peek().text)))) {
             self.expect("new", "to create a value, write for example: a new List of Number");
             return self.creation(token);
         }
@@ -699,18 +776,19 @@ impl Parser {
             if self.accept("program") {
                 return leaf("program", vec![]);
             }
-            let word = self.peek().clone();
-            if word.kind != Kind::Word || !self.ahead(1).is("of") {
+            let count = self.noun_words();
+            if count == 0 {
                 let name = self.name("a value");
                 return Node { kind: "variable", text: name.into_bytes(), token: self.pos - 1, ..Default::default() };
             }
-            self.pos += 2;
-            if word.is("raw-windows-call") {
+            let word = self.join_words(count);
+            self.pos += 1;
+            if word == "raw-windows-call" {
                 return self.windows_call(token);
             }
-            let mut node = leaf("noun", word.text.clone());
-            if !self.signed(&format!("noun {} ", word.string())) {
-                self.error(token, &format!("nothing defines the noun '{}'", word.string()), &format!("define it: The {} of a Text called text is a Number:", word.string()));
+            let mut node = leaf("noun", word.clone().into_bytes());
+            if !self.signed(&format!("noun {} ", word)) {
+                self.error(token, &format!("nothing defines the noun '{}'", word), &format!("define it: The {} of a Text called text is a Number:", word));
             }
             node.kids.push(self.primary());
             self.arguments(&mut node);

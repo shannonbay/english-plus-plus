@@ -8,6 +8,9 @@ The raw-heap-end is 0.
 The raw-scratch is the raw-memory of 64.
 The raw-buffer is the raw-memory of 65536.
 The raw-buffered is 0.
+The raw-input is the raw-blank of 65536.
+The raw-input-spot is 0.
+The raw-input-count is 0.
 The raw-input-ended is false.
 The raw-old-code-page is the raw-windows-call of "GetConsoleOutputCP".
 The raw-code-page-result is the raw-windows-call of "SetConsoleOutputCP" with 65001.
@@ -335,31 +338,36 @@ The raw-received of a Number called count into a Number called target is a Numbe
         raw-input-ended becomes true.
     The answer is received.
 
+Note: Is there no more input? This looks ahead, so it may wait for the user to type.
 The program is exhausted:
-    The answer is raw-input-ended.
+    If raw-input-spot is less than raw-input-count:
+        The answer is false.
+    If raw-input-ended:
+        The answer is true.
+    raw-input-spot becomes 0.
+    raw-input-count becomes the raw-received of 65536 into (the raw-address of raw-input plus 8).
+    The answer is raw-input-count is 0.
 
 The line of the program is a Text:
     parts is a new List of Text.
-    While the raw-received of 1 into (raw-scratch plus 8) is 1:
-        code is the raw-byte of (raw-scratch plus 8).
-        If code is 10:
-            raw-input-ended becomes false.
+    While the program is not exhausted:
+        start is raw-input-spot plus 1.
+        While raw-input-spot is less than raw-input-count and the raw-byte of (the raw-address of raw-input plus 8 plus raw-input-spot) is not 10:
+            raw-input-spot becomes raw-input-spot plus 1.
+        parts gains the slice of raw-input from start to raw-input-spot.
+        If raw-input-spot is less than raw-input-count:
+            raw-input-spot becomes raw-input-spot plus 1.
             The loop ends.
-        parts gains the character of code.
-    If parts is not empty:
-        raw-input-ended becomes false.
-        If the item of parts at (the length of parts) is "\r":
-            parts shrinks to the length of parts minus 1.
-    The answer is the joining of parts with "".
+    text is the joining of parts with "".
+    If text is ending with "\r":
+        The answer is the slice of text from 1 to (the length of text minus 1).
+    The answer is text.
 
 The input of the program is a Text:
     parts is a new List of Text.
-    While true:
-        part is the raw-blank of 65536.
-        count is the raw-received of 65536 into (the raw-address of part plus 8).
-        If count is 0:
-            The loop ends.
-        parts gains the slice of part from 1 to count.
+    While the program is not exhausted:
+        parts gains the slice of raw-input from (raw-input-spot plus 1) to raw-input-count.
+        raw-input-spot becomes raw-input-count.
     The answer is the joining of parts with "".
 
 Note: ---- Files ----

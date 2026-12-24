@@ -285,7 +285,7 @@ impl Emitter {
         match self.lookup(&name) {
             Some(v) => v,
             None => {
-                let hint = if name.contains('-') { "names may contain hyphens, so write 'minus' with spaces to subtract".to_string() } else { format!("introduce it first: {} is 0.", name) };
+                let hint = if name == "minus" { "to make a value negative, write: 0 minus value".to_string() } else if name.contains('-') { "names may contain hyphens, so write 'minus' with spaces to subtract".to_string() } else { format!("introduce it first: {} is 0.", name) };
                 self.parser.error(n.token, &format!("nothing is called '{}' here", name), &hint)
             }
         }
