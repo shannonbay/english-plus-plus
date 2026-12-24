@@ -1,0 +1,24 @@
+Note: The English++ compiler, written in English++.
+Note: usage: epp program.epp [program.exe]
+
+The program uses "image.epp".
+
+The runtime-source is the embedding of "runtime.epp".
+
+The program runs:
+    words is the arguments of the program.
+    If words is empty or the length of words is greater than 2:
+        The program fails with "usage: epp program.epp [program.exe]".
+    source is the item of words at 1.
+    If source is not ending with ".epp":
+        The program fails with "error: the source file must end in .epp".
+    target is the slice of source from 1 to (the length of source minus 4) followed by ".exe".
+    If the length of words is 2:
+        target becomes the item of words at 2.
+    If source is not readable:
+        The program fails with "error: cannot read the file \"" followed by source followed by "\"".
+    parser is the beginning of runtime-source.
+    parser loads the contents of source from source.
+    emitter is the workshop of parser.
+    emitter compiles.
+    The program saves the image of emitter to target.

@@ -1,0 +1,53 @@
+Note: A short tour of English++.
+
+A Player has a Text called name, a Number called score, and a List of Text called badges.
+
+The winning-score is 100.
+
+The program runs:
+    ada is a new Player with name "Ada", score 40, and badges a new List of Text.
+    grace is a new Player with name "Grace", score 95, and badges a new List of Text.
+    players is a new List of Player with ada, grace.
+    ada receives 25.
+    grace receives 10 from ada.
+    For each player in players:
+        The program introduces player.
+    The program prints the factorial of 10.
+    primes is a new List of Text.
+    For each n from 1 to 30:
+        If n is prime:
+            primes gains the text of n.
+    The program prints the joining of primes with ", ".
+
+A Player called player is victorious:
+    The answer is the score of player is at least winning-score.
+
+A Player called player receives a Number called points:
+    The score of player becomes the score of player plus points.
+    If player is victorious:
+        The badges of player gains "champion".
+
+A Player called player receives a Number called points from a Player called giver:
+    The score of giver becomes the score of giver minus points.
+    player receives points.
+
+The program introduces a Player called player:
+    line is the name of player followed by " has " followed by the score of player.
+    If the badges of player is not empty:
+        line becomes line followed by " and is a " followed by the item of (the badges of player) at 1.
+    The program prints line.
+
+The factorial of a Number called n is a Number:
+    If n is at most 1:
+        The answer is 1.
+    The answer is n times the factorial of (n minus 1).
+
+A Number called n is prime:
+    If n is less than 2:
+        The answer is false.
+    divisor is 2.
+    While divisor times divisor is at most n:
+        If n is divisible by divisor:
+            The answer is false.
+        divisor becomes divisor plus 1.
+    The answer is true.

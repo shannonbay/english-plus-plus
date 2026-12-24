@@ -1,0 +1,4 @@
+The program runs:
+    For each i from 1 to 2:
+        i becomes 3.
+Note: expect: a loop value cannot be changed

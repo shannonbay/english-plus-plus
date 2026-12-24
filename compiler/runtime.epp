@@ -1,0 +1,449 @@
+Note: The English++ runtime. It is compiled into every program.
+Note: Names that begin with "raw-" are only available in this file.
+Note: A Text in memory is its length (8 bytes), its bytes, then at least one zero.
+Note: A List in memory is its length, its capacity, and the address of its items.
+
+The raw-heap-next is 0.
+The raw-heap-end is 0.
+The raw-scratch is the raw-memory of 64.
+The raw-buffer is the raw-memory of 65536.
+The raw-buffered is 0.
+The raw-input-ended is false.
+The raw-old-code-page is the raw-windows-call of "GetConsoleOutputCP".
+The raw-code-page-result is the raw-windows-call of "SetConsoleOutputCP" with 65001.
+The raw-output is the raw-windows-call of "GetStdHandle" with -11.
+The raw-output-is-console is the raw-windows-call of "GetFileType" with raw-output is 2.
+
+Note: ---- Memory ----
+
+The raw-memory of a Number called size is a Number:
+    needed is (size plus 7) divided by 8 times 8.
+    If raw-heap-next plus needed is greater than raw-heap-end:
+        chunk is 1048576.
+        If needed is greater than chunk:
+            chunk becomes needed.
+        raw-heap-next becomes the raw-windows-call of "VirtualAlloc" with 0, chunk, 12288, 4.
+        If raw-heap-next is 0:
+            The program fails with "Runtime error: out of memory".
+        raw-heap-end becomes raw-heap-next plus chunk.
+    start is raw-heap-next.
+    raw-heap-next becomes raw-heap-next plus needed.
+    The answer is start.
+
+A Number called target raw-copies a Number called count from a Number called source:
+    done is 0.
+    While done plus 8 is at most count:
+        The raw-word of (target plus done) becomes the raw-word of (source plus done).
+        done becomes done plus 8.
+    While done is less than count:
+        The raw-byte of (target plus done) becomes the raw-byte of (source plus done).
+        done becomes done plus 1.
+
+The raw-blank of a Number called size is a Text:
+    start is the raw-memory of (size plus 9).
+    The raw-word of start becomes size.
+    The answer is the raw-text of start.
+
+Note: ---- Ending the program and reporting failures ----
+
+The program raw-emits a Number called source for a Number called count to a Number called device:
+    sent is 0.
+    While sent is less than count:
+        success is the raw-windows-call of "WriteFile" with device, source plus sent, count minus sent, raw-scratch, 0.
+        part is the raw-word of raw-scratch modulo 4294967296.
+        If success is 0 or part is 0:
+            The work ends.
+        sent becomes sent plus part.
+
+The program raw-flushes:
+    count is raw-buffered.
+    raw-buffered becomes 0.
+    The program raw-emits raw-buffer for count to raw-output.
+
+The program exits with a Number called code:
+    The program raw-flushes.
+    restored is the raw-windows-call of "SetConsoleOutputCP" with raw-old-code-page.
+    ended is the raw-windows-call of "ExitProcess" with code.
+
+The program reports a Text called message:
+    The program raw-flushes.
+    device is the raw-windows-call of "GetStdHandle" with -12.
+    line is message followed by "\n".
+    The program raw-emits the raw-address of line plus 8 for the length of line to device.
+
+The program fails with a Text called message:
+    The program reports message.
+    The program exits with 1.
+
+A Text called place raw-overflows:
+    The program fails with "Runtime error at " followed by place followed by ": the result does not fit in a Number".
+
+A Text called place raw-divides:
+    The program fails with "Runtime error at " followed by place followed by ": division by zero".
+
+A Number called container raw-misses a Number called index at a Text called place:
+    size is the raw-word of container.
+    The program fails with "Runtime error at " followed by place followed by ": position " followed by index followed by " does not exist, because the length is " followed by size.
+
+Note: ---- Lists ----
+
+The raw-list of a Number called capacity is a Number:
+    list is the raw-memory of 24.
+    The raw-word of (list plus 8) becomes capacity.
+    The raw-word of (list plus 16) becomes the raw-memory of (capacity times 8).
+    The answer is list.
+
+A Number called list raw-gains a Number called value:
+    size is the raw-word of list.
+    capacity is the raw-word of (list plus 8).
+    If size is capacity:
+        capacity becomes capacity times 2 plus 4.
+        items is the raw-memory of (capacity times 8).
+        items raw-copies size times 8 from the raw-word of (list plus 16).
+        The raw-word of (list plus 8) becomes capacity.
+        The raw-word of (list plus 16) becomes items.
+    The raw-word of (the raw-word of (list plus 16) plus size times 8) becomes value.
+    The raw-word of list becomes size plus 1.
+
+A Number called list raw-shrinks to a Number called size at a Text called place:
+    If size is less than 0 or size is greater than the raw-word of list:
+        The program fails with "Runtime error at " followed by place followed by ": a list of length " followed by the raw-word of list followed by " cannot shrink to " followed by size.
+    The raw-word of list becomes size.
+
+Note: ---- Text ----
+
+A Text called text is empty:
+    The answer is the length of text is 0.
+
+The raw-followed of a Text called first and a Text called second is a Text:
+    size is the length of first.
+    result is the raw-blank of (size plus the length of second).
+    start is the raw-address of result plus 8.
+    start raw-copies size from the raw-address of first plus 8.
+    (start plus size) raw-copies the length of second from the raw-address of second plus 8.
+    The answer is result.
+
+The raw-sameness of a Text called first and a Text called second is a Truth:
+    left is the raw-address of first.
+    right is the raw-address of second.
+    finish is left plus 8 plus the length of first.
+    While left is less than finish:
+        If the raw-word of left is not the raw-word of right:
+            The answer is false.
+        left becomes left plus 8.
+        right becomes right plus 8.
+    The answer is the length of first is the length of second.
+
+The order of a Text called first and a Text called second is a Number:
+    shared is the minimum of (the length of first) and (the length of second).
+    For each i from 1 to shared:
+        difference is the byte of first at i minus the byte of second at i.
+        If difference is less than 0:
+            The answer is -1.
+        If difference is greater than 0:
+            The answer is 1.
+    If the length of first is less than the length of second:
+        The answer is -1.
+    If the length of first is greater than the length of second:
+        The answer is 1.
+    The answer is 0.
+
+The text of a Number called value is a Text:
+    count is 1.
+    rest is value divided by 10.
+    While rest is not 0:
+        count becomes count plus 1.
+        rest becomes rest divided by 10.
+    If value is less than 0:
+        count becomes count plus 1.
+    result is the raw-blank of count.
+    spot is the raw-address of result plus 7 plus count.
+    If value is less than 0:
+        The raw-byte of (the raw-address of result plus 8) becomes 45.
+        count becomes count minus 1.
+    rest becomes value.
+    For each i from 1 to count:
+        digit is rest modulo 10.
+        If digit is less than 0:
+            digit becomes 0 minus digit.
+        The raw-byte of spot becomes 48 plus digit.
+        spot becomes spot minus 1.
+        rest becomes rest divided by 10.
+    The answer is result.
+
+The text of a Truth called value is a Text:
+    If value:
+        The answer is "true".
+    The answer is "false".
+
+A Text called text is numeric:
+    start is 1.
+    limit is "9223372036854775807".
+    If text is starting with "-":
+        start becomes 2.
+        limit becomes "9223372036854775808".
+    digits is the length of text minus start plus 1.
+    If digits is less than 1 or digits is greater than 19:
+        The answer is false.
+    For each i from start to the length of text:
+        If the byte of text at i is less than 48 or the byte of text at i is greater than 57:
+            The answer is false.
+    If digits is 19:
+        The answer is the order of (the slice of text from start to (the length of text)) and limit is at most 0.
+    The answer is true.
+
+The number of a Text called text is a Number:
+    If text is not numeric:
+        The program fails with "Runtime error: \"" followed by text followed by "\" is not a Number".
+    negative is text is starting with "-".
+    total is 0.
+    For each i from 1 to the length of text:
+        digit is the byte of text at i minus 48.
+        If digit is at least 0:
+            total becomes total times 10 minus digit.
+    If negative:
+        The answer is total.
+    The answer is 0 minus total.
+
+The character of a Number called code is a Text:
+    If code is less than 0 or code is greater than 255:
+        The program fails with "Runtime error: a character code must be from 0 to 255".
+    result is the raw-blank of 1.
+    The raw-byte of (the raw-address of result plus 8) becomes code.
+    The answer is result.
+
+The slice of a Text called text from a Number called start to a Number called finish is a Text:
+    first is the maximum of start and 1.
+    last is the minimum of finish and (the length of text).
+    If last is less than first:
+        The answer is "".
+    size is last minus first plus 1.
+    result is the raw-blank of size.
+    (the raw-address of result plus 8) raw-copies size from the raw-address of text plus 7 plus first.
+    The answer is result.
+
+A Text called text is matching a Text called part at a Number called start:
+    size is the length of part.
+    If start is less than 1 or start plus size minus 1 is greater than the length of text:
+        The answer is false.
+    For each i from 1 to size:
+        If the byte of text at (start plus i minus 1) is not the byte of part at i:
+            The answer is false.
+    The answer is true.
+
+A Text called text is starting with a Text called part:
+    The answer is text is matching part at 1.
+
+A Text called text is ending with a Text called part:
+    The answer is text is matching part at (the length of text minus the length of part plus 1).
+
+The position of a Text called part in a Text called text is a Number:
+    For each i from 1 to the length of text minus the length of part plus 1:
+        If text is matching part at i:
+            The answer is i.
+    The answer is 0.
+
+The pieces of a Text called text by a Text called separator is a List of Text:
+    If separator is empty:
+        The program fails with "Runtime error: the separator of pieces must not be empty".
+    result is a new List of Text.
+    start is 1.
+    i is 1.
+    While i is at most the length of text:
+        If text is matching separator at i:
+            result gains the slice of text from start to (i minus 1).
+            i becomes i plus the length of separator.
+            start becomes i.
+        Otherwise:
+            i becomes i plus 1.
+    result gains the slice of text from start to (the length of text).
+    The answer is result.
+
+The lines of a Text called text is a List of Text:
+    result is a new List of Text.
+    For each piece in the pieces of text by "\n":
+        If piece is ending with "\r":
+            result gains the slice of piece from 1 to (the length of piece minus 1).
+        Otherwise:
+            result gains piece.
+    If the item of result at (the length of result) is "":
+        result shrinks to the length of result minus 1.
+    The answer is result.
+
+The joining of a List of Text called parts with a Text called separator is a Text:
+    size is 0.
+    For each part in parts:
+        size becomes size plus the length of part plus the length of separator.
+    If size is 0:
+        The answer is "".
+    result is the raw-blank of (size minus the length of separator).
+    spot is the raw-address of result plus 8.
+    For each i from 1 to the length of parts:
+        If i is greater than 1:
+            spot raw-copies the length of separator from the raw-address of separator plus 8.
+            spot becomes spot plus the length of separator.
+        part is the item of parts at i.
+        spot raw-copies the length of part from the raw-address of part plus 8.
+        spot becomes spot plus the length of part.
+    The answer is result.
+
+Note: ---- Numbers ----
+
+The minimum of a Number called first and a Number called second is a Number:
+    If first is less than second:
+        The answer is first.
+    The answer is second.
+
+The maximum of a Number called first and a Number called second is a Number:
+    If first is greater than second:
+        The answer is first.
+    The answer is second.
+
+A Number called value is divisible by a Number called divisor:
+    The answer is value modulo divisor is 0.
+
+Note: ---- Output and input ----
+
+The program writes a Text called text:
+    size is the length of text.
+    If raw-buffered plus size is greater than 65536:
+        The program raw-flushes.
+    If size is greater than 65536:
+        The program raw-emits the raw-address of text plus 8 for size to raw-output.
+        The work ends.
+    (raw-buffer plus raw-buffered) raw-copies size from the raw-address of text plus 8.
+    raw-buffered becomes raw-buffered plus size.
+    If raw-output-is-console:
+        The program raw-flushes.
+
+The program prints a Text called text:
+    The program writes text followed by "\n".
+
+The program prints a Number called value:
+    The program prints the text of value.
+
+The program prints a Truth called value:
+    The program prints the text of value.
+
+The raw-received of a Number called count into a Number called target is a Number:
+    The program raw-flushes.
+    The raw-word of raw-scratch becomes 0.
+    device is the raw-windows-call of "GetStdHandle" with -10.
+    success is the raw-windows-call of "ReadFile" with device, target, count, raw-scratch, 0.
+    received is the raw-word of raw-scratch modulo 4294967296.
+    If received is 0:
+        raw-input-ended becomes true.
+    The answer is received.
+
+The program is exhausted:
+    The answer is raw-input-ended.
+
+The line of the program is a Text:
+    parts is a new List of Text.
+    While the raw-received of 1 into (raw-scratch plus 8) is 1:
+        code is the raw-byte of (raw-scratch plus 8).
+        If code is 10:
+            raw-input-ended becomes false.
+            The loop ends.
+        parts gains the character of code.
+    If parts is not empty:
+        raw-input-ended becomes false.
+        If the item of parts at (the length of parts) is "\r":
+            parts shrinks to the length of parts minus 1.
+    The answer is the joining of parts with "".
+
+The input of the program is a Text:
+    parts is a new List of Text.
+    While true:
+        part is the raw-blank of 65536.
+        count is the raw-received of 65536 into (the raw-address of part plus 8).
+        If count is 0:
+            The loop ends.
+        parts gains the slice of part from 1 to count.
+    The answer is the joining of parts with "".
+
+Note: ---- Files ----
+
+The raw-wide of a Text called text is a Number:
+    size is the length of text plus 1.
+    target is the raw-memory of (size times 2).
+    converted is the raw-windows-call of "MultiByteToWideChar" with 65001, 0, the raw-address of text plus 8, size, target, size.
+    The answer is target.
+
+A Text called path is readable:
+    attributes is the raw-windows-call of "GetFileAttributesW" with the raw-wide of path.
+    If attributes is -1 or attributes is 4294967295:
+        The answer is false.
+    The answer is attributes divided by 16 modulo 2 is 0.
+
+The contents of a Text called path is a Text:
+    file is the raw-windows-call of "CreateFileW" with the raw-wide of path, 2147483648, 1, 0, 3, 128, 0.
+    If file is -1:
+        The program fails with "Runtime error: cannot read the file \"" followed by path followed by "\"".
+    sized is the raw-windows-call of "GetFileSizeEx" with file, raw-scratch.
+    size is the raw-word of raw-scratch.
+    result is the raw-blank of size.
+    received is 0.
+    While received is less than size:
+        The raw-word of raw-scratch becomes 0.
+        success is the raw-windows-call of "ReadFile" with file, the raw-address of result plus 8 plus received, the minimum of (size minus received) and 1073741824, raw-scratch, 0.
+        If success is 0 or the raw-word of raw-scratch is 0:
+            The program fails with "Runtime error: cannot read the file \"" followed by path followed by "\"".
+        received becomes received plus the raw-word of raw-scratch.
+    closed is the raw-windows-call of "CloseHandle" with file.
+    The answer is result.
+
+The program saves a Text called text to a Text called path:
+    file is the raw-windows-call of "CreateFileW" with the raw-wide of path, 1073741824, 0, 0, 2, 128, 0.
+    If file is -1:
+        The program fails with "Runtime error: cannot write the file \"" followed by path followed by "\"".
+    sent is 0.
+    While sent is less than the length of text:
+        success is the raw-windows-call of "WriteFile" with file, the raw-address of text plus 8 plus sent, the minimum of (the length of text minus sent) and 1073741824, raw-scratch, 0.
+        part is the raw-word of raw-scratch modulo 4294967296.
+        If success is 0 or part is 0:
+            The program fails with "Runtime error: cannot write the file \"" followed by path followed by "\"".
+        sent becomes sent plus part.
+    closed is the raw-windows-call of "CloseHandle" with file.
+
+The program saves a List of Number called bytes to a Text called path:
+    text is the raw-blank of (the length of bytes).
+    spot is the raw-address of text plus 8.
+    For each value in bytes:
+        If value is less than 0 or value is greater than 255:
+            The program fails with "Runtime error: a byte must be from 0 to 255".
+        The raw-byte of spot becomes value.
+        spot becomes spot plus 1.
+    The program saves text to path.
+
+The arguments of the program is a List of Text:
+    Note: Quotation marks group words. The program's own name is left out.
+    wide is the raw-windows-call of "GetCommandLineW".
+    size is the raw-windows-call of "WideCharToMultiByte" with 65001, 0, wide, -1, 0, 0, 0, 0.
+    line is the raw-blank of (size minus 1).
+    converted is the raw-windows-call of "WideCharToMultiByte" with 65001, 0, wide, -1, the raw-address of line plus 8, size, 0, 0.
+    result is a new List of Text.
+    current is "".
+    started is false.
+    quoted is false.
+    named is false.
+    For each i from 1 to the length of line plus 1:
+        code is 32.
+        If i is at most the length of line:
+            code becomes the byte of line at i.
+        Otherwise:
+            quoted becomes false.
+        If code is 34:
+            quoted becomes not quoted.
+            started becomes true.
+        Otherwise, if (code is 32 or code is 9) and not quoted:
+            If started and named:
+                result gains current.
+            If started:
+                named becomes true.
+            current becomes "".
+            started becomes false.
+        Otherwise:
+            current becomes current followed by the character of code.
+            started becomes true.
+    The answer is result.

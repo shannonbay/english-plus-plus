@@ -1,0 +1,141 @@
+Note: Lays out a Windows executable (PE32+) without a linker.
+
+The program uses "emitter.epp".
+
+The rounding of a Number called size to a Number called step is a Number:
+    The answer is (size plus step minus 1) divided by step times step.
+
+A List of Number called bytes pads to a Number called size:
+    While the length of bytes is less than size:
+        bytes gains 0.
+
+A List of Number called bytes appends a List of Number called others:
+    For each value in others:
+        bytes gains value.
+
+A List of Number called bytes appends a Text called text:
+    For each i from 1 to the length of text:
+        bytes gains the byte of text at i.
+
+Note: Section headers: name, size, address, size in the file, place in the file, flags.
+A List of Number called bytes heads a Text called name for a Number called size at a Number called address with a Number called file-size from a Number called place as a Number called flags:
+    start is the length of bytes.
+    bytes appends name.
+    bytes pads to start plus 8.
+    bytes stores size for 4.
+    bytes stores address for 4.
+    bytes stores file-size for 4.
+    bytes stores place for 4.
+    bytes stores 0 for 12.
+    bytes stores flags for 4.
+
+The image of an Emitter called emitter is a List of Number:
+    page is 4096.
+    block is 512.
+    code is the code of emitter.
+    code-place is page.
+    data-place is code-place plus the rounding of (the length of code) to page.
+
+    Note: Imports: directory, lookup table, address table, names, then the literals.
+    table is (the length of the imports of emitter plus 1) times 8.
+    addresses is data-place plus 40 plus table.
+    names is addresses plus table.
+    entries is a new List of Number.
+    name-bytes is a new List of Number.
+    For each import in the imports of emitter:
+        entries gains names plus the length of name-bytes.
+        name-bytes stores 0 for 2.
+        name-bytes appends import.
+        name-bytes gains 0.
+        If the length of name-bytes modulo 2 is not 0:
+            name-bytes gains 0.
+    library is names plus the length of name-bytes.
+    name-bytes appends "kernel32.dll".
+    name-bytes gains 0.
+    name-bytes pads to the rounding of (the length of name-bytes) to 8.
+    literals is names plus the length of name-bytes.
+
+    data is a new List of Number.
+    data stores data-place plus 40 for 4.
+    data stores 0 for 8.
+    data stores library for 4.
+    data stores addresses for 4.
+    data stores 0 for 20.
+    For each round from 1 to 2:
+        For each entry in entries:
+            data stores entry for 8.
+        data stores 0 for 8.
+    data appends name-bytes.
+    data appends the literals of emitter.
+
+    global-place is data-place plus the rounding of (the length of data) to page.
+    global-size is the length of the global-types of emitter times 8 plus 8.
+
+    For each fixup in the fixups of emitter:
+        value is the value of fixup.
+        target is literals plus value.
+        If the target of fixup is "function":
+            target becomes code-place plus the item of the starts of emitter at value.
+        If the target of fixup is "global":
+            target becomes global-place plus value.
+        If the target of fixup is "import":
+            target becomes addresses plus value times 8.
+        emitter patches target minus code-place minus the place of fixup minus 4 at the place of fixup.
+
+    code-size is the rounding of (the length of code) to block.
+    data-size is the rounding of (the length of data) to block.
+    out is a new List of Number.
+    out appends "MZ".
+    out pads to 60.
+    out stores 64 for 4.
+    out appends "PE".
+    out stores 0 for 2.
+    Note: x86-64, three sections, and no timestamp, so builds are reproducible.
+    out stores 34404 for 2.
+    out stores 3 for 2.
+    out stores 0 for 12.
+    out stores 240 for 2.
+    out stores 34 for 2.
+    out stores 523 for 2.
+    out stores 1 for 2.
+    out stores code-size for 4.
+    out stores data-size for 4.
+    out stores global-size for 4.
+    Note: The entry point is the start of the code.
+    out stores code-place for 4.
+    out stores code-place for 4.
+    out stores 5368709120 for 8.
+    out stores page for 4.
+    out stores block for 4.
+    Note: Windows version 6.
+    out stores 6 for 8.
+    out stores 6 for 8.
+    out stores global-place plus the rounding of global-size to page for 4.
+    out stores block for 4.
+    out stores 0 for 4.
+    Note: A console program with a random base address and no executable data.
+    out stores 3 for 2.
+    out stores 33120 for 2.
+    Note: The stack reserves 256 MB.
+    out stores 268435456 for 8.
+    out stores 65536 for 8.
+    out stores 1048576 for 8.
+    out stores 4096 for 8.
+    out stores 0 for 4.
+    out stores 16 for 4.
+    out stores 0 for 8.
+    out stores data-place for 4.
+    out stores 40 for 4.
+    out stores 0 for 80.
+    out stores addresses for 4.
+    out stores table for 4.
+    out stores 0 for 24.
+    out heads ".text" for (the length of code) at code-place with code-size from block as 1610612768.
+    out heads ".rdata" for (the length of data) at data-place with data-size from (block plus code-size) as 1073741888.
+    out heads ".data" for global-size at global-place with 0 from 0 as 3221225600.
+    out pads to block.
+    out appends code.
+    out pads to block plus code-size.
+    out appends data.
+    out pads to block plus code-size plus data-size.
+    The answer is out.

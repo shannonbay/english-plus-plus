@@ -1,0 +1,4 @@
+The program runs:
+    x is 1
+    The program prints x.
+Note: expect: expected '.' but found 'The'

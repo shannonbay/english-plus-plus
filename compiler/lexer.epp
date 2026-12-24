@@ -1,0 +1,149 @@
+Note: Turns source text into words, literals and marks.
+
+Note: The kind of a token is "word", "number", "text", "mark" or "end".
+Note: A token is leading if it is the first on its line.
+A Token has a Text called kind, a Text called text, a Text called file, a Number called line, a Number called column, and a Truth called leading.
+
+The runtime-name is "the runtime".
+
+The report of a Text called file at a Number called line for a Text called message with a Text called hint is a Text:
+    The answer is file followed by ":" followed by line followed by ": error: " followed by message followed by "\n  hint: " followed by hint.
+
+The description of a Token called token is a Text:
+    If the kind of token is "end":
+        The answer is "the end of the file".
+    If the kind of token is "text":
+        The answer is "a text literal".
+    The answer is "'" followed by the text of token followed by "'".
+
+A Token called token is saying a Text called word:
+    The answer is the text of token is word and the kind of token is "word".
+
+A Token called token is marking a Text called mark:
+    The answer is the text of token is mark and the kind of token is "mark".
+
+A Number called code is lowercase:
+    The answer is code is at least 97 and code is at most 122.
+
+A Number called code is uppercase:
+    The answer is code is at least 65 and code is at most 90.
+
+A Number called code is decimal:
+    The answer is code is at least 48 and code is at most 57.
+
+A Number called code is alphabetic:
+    The answer is code is lowercase or code is uppercase.
+
+A Number called code is wordlike:
+    The answer is code is alphabetic or code is decimal or code is 45 or code is 95.
+
+Note: The byte at a position, or 0 past the end.
+The glance of a Text called source at a Number called spot is a Number:
+    If spot is greater than the length of source:
+        The answer is 0.
+    The answer is the byte of source at spot.
+
+The suggestion of a Text called symbol is a Text:
+    If symbol is "+":
+        The answer is "write 'plus' for numbers, or 'followed by' to join text".
+    If symbol is "-":
+        The answer is "write 'minus'".
+    If symbol is "*":
+        The answer is "write 'times'".
+    If symbol is "/":
+        The answer is "write 'divided by'".
+    If symbol is "%":
+        The answer is "write 'modulo'".
+    If symbol is "=":
+        The answer is "write 'is' to compare or introduce a name, or 'becomes' to change it".
+    If symbol is "<":
+        The answer is "write 'is less than' or 'is at most'".
+    If symbol is ">":
+        The answer is "write 'is greater than' or 'is at least'".
+    If symbol is "'":
+        The answer is "text goes in double quotes, and possession is written 'the name of person'".
+    If symbol is "[" or symbol is "{":
+        The answer is "write 'a new List of Number with 1, 2, 3' for a list, and indent blocks".
+    If symbol is "\t":
+        The answer is "indent with spaces, not tabs".
+    The answer is "English++ uses words, numbers, \"text\", and the marks . , : ( )".
+
+A List of Token called tokens absorbs a Text called source from a Text called file:
+    i is 1.
+    line is 1.
+    line-start is 1.
+    leading is true.
+    sentence-start is true.
+    If the glance of source at 1 is 239 and the glance of source at 2 is 187 and the glance of source at 3 is 191:
+        i becomes 4.
+        line-start becomes 4.
+    While i is at most the length of source:
+        code is the byte of source at i.
+        If code is 10:
+            line becomes line plus 1.
+            i becomes i plus 1.
+            line-start becomes i.
+            leading becomes true.
+            The loop continues.
+        If code is 32 or code is 13:
+            i becomes i plus 1.
+            The loop continues.
+        start is i.
+        kind is "mark".
+        text is the character of code.
+        If code is alphabetic:
+            kind becomes "word".
+            While the glance of source at i is wordlike:
+                i becomes i plus 1.
+            text becomes the slice of source from start to (i minus 1).
+            If sentence-start:
+                If text is "Note" and the glance of source at i is 58:
+                    While i is at most the length of source and the glance of source at i is not 10:
+                        i becomes i plus 1.
+                    The loop continues.
+                If code is uppercase:
+                    text becomes the character of (code plus 32) followed by the slice of text from 2 to (the length of text).
+            If text is starting with "raw-" and file is not runtime-name:
+                The program fails with the report of file at line for ("'" followed by text followed by "' is private to the runtime") with "names may not begin with 'raw-'".
+        Otherwise, if code is decimal or (code is 45 and the glance of source at (i plus 1) is decimal):
+            kind becomes "number".
+            i becomes i plus 1.
+            While the glance of source at i is decimal:
+                i becomes i plus 1.
+            If the glance of source at i is alphabetic:
+                The program fails with the report of file at line for "a number runs into a word" with "put a space between them".
+            If the glance of source at i is 46 and the glance of source at (i plus 1) is decimal:
+                The program fails with the report of file at line for "a Number must be whole" with "scale the value, for example count cents instead of dollars".
+            text becomes the slice of source from start to (i minus 1).
+            If text is not numeric:
+                The program fails with the report of file at line for "this number is too large" with "a Number has 64 bits, so its limit is 9223372036854775807".
+        Otherwise, if code is 34:
+            kind becomes "text".
+            i becomes i plus 1.
+            text becomes "".
+            While the glance of source at i is not 34:
+                If i is greater than the length of source or the glance of source at i is 10:
+                    The program fails with the report of file at line for "this text has no closing quotation mark" with "end it on the same line, and write a line break as \\n".
+                letter is the slice of source from i to i.
+                If letter is "\\":
+                    i becomes i plus 1.
+                    letter becomes the slice of source from i to i.
+                    If letter is "n":
+                        letter becomes "\n".
+                    Otherwise, if letter is "r":
+                        letter becomes "\r".
+                    Otherwise, if letter is "t":
+                        letter becomes "\t".
+                    Otherwise, if letter is not "\"" and letter is not "\\":
+                        The program fails with the report of file at line for "unknown escape in text" with "the escapes are \\n \\r \\t \\\" and \\\\".
+                text becomes text followed by letter.
+                i becomes i plus 1.
+            i becomes i plus 1.
+        Otherwise, if the position of text in ".,:()" is greater than 0:
+            i becomes i plus 1.
+        Otherwise:
+            The program fails with the report of file at line for "this symbol is not part of English++" with (the suggestion of text).
+        sentence-start becomes kind is "mark" and (text is "." or text is ":").
+        tokens gains a new Token with kind kind, text text, file file, line line, column start minus line-start plus 1, and leading leading.
+        leading becomes false.
+    tokens gains a new Token with kind "end", text "", file file, line line, column 0, and leading true.

@@ -1,0 +1,4 @@
+The program runs:
+    x is 1.
+    The program prints x-1.
+Note: expect: write 'minus' with spaces

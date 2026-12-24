@@ -1,0 +1,5 @@
+The program feeds a Dog called d:
+    The work ends.
+The program runs:
+    The work ends.
+Note: expect: nothing defines the type 'Dog'

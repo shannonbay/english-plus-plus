@@ -1,0 +1,3 @@
+The program runs:
+    The program prints the byte of "a" at 2.
+Note: expect: position 2 does not exist

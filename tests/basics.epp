@@ -1,0 +1,137 @@
+Note: Exercises numbers, text, lists, things, loops and modules.
+The program uses "shapes.epp".
+
+The greeting is "hi".
+Note: The runtime uses these words too, and must not be confused by them.
+The limit is 5.
+The result is "mine".
+The counter is 0.
+
+A Counter has a Number called position and a Truth called order.
+
+The program notes a Text called label:
+    counter becomes counter plus 1.
+    The program prints label.
+
+The loud of a Text called label is a Truth:
+    The program notes label.
+    The answer is true.
+
+The program runs:
+    The program prints 2 plus 3 times 4.
+    The program prints (2 plus 3) times 4.
+    The program prints 10 minus 3 minus 2.
+    The program prints -7 divided by 2.
+    The program prints -7 modulo 2.
+    The program prints -9223372036854775808.
+    The program prints 9223372036854775807.
+    The program prints -9223372036854775808 modulo -1.
+    The program prints the number of "-9223372036854775808".
+    The program prints "9223372036854775808" is numeric.
+    The program prints "-" is numeric.
+    The program prints 3 is not greater than 4.
+
+    Note: Short circuits: only "a" and "b" are printed.
+    If (the loud of "a") or (the loud of "x"):
+        The program prints "or".
+    If not (the loud of "b") and (the loud of "x"):
+        The program prints "wrong".
+    The program prints counter.
+
+    text is "one, two, three".
+    The program prints the length of text.
+    The program prints the position of "two" in text.
+    The program prints the position of "four" in text.
+    The program prints the slice of text from 6 to 8.
+    The program prints the slice of text from 14 to 99 followed by "|" followed by the slice of text from 5 to 2 followed by "|".
+    The program prints the joining of (the pieces of text by ", ") with "/".
+    The program prints the length of the pieces of "" by ",".
+    The program prints the length of the lines of "a\r\nb\n".
+    The program prints text is starting with "one".
+    The program prints text is ending with "one".
+    The program prints the order of "abc" and "abd".
+    The program prints "caf\"e\\" is "caf\"e\\".
+    The program prints "a" followed by 1 followed by true followed by greeting.
+    The program prints the byte of "A" at 1.
+
+    numbers is a new List of Number with 3, 1, and 2.
+    numbers gains 10.
+    The item of numbers at 1 becomes 30.
+    total is 0.
+    For each n in numbers:
+        If n is 1:
+            The loop continues.
+        If n is 10:
+            The loop ends.
+        total becomes total plus n.
+    The program prints total.
+    numbers shrinks to 1.
+    The program prints the length of numbers.
+    numbers shrinks to 0.
+    The program prints numbers is empty.
+    For each i from 3 to 1:
+        The program prints "never".
+    For each i from 9223372036854775806 to 9223372036854775807:
+        The program prints i.
+    grid is a new List of List of Number.
+    For each row from 1 to 3:
+        cells is a new List of Number.
+        For each column from 1 to 3:
+            cells gains row times column.
+        grid gains cells.
+    The program prints the item of the item of grid at 3 at 2.
+    many is a new List of Number.
+    For each i from 1 to 100000:
+        many gains i.
+    The program prints the item of many at 77777.
+
+    Note: Fields may share a name with nouns from the runtime.
+    state is a new Counter with position 5, order false.
+    The position of state becomes the position of state plus 1.
+    The program prints the position of state.
+    same is state.
+    The order of same becomes true.
+    The program prints the order of state.
+    The program prints same is state.
+
+    box is a new Shape with width 3 and height 4.
+    The program prints the area of box.
+    The program prints box is wider than (a new Shape with width 2 and height 9).
+    The program prints the depth of 100000.
+    The program prints the kind of 5 followed by the kind of 0 followed by the kind of -5.
+
+    The program prints limit followed by result.
+    The program prints -4 is negative.
+    The program prints the length of 9 from 2.
+
+    path is "build/test-output.txt".
+    The program saves "saved é" to path.
+    The program prints the contents of path.
+    The program prints path is readable.
+    The program prints "no/such/file" is readable.
+    words is the arguments of the program.
+    For each word in words:
+        The program prints "[" followed by word followed by "]".
+    The program prints "line: " followed by the line of the program.
+    The program prints "rest: " followed by the length of the input of the program.
+    The program prints the program is exhausted.
+    The program exits with 7.
+
+The depth of a Number called n is a Number:
+    If n is 0:
+        The answer is 0.
+    The answer is 1 plus the depth of (n minus 1).
+
+A Number called n is negative:
+    The answer is n is less than 0.
+
+The length of a Number called n from a Number called start is a Number:
+    The answer is n minus start.
+
+The kind of a Number called n is a Text:
+    If n is greater than 0:
+        The answer is "+".
+    Otherwise, if n is 0:
+        The answer is "0".
+    Otherwise:
+        The answer is "-".

@@ -1,0 +1,659 @@
+Note: Reads declarations (first pass) and sentences (second pass).
+
+The program uses "lexer.epp".
+
+Note: One piece of a sentence. Its kind says what it is, and the other parts depend on the kind.
+A Node has a Text called kind, a Text called text, a List of Text called preps, a Number called token, and a List of Node called children.
+
+A Parameter has a Text called name, a Text called type, and a Number called token.
+
+Note: A verb acts, a noun answers with a value, and an adjective answers with a Truth.
+Note: The key identifies a definition by its kind, name, prepositions and types.
+A Function has a Text called key, a Text called kind, a Text called name, a List of Text called preps, a List of Text called types, a List of Parameter called parameters, a Text called result, a Number called token, and a Number called body.
+
+A Thing has a Text called name and a List of Parameter called fields.
+
+A Global has a Text called name and a Number called token.
+
+Note: Signatures are the ways each noun and adjective may be used, such as "noun item at ".
+Note: A star stands for the object of an adjective: "adjective matching * at ".
+Note: The runtime counts say how many globals and signatures belong to the runtime. While its own
+Note: sentences are read, it must not see the words that a program defines.
+Note: Mentions are type names to check after the first pass.
+A Parser has a List of Token called tokens, a Number called spot, a List of Function called functions, a List of Thing called things, a List of Global called globals, a List of Text called signatures, a List of Text called files, a List of Parameter called mentions, a Number called runtime-globals, a Number called runtime-signatures, and a Truth called inside-runtime.
+
+The prepositions is a new List of Text with "to", "from", "in", "into", "with", "at", "by", "on", "onto", "for", "as", "under", "over", "than".
+
+The grammar-words is a new List of Text with "a", "an", "the", "is", "becomes", "and", "or", "not", "if", "otherwise", "while", "each", "plus", "minus", "times", "divided", "modulo", "followed", "of", "called", "new", "true", "false", "has", "program", "answer", "work", "loop".
+
+The beginning of a Text called runtime is a Parser:
+    signatures is a new List of Text with "noun item at ", "noun byte at ", "noun length ", "noun embedding ", "noun raw-word ", "noun raw-byte ", "noun raw-address ", "noun raw-text ", "adjective empty ".
+    parser is a new Parser with tokens a new List of Token, spot 1, functions a new List of Function, things a new List of Thing, globals a new List of Global, signatures signatures, files a new List of Text, mentions a new List of Parameter, runtime-globals 0, runtime-signatures 0, inside-runtime false.
+    parser loads runtime from runtime-name.
+    The runtime-globals of parser becomes the length of the globals of parser.
+    The runtime-signatures of parser becomes the length of the signatures of parser.
+    The answer is parser.
+
+Note: ---- Small helpers ----
+
+A Text called word is listed in a List of Text called words:
+    For each candidate in words:
+        If candidate is word:
+            The answer is true.
+    The answer is false.
+
+A Text called word is capitalized:
+    The answer is the glance of word at 1 is uppercase.
+
+The complaint of a Parser called parser at a Number called token for a Text called message with a Text called hint is a Text:
+    culprit is the item of the tokens of parser at token.
+    The answer is the report of (the file of culprit) at (the line of culprit) for message with hint.
+
+The peek of a Parser called parser is a Token:
+    The answer is the item of the tokens of parser at (the spot of parser).
+
+The peek of a Parser called parser over a Number called distance is a Token:
+    The answer is the item of the tokens of parser at (the minimum of (the spot of parser plus distance) and (the length of the tokens of parser)).
+
+A Parser called parser advances:
+    The spot of parser becomes the spot of parser plus 1.
+
+Note: These adjectives also move past the word or mark if it is there.
+A Parser called parser is accepting a Text called word:
+    If the peek of parser is not saying word:
+        The answer is false.
+    parser advances.
+    The answer is true.
+
+A Parser called parser is passing a Text called mark:
+    If the peek of parser is not marking mark:
+        The answer is false.
+    parser advances.
+    The answer is true.
+
+The surprise of a Parser called parser for a Text called expected with a Text called hint is a Text:
+    The answer is the complaint of parser at (the spot of parser) for ("expected '" followed by expected followed by "' but found " followed by the description of the peek of parser) with hint.
+
+A Parser called parser expects a Text called word with a Text called hint:
+    If parser is not accepting word:
+        The program fails with the surprise of parser for word with hint.
+
+A Parser called parser requires a Text called mark with a Text called hint:
+    If parser is not passing mark:
+        The program fails with the surprise of parser for mark with hint.
+
+A Parser called parser finishes:
+    parser requires "." with "every sentence ends with a period; put parentheses around a nested expression".
+
+A Parser called parser is seeing-article:
+    The answer is the peek of parser is saying "a" or the peek of parser is saying "an".
+
+A Parser called parser is accepting-article:
+    The answer is parser is accepting "a" or parser is accepting "an".
+
+A Parser called parser is seeing-preposition:
+    The answer is the kind of the peek of parser is "word" and the text of the peek of parser is listed in prepositions.
+
+A Parser called parser is separating:
+    comma is parser is passing ",".
+    conjunction is parser is accepting "and".
+    The answer is comma or conjunction.
+
+Note: A name that a program may define: lower case and not part of the grammar.
+The fresh-name of a Parser called parser for a Text called purpose is a Text:
+    token is the peek of parser.
+    word is the text of token.
+    spot is the spot of parser.
+    If the kind of token is not "word":
+        The program fails with the complaint of parser at spot for ("expected the name of " followed by purpose followed by " but found " followed by the description of token) with "names are words such as total or word-count".
+    problem is "'" followed by word followed by "' cannot name " followed by purpose.
+    If word is capitalized:
+        The program fails with the complaint of parser at spot for problem with "only types begin with a capital letter".
+    If word is listed in grammar-words or word is listed in prepositions:
+        The program fails with the complaint of parser at spot for problem with "this word is part of the grammar, so choose another".
+    parser advances.
+    The answer is word.
+
+The type-name of a Parser called parser is a Text:
+    token is the peek of parser.
+    If the kind of token is not "word" or the text of token is not capitalized:
+        The program fails with the complaint of parser at (the spot of parser) for ("expected a type but found " followed by the description of token) with "types are Number, Text, Truth, List of Number, or a thing you defined, and begin with a capital letter".
+    parser advances.
+    If the text of token is "List":
+        parser expects "of" with "say what the list holds, for example List of Number".
+        The answer is "List of " followed by the type-name of parser.
+    The mentions of parser gains a new Parameter with name the text of token, type "", token the spot of parser minus 1.
+    The answer is the text of token.
+
+Note: ---- First pass: declarations ----
+
+A Parser called parser loads a Text called source from a Text called file:
+    The files of parser gains file.
+    The spot of parser becomes the length of the tokens of parser plus 1.
+    The tokens of parser absorbs source from file.
+    While the kind of the peek of parser is not "end":
+        parser declares.
+
+A Parser called parser includes:
+    token is the peek of parser.
+    If the kind of token is not "text":
+        The program fails with the complaint of parser at (the spot of parser) for "expected a file name in quotation marks" with "for example: The program uses \"shapes.epp\".".
+    parser advances.
+    parser finishes.
+    path is the neighbor of (the file of token) as (the text of token).
+    If path is listed in (the files of parser):
+        The work ends.
+    If path is not readable:
+        The program fails with the complaint of parser at (the spot of parser minus 2) for ("cannot read the file \"" followed by path followed by "\"") with "the path is relative to the file that uses it".
+    back is the spot of parser.
+    parser loads the contents of path from path.
+    The spot of parser becomes back.
+
+Note: The path of a name, seen from the folder that holds a file.
+The neighbor of a Text called file as a Text called name is a Text:
+    folder is 0.
+    For each i from 1 to the length of file:
+        If the byte of file at i is 47 or the byte of file at i is 92:
+            folder becomes i.
+    The answer is the slice of file from 1 to folder followed by name.
+
+The signature of a Text called kind for a Text called name with a List of Text called preps is a Text:
+    result is kind followed by " " followed by name followed by " ".
+    For each prep in preps:
+        result becomes result followed by prep followed by " ".
+    The answer is result.
+
+A Parser called parser signs a Text called signature:
+    If signature is not listed in (the signatures of parser):
+        The signatures of parser gains signature.
+
+Note: Does any known signature begin like this?
+A Parser called parser is knowing a Text called start:
+    index is 0.
+    For each signature in the signatures of parser:
+        index becomes index plus 1.
+        If the inside-runtime of parser and index is greater than the runtime-signatures of parser:
+            The answer is false.
+        If signature is starting with start:
+            The answer is true.
+    The answer is false.
+
+The parameter of a Parser called parser is a Parameter:
+    hint is "introduce each value like this: a Number called size".
+    If parser is not accepting-article:
+        The program fails with the complaint of parser at (the spot of parser) for ("expected 'a' or 'an' but found " followed by the description of the peek of parser) with hint.
+    type is the type-name of parser.
+    parser expects "called" with hint.
+    token is the spot of parser.
+    The answer is a new Parameter with name the fresh-name of parser for "a value", type type, token token.
+
+A Parser called parser skips:
+    While the peek of parser is not marginal:
+        parser advances.
+
+A Token called token is marginal:
+    The answer is the leading of token and the column of token is at most 1.
+
+A Parser called parser declares:
+    token is the spot of parser.
+    If the leading of the peek of parser is false or the column of the peek of parser is not 1:
+        The program fails with the complaint of parser at token for "a declaration must start at the left margin" with "indent only the body of a definition".
+    If parser is accepting "the":
+        If parser is accepting "program":
+            If parser is accepting "uses":
+                parser includes.
+                The work ends.
+            parser learns-actions from a new Parameter with name "program", type "Program", token token.
+            The work ends.
+        name is the fresh-name of parser for "a noun or global value".
+        If parser is accepting "of":
+            parser learns-nouns as name at token.
+            The work ends.
+        parser expects "is" with "outside definitions, write: The limit is 10.".
+        For each global in the globals of parser:
+            If the name of global is name:
+                The program fails with the complaint of parser at token for ("'" followed by name followed by "' already exists") with "choose another name".
+        The globals of parser gains a new Global with name name, token token.
+        parser skips.
+        The work ends.
+    If parser is accepting-article:
+        mark is the length of the mentions of parser.
+        start is the spot of parser.
+        type is the type-name of parser.
+        The mentions of parser shrinks to mark.
+        If parser is accepting "has":
+            parser describes type at start.
+            The work ends.
+        The spot of parser becomes start minus 1.
+        parser learns-actions from the parameter of parser.
+        The work ends.
+    The program fails with the complaint of parser at token for ("a declaration cannot begin with " followed by the description of the peek of parser) with "begin with 'The program runs:', 'The area of a Shape called shape is a Number:', 'A Shape has a Number called width.' or 'The limit is 10.'".
+
+The thing of a Parser called parser for a Text called name is a List of Thing:
+    Note: The list is empty if there is no such thing.
+    result is a new List of Thing.
+    For each thing in the things of parser:
+        If the name of thing is name:
+            result gains thing.
+            The answer is result.
+    The answer is result.
+
+A List of Parameter called parameters is naming a Text called name:
+    For each parameter in parameters:
+        If the name of parameter is name:
+            The answer is true.
+    The answer is false.
+
+A Parser called parser describes a Text called name at a Number called token:
+    builtin is a new List of Text with "Number", "Text", "Truth", "Program", "List".
+    If name is listed in builtin or (the thing of parser for name) is not empty:
+        The program fails with the complaint of parser at token for ("the type '" followed by name followed by "' already exists") with "choose another name".
+    fields is a new List of Parameter.
+    more is true.
+    While more:
+        field is the parameter of parser.
+        If fields is naming (the name of field):
+            The program fails with the complaint of parser at (the token of field) for ("'" followed by the name of field followed by "' appears twice") with "give each part its own name".
+        parser signs the signature of "noun" for (the name of field) with (a new List of Text).
+        fields gains field.
+        more becomes parser is separating.
+    parser finishes.
+    The things of parser gains a new Thing with name name and fields fields.
+
+Note: The rest of a verb or adjective definition, after its subject.
+A Parser called parser learns-actions from a Parameter called subject:
+    token is the spot of parser.
+    parameters is a new List of Parameter with subject.
+    kind is "verb".
+    purpose is "a verb".
+    result is "".
+    If parser is accepting "is":
+        kind becomes "adjective".
+        purpose becomes "an adjective".
+        result becomes "Truth".
+    name is the fresh-name of parser for purpose.
+    If kind is "verb":
+        If name is not ending with "s":
+            The program fails with the complaint of parser at token for ("the verb '" followed by name followed by "' must agree with its subject") with ("write it as in 'the program " followed by name followed by "s'").
+    pattern is name.
+    If parser is seeing-article:
+        parameters gains the parameter of parser.
+        pattern becomes name followed by " *".
+    preps is the linked of parser onto parameters with false.
+    If kind is "adjective":
+        parser signs the signature of kind for pattern with preps.
+    parser defines a new Function with key "", kind kind, name name, preps preps, types a new List of Text, parameters parameters, result result, token token, body 0.
+
+A Parser called parser learns-nouns as a Text called name at a Number called token:
+    parameters is a new List of Parameter.
+    If parser is accepting "the":
+        parser expects "program" with "a noun belongs to 'the program' or to a value such as 'a Text called name'".
+        parameters gains a new Parameter with name "program", type "Program", token token.
+    Otherwise:
+        parameters gains the parameter of parser.
+    preps is the linked of parser onto parameters with true.
+    parser expects "is" with "say what the noun is, for example: The area of a Shape called shape is a Number:".
+    If parser is not accepting-article:
+        The program fails with the complaint of parser at (the spot of parser) for "expected 'a' and the type of the noun" with "for example: The area of a Shape called shape is a Number:".
+    result is the type-name of parser.
+    parser signs the signature of "noun" for name with preps.
+    parser defines a new Function with key "", kind "noun", name name, preps preps, types a new List of Text, parameters parameters, result result, token token, body 0.
+
+Note: Reads a parameter after each preposition, and answers with the prepositions.
+The linked of a Parser called parser onto a List of Parameter called parameters with a Truth called conjunction is a List of Text:
+    preps is a new List of Text.
+    While parser is seeing-preposition or (conjunction and the peek of parser is saying "and"):
+        preps gains the text of the peek of parser.
+        parser advances.
+        parameters gains the parameter of parser.
+    The answer is preps.
+
+The key of a Text called kind for a Text called name with a List of Text called preps to a List of Text called types is a Text:
+    The answer is kind followed by " " followed by name followed by " " followed by the joining of preps with " " followed by ":" followed by the joining of types with ",".
+
+A Parser called parser defines a Function called function:
+    parser requires ":" with "a definition ends with a colon, and its body is indented below it".
+    seen is a new List of Parameter.
+    For each parameter in the parameters of function:
+        If seen is naming (the name of parameter):
+            The program fails with the complaint of parser at (the token of parameter) for ("'" followed by the name of parameter followed by "' appears twice") with "give each value its own name".
+        seen gains parameter.
+        The types of function gains the type of parameter.
+    The key of function becomes the key of (the kind of function) for (the name of function) with (the preps of function) to (the types of function).
+    For each other in the functions of parser:
+        If the key of other is the key of function:
+            old is the item of the tokens of parser at (the token of other).
+            The program fails with the complaint of parser at (the token of function) for ("this " followed by the kind of function followed by " is already defined for these types") with ("the other definition of '" followed by the name of function followed by "' is in " followed by the file of old followed by ", line " followed by the line of old).
+    The body of function becomes the spot of parser.
+    The functions of parser gains function.
+    parser skips.
+
+Note: ---- Second pass: sentences ----
+
+The node of a Text called kind for a Text called text at a Number called token is a Node:
+    The answer is a new Node with kind kind, text text, preps a new List of Text, token token, children a new List of Node.
+
+Note: An indented block. The column is that of the sentence that owns it.
+The block of a Parser called parser under a Number called column is a Node:
+    block is the node of "block" for "" at (the spot of parser).
+    own is the column of the peek of parser.
+    If the leading of the peek of parser is false or own is at most column:
+        The program fails with the complaint of parser at (the spot of parser) for "expected an indented block after ':'" with "put its sentences on the following lines, four spaces deeper".
+    While true:
+        next is the peek of parser.
+        If the leading of next and the column of next is less than own:
+            The loop ends.
+        If the leading of next and the column of next is greater than own:
+            The program fails with the complaint of parser at (the spot of parser) for "this sentence is indented too far" with "align it with the sentence above it".
+        The children of block gains the sentence of parser under own.
+    The answer is block.
+
+Note: The value of a global, after 'is'.
+The setting of a Parser called parser is a Node:
+    value is the expression of parser.
+    parser finishes.
+    If the peek of parser is not marginal:
+        The program fails with the complaint of parser at (the spot of parser) for "a declaration must start at the left margin" with "indent only the body of a definition".
+    The answer is value.
+
+The sentence of a Parser called parser under a Number called column is a Node:
+    token is the spot of parser.
+    If parser is accepting "if":
+        result is the node of "if" for "" at token.
+        The children of result gains the expression of parser.
+        parser requires ":" with "a condition ends with a colon".
+        The children of result gains the block of parser under column.
+        next is the peek of parser.
+        If next is saying "otherwise" and the leading of next and the column of next is column:
+            parser advances.
+            comma is parser is passing ",".
+            If the peek of parser is saying "if":
+                The children of result gains the sentence of parser under column.
+            Otherwise:
+                parser requires ":" with "write 'Otherwise:' or 'Otherwise, if ...:'".
+                The children of result gains the block of parser under column.
+        The answer is result.
+    If parser is accepting "while":
+        result is the node of "while" for "" at token.
+        The children of result gains the expression of parser.
+        parser requires ":" with "a condition ends with a colon".
+        The children of result gains the block of parser under column.
+        The answer is result.
+    If parser is accepting "for":
+        hint is "write 'For each name in names:' or 'For each i from 1 to 10:'".
+        parser expects "each" with hint.
+        result is the node of "each" for (the fresh-name of parser for "a loop value") at token.
+        If parser is accepting "in":
+            The children of result gains the expression of parser.
+        Otherwise:
+            The kind of result becomes "range".
+            parser expects "from" with hint.
+            The children of result gains the expression of parser.
+            parser expects "to" with "a range needs an end, for example: from 1 to 10".
+            The children of result gains the expression of parser.
+        parser requires ":" with "a loop's first line ends with a colon".
+        The children of result gains the block of parser under column.
+        The answer is result.
+    If the peek of parser is saying "otherwise":
+        The program fails with the complaint of parser at token for "'Otherwise' does not follow an 'If'" with "align it with the 'If' it belongs to".
+    If the peek of parser is saying "the":
+        after is the peek of parser over 1.
+        If after is saying "answer":
+            The spot of parser becomes token plus 2.
+            parser expects "is" with "write: The answer is 5.".
+            result is the node of "answer" for "" at token.
+            The children of result gains the expression of parser.
+            parser finishes.
+            The answer is result.
+        If after is saying "work" or after is saying "loop":
+            The spot of parser becomes token plus 2.
+            result is the node of "return" for "" at token.
+            If after is saying "loop":
+                The kind of result becomes "break".
+            If after is saying "loop" and parser is accepting "continues":
+                The kind of result becomes "continue".
+            Otherwise:
+                parser expects "ends" with "write 'The work ends.', 'The loop ends.' or 'The loop continues.'".
+            parser finishes.
+            The answer is result.
+    subject is the primary of parser.
+    verb is the peek of parser.
+    If parser is accepting "is":
+        If the kind of subject is not "variable":
+            The program fails with the complaint of parser at token for "'is' introduces a new name" with "use 'becomes' to change something that exists".
+        result is the node of "declare" for (the text of subject) at token.
+        The children of result gains the expression of parser.
+        parser finishes.
+        The answer is result.
+    If parser is accepting "becomes":
+        If the kind of subject is not "variable" and the kind of subject is not "noun":
+            The program fails with the complaint of parser at token for "this cannot be changed" with "change a name, a part of a thing, or an item of a list".
+        result is the node of "assign" for "" at token.
+        The children of result gains subject.
+        The children of result gains the expression of parser.
+        parser finishes.
+        The answer is result.
+    If the kind of verb is not "word" or the text of verb is listed in grammar-words or the text of verb is listed in prepositions:
+        The program fails with the complaint of parser at (the spot of parser) for ("expected a verb but found " followed by the description of verb) with "a sentence is a subject, a verb and an object, for example: The program prints total.".
+    parser advances.
+    result is the node of "act" for (the text of verb) at token.
+    The children of result gains subject.
+    If parser is not seeing-preposition and the peek of parser is not marking ".":
+        The children of result gains the expression of parser.
+    While parser is seeing-preposition:
+        The preps of result gains the text of the peek of parser.
+        parser advances.
+        The children of result gains the expression of parser.
+    parser finishes.
+    The answer is result.
+
+The pairing of a Node called left and a Node called right as a Text called kind for a Text called text at a Number called token is a Node:
+    result is the node of kind for text at token.
+    The children of result gains left.
+    The children of result gains right.
+    The answer is result.
+
+The negative of a Node called inner at a Number called token is a Node:
+    result is the node of "not" for "" at token.
+    The children of result gains inner.
+    The answer is result.
+
+The expression of a Parser called parser is a Node:
+    left is the negation of parser.
+    token is the spot of parser.
+    operator is "or".
+    If the peek of parser is saying "and":
+        operator becomes "and".
+    While parser is accepting operator:
+        right is the negation of parser.
+        left becomes the pairing of left and right as operator for "" at token.
+    If the peek of parser is saying "and" or the peek of parser is saying "or":
+        The program fails with the complaint of parser at (the spot of parser) for "'and' and 'or' are mixed" with "add parentheses to show which belongs together".
+    The answer is left.
+
+The negation of a Parser called parser is a Node:
+    token is the spot of parser.
+    If parser is accepting "not":
+        The answer is the negative of (the negation of parser) at token.
+    The answer is the comparison of parser.
+
+The comparison of a Parser called parser is a Node:
+    left is the joined of parser.
+    token is the spot of parser.
+    If parser is not accepting "is":
+        The answer is left.
+    negated is parser is accepting "not".
+    word is the peek of parser.
+    pair is the text of word followed by " " followed by the text of the peek of parser over 1.
+    order is "same".
+    If pair is "greater than":
+        order becomes "greater".
+    If pair is "less than":
+        order becomes "less".
+    If pair is "at least":
+        order becomes "least".
+    If pair is "at most":
+        order becomes "most".
+    result is the node of "compare" for order at token.
+    The children of result gains left.
+    If order is "same" and the kind of word is "word" and parser is knowing ("adjective " followed by the text of word followed by " "):
+        parser advances.
+        The kind of result becomes "adjective".
+        The text of result becomes the text of word.
+        result completes from parser.
+    Otherwise:
+        If order is not "same":
+            The spot of parser becomes the spot of parser plus 2.
+        The children of result gains the joined of parser.
+    If negated:
+        The answer is the negative of result at token.
+    The answer is result.
+
+Note: Can the next word begin the object of an adjective?
+A Parser called parser is starting-value:
+    next is the peek of parser.
+    If next is saying "and" or next is saying "or" or parser is seeing-preposition:
+        The answer is false.
+    The answer is the kind of next is not "mark" or next is marking "(".
+
+Note: Reads the object, if any, and a simple value after each preposition that the word can take.
+A Node called node completes from a Parser called parser:
+    signature is the signature of (the kind of node) for (the text of node) with (the preps of node).
+    object is signature followed by "* ".
+    If parser is knowing object and parser is starting-value:
+        signature becomes object.
+        The children of node gains the primary of parser.
+    While the kind of the peek of parser is "word":
+        longer is signature followed by the text of the peek of parser followed by " ".
+        If parser is not knowing longer:
+            The loop ends.
+        signature becomes longer.
+        The preps of node gains the text of the peek of parser.
+        parser advances.
+        The children of node gains the primary of parser.
+    If signature is not listed in (the signatures of parser):
+        next is "".
+        For each full in the signatures of parser:
+            If next is "" and full is starting with signature:
+                rest is the slice of full from (the length of signature plus 1) to (the length of full).
+                next becomes the item of the pieces of rest by " " at 1.
+        If next is "*":
+            The program fails with the complaint of parser at (the spot of parser) for ("expected a value but found " followed by the description of the peek of parser) with ("'" followed by the text of node followed by "' needs an object here").
+        The program fails with the surprise of parser for next with ("'" followed by the text of node followed by "' needs '" followed by next followed by "' and a value here").
+
+The joined of a Parser called parser is a Node:
+    left is the sum of parser.
+    While true:
+        token is the spot of parser.
+        If parser is not accepting "followed":
+            The answer is left.
+        parser expects "by" with "write: first followed by second".
+        right is the sum of parser.
+        left becomes the pairing of left and right as "join" for "" at token.
+    The answer is left.
+
+The sum of a Parser called parser is a Node:
+    left is the product of parser.
+    While true:
+        token is the spot of parser.
+        operator is the text of the peek of parser.
+        If parser is not accepting "plus" and parser is not accepting "minus":
+            The answer is left.
+        right is the product of parser.
+        left becomes the pairing of left and right as "math" for operator at token.
+    The answer is left.
+
+The product of a Parser called parser is a Node:
+    left is the primary of parser.
+    While true:
+        token is the spot of parser.
+        operator is the text of the peek of parser.
+        If parser is accepting "divided":
+            parser expects "by" with "write: total divided by count".
+        Otherwise, if parser is not accepting "times" and parser is not accepting "modulo":
+            The answer is left.
+        right is the primary of parser.
+        left becomes the pairing of left and right as "math" for operator at token.
+    The answer is left.
+
+The primary of a Parser called parser is a Node:
+    token is the spot of parser.
+    next is the peek of parser.
+    If parser is passing "(":
+        inner is the expression of parser.
+        parser requires ")" with "close the parenthesis".
+        The answer is inner.
+    If the kind of next is "number" or the kind of next is "text":
+        parser advances.
+        The answer is the node of (the kind of next) for (the text of next) at token.
+    If the kind of next is not "word":
+        The program fails with the complaint of parser at token for ("expected a value but found " followed by the description of next) with "a value is a number, a text, a name, 'the noun of value' or a parenthesized expression".
+    If next is saying "true" or next is saying "false":
+        parser advances.
+        The answer is the node of "truth" for (the text of next) at token.
+    If parser is accepting-article:
+        parser expects "new" with "to create a value, write for example: a new List of Number".
+        The answer is the creation of parser at token.
+    If parser is accepting "the":
+        If parser is accepting "program":
+            The answer is the node of "program" for "" at token.
+        word is the peek of parser.
+        If the kind of word is not "word" or (the peek of parser over 1) is not saying "of":
+            The answer is the node of "variable" for (the fresh-name of parser for "a value") at (token plus 1).
+        The spot of parser becomes the spot of parser plus 2.
+        If word is saying "raw-windows-call":
+            The answer is the windows-call of parser at token.
+        If parser is not knowing ("noun " followed by the text of word followed by " "):
+            The program fails with the complaint of parser at token for ("nothing defines the noun '" followed by the text of word followed by "'") with ("define it: The " followed by the text of word followed by " of a Text called text is a Number:").
+        result is the node of "noun" for (the text of word) at token.
+        The children of result gains the primary of parser.
+        result completes from parser.
+        The answer is result.
+    name is the fresh-name of parser for "a value".
+    If the peek of parser is saying "of":
+        The program fails with the complaint of parser at token for "a noun phrase needs an article" with ("write 'the " followed by name followed by " of ...'").
+    The answer is the node of "variable" for name at token.
+
+The creation of a Parser called parser at a Number called token is a Node:
+    type is the type-name of parser.
+    result is the node of "create" for type at token.
+    If type is starting with "List of ":
+        The kind of result becomes "list".
+        more is parser is accepting "with".
+        While more:
+            The children of result gains the sum of parser.
+            more becomes parser is separating.
+        The answer is result.
+    found is the thing of parser for type.
+    If found is empty:
+        The program fails with the complaint of parser at token for ("cannot create a new " followed by type) with "only lists and things you defined with 'has' can be created".
+    fields is the fields of the item of found at 1.
+    names is a new List of Text.
+    For each field in fields:
+        names gains the name of field.
+    hint is "a " followed by type followed by " has: " followed by the joining of names with ", ".
+    parser expects "with" with hint.
+    seen is a new List of Text.
+    For each i from 1 to the length of fields:
+        If i is greater than 1 and parser is not separating:
+            The program fails with the complaint of parser at (the spot of parser) for ("this new " followed by type followed by " is missing some parts") with hint.
+        start is the spot of parser.
+        name is the fresh-name of parser for "a part".
+        If name is not listed in names:
+            The program fails with the complaint of parser at start for ("a " followed by type followed by " has no part called '" followed by name followed by "'") with hint.
+        If name is listed in seen:
+            The program fails with the complaint of parser at start for ("'" followed by name followed by "' appears twice") with hint.
+        seen gains name.
+        part is the node of "part" for name at start.
+        The children of part gains the joined of parser.
+        The children of result gains part.
+    The answer is result.
+
+The windows-call of a Parser called parser at a Number called token is a Node:
+    result is the node of "windows" for (the text of the peek of parser) at token.
+    parser advances.
+    more is parser is accepting "with".
+    While more:
+        The children of result gains the sum of parser.
+        more becomes parser is passing ",".
+    The answer is result.

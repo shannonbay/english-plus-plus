@@ -1,0 +1,7 @@
+A Shape has a Number called width and a Number called height.
+
+The area of a Shape called shape is a Number:
+    The answer is the width of shape times the height of shape.
+
+A Shape called shape is wider than a Shape called other:
+    The answer is the width of shape is greater than the width of other.

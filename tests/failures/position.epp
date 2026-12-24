@@ -1,0 +1,4 @@
+The program runs:
+    x is a new List of Number with 1, 2, 3.
+    The program prints the item of x at 4.
+Note: expect: position 4 does not exist, because the length is 3

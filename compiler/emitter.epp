@@ -1,0 +1,813 @@
+Note: Checks types and emits x86-64 machine code.
+Note: Every value is 8 bytes. An expression leaves its value in rax. Arguments are
+Note: pushed from left to right, and the caller removes them.
+
+The program uses "parser.epp".
+
+Note: The offset of a local is relative to rbp. A fixed name is a loop value, which the program cannot change.
+A Local has a Text called name, a Text called type, a Number called offset, a Truth called global, a Truth called fixed, and a Truth called known.
+
+Note: A fixup is a place in the code that depends on the final layout.
+Note: Its target is "function", "literal", "global" or "import".
+A Fixup has a Number called place, a Text called target, and a Number called value.
+
+A Known has a Text called text and a Number called offset.
+
+Note: The current function is 0 while the start of the program is compiled.
+An Emitter has a Parser called parser, a List of Number called code, a List of Number called literals, a List of Text called imports, a List of Fixup called fixups, a List of Number called starts, a List of Text called global-types, a List of Known called known-literals, a List of Local called locals, a Number called slots, a Number called most-slots, a List of Number called breaks, a List of Number called continues, a Number called loops, a Number called current.
+
+The workshop of a Parser called parser is an Emitter:
+    The answer is a new Emitter with parser parser, code a new List of Number, literals a new List of Number, imports a new List of Text, fixups a new List of Fixup, starts a new List of Number, global-types a new List of Text, known-literals a new List of Known, locals a new List of Local, slots 0, most-slots 0, breaks a new List of Number, continues a new List of Number, loops 0, current 0.
+
+An Emitter called emitter compiles:
+    parser is the parser of emitter.
+    builtin is a new List of Text with "Number", "Text", "Truth".
+    For each mention in the mentions of parser:
+        name is the name of mention.
+        If name is not listed in builtin and (the thing of parser for name) is empty:
+            The program fails with the complaint of parser at (the token of mention) for ("nothing defines the type '" followed by name followed by "'") with ("define it: A " followed by name followed by " has a Number called size.").
+    For each global in the globals of parser:
+        The spot of parser becomes the token of global plus 3.
+        The inside-runtime of parser becomes the length of the global-types of emitter is less than the runtime-globals of parser.
+        value is the setting of parser.
+        type is the outcome of value by emitter.
+        emitter refers "48 89 05" to "global" at (the length of the global-types of emitter times 8).
+        The global-types of emitter gains type.
+    types is a new List of Text with "Program".
+    main is the index of emitter for (the key of "verb" for "runs" with (a new List of Text) to types).
+    If main is 0:
+        The program fails with the complaint of parser at (the length of the tokens of parser) for "the program does not say what it does" with "add a definition that begins with 'The program runs:'".
+    emitter loads 0.
+    emitter pushes.
+    emitter calls main with 1.
+    emitter loads 0.
+    emitter pushes.
+    emitter loads 0.
+    emitter pushes.
+    emitter calls the runtime-index of emitter for "exits" with 2.
+    For each i from 1 to the length of the functions of parser:
+        The current of emitter becomes i.
+        emitter translates the item of the functions of parser at i.
+
+An Emitter called emitter translates a Function called function:
+    parser is the parser of emitter.
+    The starts of emitter gains the length of the code of emitter.
+    The inside-runtime of parser becomes the file of the item of the tokens of parser at (the token of function) is runtime-name.
+    The locals of emitter shrinks to 0.
+    The slots of emitter becomes 0.
+    The most-slots of emitter becomes 0.
+    count is the length of the parameters of function.
+    For each i from 1 to count:
+        parameter is the item of the parameters of function at i.
+        If the type of parameter is not "Program":
+            emitter checks (the name of parameter) at (the token of parameter).
+            The locals of emitter gains a new Local with name the name of parameter, type the type of parameter, offset 16 plus 8 times (count minus i), global false, fixed false, known true.
+    emitter emits "55 48 89 E5 48 81 EC".
+    frame is the length of the code of emitter.
+    emitter appends 0.
+    The spot of parser becomes the body of function.
+    body is the block of parser under 1.
+    emitter performs body.
+    If the result of function is not "" and body is not conclusive:
+        The program fails with the complaint of parser at (the token of function) for ("'" followed by the name of function followed by "' can end without an answer") with "make every path reach 'The answer is ...' or 'The program fails with ...'".
+    emitter emits "C9 C3".
+    If the most-slots of emitter is greater than 500:
+        The program fails with the complaint of parser at (the token of function) for "this definition introduces too many names" with "split it into smaller definitions".
+    emitter patches the most-slots of emitter times 8 at frame.
+
+Note: Does every path through this node give an answer or stop the program?
+A Node called node is conclusive:
+    parts is the children of node.
+    If the kind of node is "answer":
+        The answer is true.
+    If the kind of node is "act":
+        The answer is the kind of the item of parts at 1 is "program" and (the text of node is "fails" or the text of node is "exits").
+    If the kind of node is "if":
+        The answer is the length of parts is 3 and (the item of parts at 2) is conclusive and (the item of parts at (the length of parts)) is conclusive.
+    If the kind of node is "block" and parts is not empty:
+        The answer is (the item of parts at (the length of parts)) is conclusive.
+    The answer is false.
+
+Note: ---- Machine code helpers ----
+
+Note: Adds a value as little-endian bytes.
+A List of Number called bytes stores a Number called value for a Number called size:
+    rest is value.
+    For each i from 1 to size:
+        digit is rest modulo 256.
+        If digit is less than 0:
+            digit becomes digit plus 256.
+        bytes gains digit.
+        rest becomes (rest minus digit) divided by 256.
+
+Note: Emits bytes that are written in hexadecimal, such as "48 89 E5".
+An Emitter called emitter emits a Text called hexadecimal:
+    code is the code of emitter.
+    i is 1.
+    While i is less than the length of hexadecimal:
+        code gains (the nibble of the byte of hexadecimal at i) times 16 plus the nibble of the byte of hexadecimal at (i plus 1).
+        i becomes i plus 3.
+
+The nibble of a Number called letter is a Number:
+    If letter is at least 65:
+        The answer is letter minus 55.
+    The answer is letter minus 48.
+
+An Emitter called emitter appends a Number called value:
+    The code of emitter stores value for 4.
+
+An Emitter called emitter patches a Number called value at a Number called place:
+    bytes is a new List of Number.
+    bytes stores value for 4.
+    code is the code of emitter.
+    For each i from 1 to 4:
+        The item of code at (place plus i) becomes the item of bytes at i.
+
+An Emitter called emitter pushes:
+    emitter emits "50".
+
+An Emitter called emitter loads a Number called value:
+    If value is at least 0 and value is at most 2147483647:
+        emitter emits "B8".
+        emitter appends value.
+    Otherwise:
+        emitter emits "48 B8".
+        The code of emitter stores value for 8.
+
+Note: Loads into rcx instead of rax.
+An Emitter called emitter readies a Number called value:
+    If value is at least 0 and value is at most 2147483647:
+        emitter emits "B9".
+        emitter appends value.
+    Otherwise:
+        emitter emits "48 B9".
+        The code of emitter stores value for 8.
+
+Note: An instruction that names a location relative to the next instruction.
+An Emitter called emitter refers a Text called instruction to a Text called target at a Number called value:
+    emitter emits instruction.
+    The fixups of emitter gains a new Fixup with place the length of the code of emitter, target target, value value.
+    emitter appends 0.
+
+Note: An instruction that uses a local.
+An Emitter called emitter emits a Text called instruction for a Number called offset:
+    emitter emits instruction.
+    emitter appends offset.
+
+An Emitter called emitter keeps a Number called offset:
+    emitter emits "48 89 85" for offset.
+
+Note: Emits a forward jump, and answers with the place to patch.
+The jump of an Emitter called emitter with a Text called instruction is a Number:
+    emitter emits instruction.
+    emitter appends 0.
+    The answer is the length of the code of emitter minus 4.
+
+An Emitter called emitter lands a Number called place:
+    emitter patches the length of the code of emitter minus place minus 4 at place.
+
+An Emitter called emitter returns to a Number called place:
+    emitter emits "E9".
+    emitter appends place minus the length of the code of emitter minus 4.
+
+An Emitter called emitter calls a Number called index with a Number called count:
+    emitter refers "E8" to "function" at index.
+    If count is greater than 0:
+        emitter emits "48 81 C4" for count times 8.
+
+The index of an Emitter called emitter for a Text called key is a Number:
+    index is 0.
+    For each function in the functions of the parser of emitter:
+        index becomes index plus 1.
+        If the key of function is key:
+            The answer is index.
+    The answer is 0.
+
+The runtime-index of an Emitter called emitter for a Text called name is a Number:
+    index is 0.
+    For each function in the functions of the parser of emitter:
+        index becomes index plus 1.
+        If the name of function is name:
+            The answer is index.
+    The program fails with "error: the runtime has no '" followed by name followed by "'".
+
+An Emitter called emitter quotes a Text called text:
+    For each known in the known-literals of emitter:
+        If the text of known is text:
+            emitter refers "48 8D 05" to "literal" at (the offset of known).
+            The work ends.
+    literals is the literals of emitter.
+    offset is the length of literals.
+    literals stores the length of text for 8.
+    For each i from 1 to the length of text:
+        literals gains the byte of text at i.
+    literals gains 0.
+    While the length of literals modulo 8 is not 0:
+        literals gains 0.
+    The known-literals of emitter gains a new Known with text text and offset offset.
+    emitter refers "48 8D 05" to "literal" at offset.
+
+Note: The source position, as text for a message at run time.
+An Emitter called emitter locates a Number called token:
+    culprit is the item of the tokens of the parser of emitter at token.
+    emitter quotes the file of culprit followed by ", line " followed by the line of culprit.
+
+Note: 13 bytes that report a failure.
+An Emitter called emitter traps a Number called token with a Text called name:
+    emitter locates token.
+    emitter pushes.
+    emitter refers "E8" to "function" at (the runtime-index of emitter for name).
+
+Note: With a container in rcx and a position in rax, makes the position count from zero.
+An Emitter called emitter guards a Number called token:
+    emitter emits "48 FF C8 48 3B 01 72 12 51 48 FF C0 50".
+    emitter traps token with "raw-misses".
+
+Note: ---- Names ----
+
+An Emitter called emitter checks a Text called name at a Number called token:
+    parser is the parser of emitter.
+    If the known of the lookup of emitter for name:
+        The program fails with the complaint of parser at token for ("'" followed by name followed by "' already exists") with ("write '" followed by name followed by " becomes ...' to change it, or choose another name").
+    If parser is knowing ("adjective " followed by name followed by " "):
+        The program fails with the complaint of parser at token for ("'" followed by name followed by "' is already an adjective") with "choose another name".
+
+The lookup of an Emitter called emitter for a Text called name is a Local:
+    For each local in the locals of emitter:
+        If the name of local is name:
+            The answer is local.
+    index is 0.
+    For each global in the globals of the parser of emitter:
+        index becomes index plus 1.
+        If the inside-runtime of the parser of emitter and index is greater than the runtime-globals of the parser of emitter:
+            The loop ends.
+        If the name of global is name and index is at most the length of the global-types of emitter:
+            The answer is a new Local with name name, type the item of the global-types of emitter at index, offset (index minus 1) times 8, global true, fixed false, known true.
+    The answer is a new Local with name name, type "", offset 0, global false, fixed false, known false.
+
+The variable of an Emitter called emitter for a Node called node is a Local:
+    name is the text of node.
+    found is the lookup of emitter for name.
+    If the known of found:
+        The answer is found.
+    hint is "introduce it first: " followed by name followed by " is 0.".
+    If the position of "-" in name is greater than 0:
+        hint becomes "names may contain hyphens, so write 'minus' with spaces to subtract".
+    The program fails with the complaint of the parser of emitter at (the token of node) for ("nothing is called '" followed by name followed by "' here") with hint.
+
+The slot of an Emitter called emitter is a Number:
+    The slots of emitter becomes the slots of emitter plus 1.
+    The most-slots of emitter becomes the maximum of (the most-slots of emitter) and (the slots of emitter).
+    The answer is -8 times the slots of emitter.
+
+An Emitter called emitter introduces a Text called name as a Text called type at a Number called offset with a Truth called fixed:
+    The locals of emitter gains a new Local with name name, type type, offset offset, global false, fixed fixed, known true.
+
+Note: ---- Sentences ----
+
+An Emitter called emitter wants a Node called node as a Text called type for a Text called purpose:
+    found is the outcome of node by emitter.
+    emitter insists on found as type for purpose at the token of node.
+
+An Emitter called emitter insists on a Text called found as a Text called type for a Text called purpose at a Number called token:
+    If found is type:
+        The work ends.
+    hint is "values never change type by themselves".
+    If type is "Text" and (found is "Number" or found is "Truth"):
+        hint becomes "convert it: the text of value".
+    If type is "Number" and found is "Text":
+        hint becomes "convert it: the number of value".
+    The program fails with the complaint of the parser of emitter at token for (purpose followed by " must be a " followed by type followed by ", but this is a " followed by found) with hint.
+
+Note: The type of the items of a list type, or an empty text.
+The element of a Text called type is a Text:
+    If type is starting with "List of ":
+        The answer is the slice of type from 9 to (the length of type).
+    The answer is "".
+
+An Emitter called emitter performs a Node called node:
+    kind is the kind of node.
+    parts is the children of node.
+    parser is the parser of emitter.
+    If kind is "block":
+        names is the length of the locals of emitter.
+        slots is the slots of emitter.
+        For each part in parts:
+            emitter performs part.
+        The locals of emitter shrinks to names.
+        The slots of emitter becomes slots.
+    Otherwise, if kind is "if":
+        emitter wants (the item of parts at 1) as "Truth" for "a condition".
+        emitter emits "48 85 C0".
+        no is the jump of emitter with "0F 84".
+        emitter performs the item of parts at 2.
+        If the length of parts is 3:
+            finish is the jump of emitter with "E9".
+            emitter lands no.
+            emitter performs the item of parts at 3.
+            emitter lands finish.
+        Otherwise:
+            emitter lands no.
+    Otherwise, if kind is "while":
+        top is the length of the code of emitter.
+        emitter wants (the item of parts at 1) as "Truth" for "a condition".
+        emitter emits "48 85 C0".
+        finish is the jump of emitter with "0F 84".
+        mark is the length of the breaks of emitter.
+        emitter repeats the item of parts at 2.
+        emitter returns to top.
+        emitter lands finish.
+        emitter leaves mark.
+    Otherwise, if kind is "each":
+        emitter visits node.
+    Otherwise, if kind is "range":
+        emitter counts node.
+    Otherwise, if kind is "break" or kind is "continue":
+        If the loops of emitter is 0:
+            The program fails with the complaint of parser at (the token of node) for "there is no loop here" with "use this only inside 'While' or 'For each'".
+        place is the jump of emitter with "E9".
+        If kind is "break":
+            The breaks of emitter gains place.
+        Otherwise:
+            The continues of emitter gains place.
+    Otherwise, if kind is "answer":
+        result is the result of the item of the functions of parser at (the current of emitter).
+        If result is "":
+            The program fails with the complaint of parser at (the token of node) for "a verb has no answer" with "write 'The work ends.' to stop early, or define a noun: The total of a List of Number called list is a Number:".
+        emitter wants (the item of parts at 1) as result for "the answer".
+        emitter emits "C9 C3".
+    Otherwise, if kind is "return":
+        If the result of the item of the functions of parser at (the current of emitter) is not "":
+            The program fails with the complaint of parser at (the token of node) for "this definition must give an answer" with "write 'The answer is ...'".
+        emitter emits "C9 C3".
+    Otherwise, if kind is "declare":
+        emitter checks (the text of node) at (the token of node).
+        type is the outcome of (the item of parts at 1) by emitter.
+        If type is "Program":
+            The program fails with the complaint of parser at (the token of node) for "the program is not a value" with "use it only as a subject".
+        offset is the slot of emitter.
+        emitter introduces (the text of node) as type at offset with false.
+        emitter keeps offset.
+    Otherwise, if kind is "assign":
+        emitter assigns node.
+    Otherwise:
+        emitter acts on node.
+
+An Emitter called emitter visits a Node called node:
+    parts is the children of node.
+    names is the length of the locals of emitter.
+    slots is the slots of emitter.
+    source is the item of parts at 1.
+    type is the outcome of source by emitter.
+    If the element of type is "":
+        The program fails with the complaint of the parser of emitter at (the token of source) for ("'For each' needs a list, but this is a " followed by type) with "to count, write: For each i from 1 to 10:".
+    list is the slot of emitter.
+    emitter keeps list.
+    emitter loads 0.
+    index is the slot of emitter.
+    emitter keeps index.
+    emitter checks (the text of node) at (the token of node).
+    value is the slot of emitter.
+    emitter introduces (the text of node) as (the element of type) at value with true.
+    top is the length of the code of emitter.
+    emitter emits "48 8B 85" for list.
+    emitter emits "48 8B 8D" for index.
+    emitter emits "48 3B 08".
+    finish is the jump of emitter with "0F 8D".
+    emitter emits "48 8B 40 10 48 8B 04 C8".
+    emitter keeps value.
+    mark is the length of the breaks of emitter.
+    emitter repeats the item of parts at 2.
+    emitter emits "48 FF 85" for index.
+    emitter returns to top.
+    emitter lands finish.
+    emitter leaves mark.
+    The locals of emitter shrinks to names.
+    The slots of emitter becomes slots.
+
+An Emitter called emitter counts a Node called node:
+    parts is the children of node.
+    names is the length of the locals of emitter.
+    slots is the slots of emitter.
+    emitter wants (the item of parts at 1) as "Number" for "the start of a range".
+    value is the slot of emitter.
+    emitter keeps value.
+    emitter wants (the item of parts at 2) as "Number" for "the end of a range".
+    limit is the slot of emitter.
+    emitter keeps limit.
+    emitter checks (the text of node) at (the token of node).
+    emitter introduces (the text of node) as "Number" at value with true.
+    emitter emits "48 8B 85" for value.
+    emitter emits "48 3B 85" for limit.
+    none is the jump of emitter with "0F 8F".
+    top is the length of the code of emitter.
+    mark is the length of the breaks of emitter.
+    emitter repeats the item of parts at 3.
+    emitter emits "48 8B 85" for value.
+    emitter emits "48 3B 85" for limit.
+    finish is the jump of emitter with "0F 8D".
+    emitter emits "48 FF 85" for value.
+    emitter returns to top.
+    emitter lands none.
+    emitter lands finish.
+    emitter leaves mark.
+    The locals of emitter shrinks to names.
+    The slots of emitter becomes slots.
+
+Note: Emits the body of a loop. 'The loop continues.' jumps to its end.
+An Emitter called emitter repeats a Node called body:
+    mark is the length of the continues of emitter.
+    The loops of emitter becomes the loops of emitter plus 1.
+    emitter performs body.
+    The loops of emitter becomes the loops of emitter minus 1.
+    For each i from mark plus 1 to the length of the continues of emitter:
+        emitter lands the item of the continues of emitter at i.
+    The continues of emitter shrinks to mark.
+
+An Emitter called emitter leaves a Number called mark:
+    For each i from mark plus 1 to the length of the breaks of emitter:
+        emitter lands the item of the breaks of emitter at i.
+    The breaks of emitter shrinks to mark.
+
+An Emitter called emitter assigns a Node called node:
+    target is the item of the children of node at 1.
+    value is the item of the children of node at 2.
+    parser is the parser of emitter.
+    purpose is "the new value".
+    If the kind of target is "variable":
+        variable is the variable of emitter for target.
+        If the fixed of variable:
+            The program fails with the complaint of parser at (the token of node) for "a loop value cannot be changed" with "copy it to another name first".
+        emitter wants value as the type of variable for purpose.
+        If the global of variable:
+            emitter refers "48 89 05" to "global" at (the offset of variable).
+        Otherwise:
+            emitter keeps the offset of variable.
+        The work ends.
+    name is the text of target.
+    preps is the joining of the preps of target with " ".
+    owner is the outcome of (the item of the children of target at 1) by emitter.
+    emitter pushes.
+    If name is "item" and preps is "at" and the element of owner is not "":
+        emitter wants (the item of the children of target at 2) as "Number" for "a position".
+        emitter pushes.
+        emitter wants value as the element of owner for purpose.
+        emitter emits "48 89 C2 58 59".
+        emitter guards the token of target.
+        emitter emits "48 8B 49 10 48 89 14 C1".
+        The work ends.
+    If name is "raw-word" or name is "raw-byte":
+        emitter wants value as "Number" for purpose.
+        emitter emits "59".
+        If name is "raw-word":
+            emitter emits "48 89 01".
+        Otherwise:
+            emitter emits "88 01".
+        The work ends.
+    field is the field of parser for name in owner.
+    If the known of field and preps is "":
+        emitter wants value as the type of field for purpose.
+        emitter emits "59 48 89 81" for the offset of field.
+        The work ends.
+    The program fails with the complaint of parser at (the token of node) for ("the " followed by name followed by " of a " followed by owner followed by " cannot be changed") with "change a name, a part of a thing, or an item of a list".
+
+The field of a Parser called parser for a Text called name in a Text called owner is a Local:
+    offset is 0.
+    For each thing in the thing of parser for owner:
+        For each field in the fields of thing:
+            If the name of field is name:
+                The answer is a new Local with name name, type the type of field, offset offset, global false, fixed false, known true.
+            offset becomes offset plus 8.
+    The answer is a new Local with name name, type "", offset 0, global false, fixed false, known false.
+
+An Emitter called emitter acts on a Node called node:
+    parts is the children of node.
+    types is a new List of Text.
+    For each part in parts:
+        types gains the outcome of part by emitter.
+        emitter pushes.
+    item is the element of the item of types at 1.
+    preps is the joining of the preps of node with " ".
+    If item is not "" and the length of types is 2:
+        If the text of node is "gains" and preps is "":
+            emitter insists on (the item of types at 2) as item for "the new item" at the token of the item of parts at 2.
+            emitter calls the runtime-index of emitter for "raw-gains" with 2.
+            The work ends.
+        If the text of node is "shrinks" and preps is "to":
+            emitter insists on (the item of types at 2) as "Number" for "the new length" at the token of the item of parts at 2.
+            emitter locates the token of node.
+            emitter pushes.
+            emitter calls the runtime-index of emitter for "raw-shrinks" with 3.
+            The work ends.
+    result is the resolution of node as "verb" with types by emitter.
+
+Note: Calls the definition that fits the types of the pushed values.
+The resolution of a Node called node as a Text called kind with a List of Text called types by an Emitter called emitter is a Text:
+    parser is the parser of emitter.
+    name is the text of node.
+    index is the index of emitter for (the key of kind for name with (the preps of node) to types).
+    If index is greater than 0:
+        function is the item of the functions of parser at index.
+        If the current of emitter is 0 and the file of the item of the tokens of parser at (the token of function) is not runtime-name:
+            The program fails with the complaint of parser at (the token of node) for "a global value cannot depend on your own definitions" with "start with a simple value, and change it in 'The program runs:'".
+        emitter calls index with the length of types.
+        The answer is the result of function.
+    known is a new List of Text.
+    For each function in the functions of parser:
+        If the kind of function is kind and the name of function is name:
+            known gains the outline of kind for name with (the preps of function) to (the types of function).
+    hint is "check the type of the value".
+    If known is not empty:
+        hint becomes "these exist: " followed by the joining of known with "; ".
+    Otherwise, if kind is "verb":
+        hint becomes "define it: A Text called text " followed by name followed by ":".
+    The program fails with the complaint of parser at (the token of node) for ("nothing defines: " followed by the outline of kind for name with (the preps of node) to types) with hint.
+
+The outline of a Text called kind for a Text called name with a List of Text called preps to a List of Text called types is a Text:
+    subject is the item of types at 1.
+    If subject is "Program":
+        subject becomes "the program".
+    result is subject followed by " " followed by name.
+    If kind is "noun":
+        result becomes "the " followed by name followed by " of " followed by subject.
+    If kind is "adjective":
+        result becomes subject followed by " is " followed by name.
+    next is 2.
+    If the length of types minus 1 is greater than the length of preps:
+        result becomes result followed by " " followed by the item of types at 2.
+        next becomes 3.
+    For each prep in preps:
+        result becomes result followed by " " followed by prep followed by " " followed by the item of types at next.
+        next becomes next plus 1.
+    The answer is result.
+
+Note: ---- Expressions ----
+
+Note: Keeps rax, loads another value into rcx, and answers with its type.
+The companion of a Node called node by an Emitter called emitter is a Text:
+    If the kind of node is "number":
+        emitter readies the number of the text of node.
+        The answer is "Number".
+    If the kind of node is "variable":
+        variable is the variable of emitter for node.
+        If the global of variable:
+            emitter refers "48 8B 0D" to "global" at (the offset of variable).
+        Otherwise:
+            emitter emits "48 8B 8D" for the offset of variable.
+        The answer is the type of variable.
+    emitter pushes.
+    type is the outcome of node by emitter.
+    emitter emits "48 89 C1 58".
+    The answer is type.
+
+Note: Emits code for an expression, and answers with its type.
+The outcome of a Node called node by an Emitter called emitter is a Text:
+    kind is the kind of node.
+    parts is the children of node.
+    If kind is "number":
+        emitter loads the number of the text of node.
+        The answer is "Number".
+    If kind is "truth":
+        If the text of node is "true":
+            emitter loads 1.
+        Otherwise:
+            emitter loads 0.
+        The answer is "Truth".
+    If kind is "text":
+        emitter quotes the text of node.
+        The answer is "Text".
+    If kind is "program":
+        emitter loads 0.
+        The answer is "Program".
+    If kind is "variable":
+        variable is the variable of emitter for node.
+        If the global of variable:
+            emitter refers "48 8B 05" to "global" at (the offset of variable).
+        Otherwise:
+            emitter emits "48 8B 85" for the offset of variable.
+        The answer is the type of variable.
+    If kind is "not":
+        emitter wants (the item of parts at 1) as "Truth" for "the condition after 'not'".
+        emitter emits "48 83 F0 01".
+        The answer is "Truth".
+    If kind is "and" or kind is "or":
+        emitter wants (the item of parts at 1) as "Truth" for "a condition".
+        emitter emits "48 85 C0".
+        instruction is "0F 85".
+        If kind is "and":
+            instruction becomes "0F 84".
+        finish is the jump of emitter with instruction.
+        emitter wants (the item of parts at 2) as "Truth" for "a condition".
+        emitter lands finish.
+        The answer is "Truth".
+    If kind is "math":
+        emitter calculates node.
+        The answer is "Number".
+    If kind is "compare":
+        emitter compares node.
+        The answer is "Truth".
+    If kind is "join":
+        For each part in parts:
+            type is the outcome of part by emitter.
+            emitter pushes.
+            If type is "Number" or type is "Truth":
+                key is the key of "noun" for "text" with (a new List of Text) to (a new List of Text with type).
+                emitter calls the index of emitter for key with 1.
+                emitter pushes.
+            Otherwise, if type is not "Text":
+                The program fails with the complaint of the parser of emitter at (the token of part) for ("a " followed by type followed by " cannot be joined to text") with "join Text, Number or Truth values".
+        emitter calls the runtime-index of emitter for "raw-followed" with 2.
+        The answer is "Text".
+    If kind is "noun":
+        The answer is the meaning of node by emitter.
+    If kind is "adjective":
+        types is a new List of Text with the outcome of (the item of parts at 1) by emitter.
+        If the text of node is "empty" and the element of the item of types at 1 is not "":
+            emitter emits "48 83 38 00 0F 94 C0 0F B6 C0".
+            The answer is "Truth".
+        emitter pushes.
+        For each i from 2 to the length of parts:
+            types gains the outcome of (the item of parts at i) by emitter.
+            emitter pushes.
+        The answer is the resolution of node as "adjective" with types by emitter.
+    If kind is "list":
+        emitter lists node.
+        The answer is the text of node.
+    If kind is "create":
+        emitter creates node.
+        The answer is the text of node.
+    emitter invokes node.
+    The answer is "Number".
+
+An Emitter called emitter lists a Node called node:
+    parts is the children of node.
+    For each part in parts:
+        emitter wants part as the element of the text of node for "each item".
+        emitter pushes.
+    count is the length of parts.
+    emitter loads count.
+    emitter pushes.
+    emitter calls the runtime-index of emitter for "raw-list" with 1.
+    If count is 0:
+        The work ends.
+    emitter emits "48 8B 48 10".
+    For each i from 1 to count:
+        emitter emits "5A 48 89 91" for (count minus i) times 8.
+    emitter emits "48 C7 00" for count.
+
+An Emitter called emitter creates a Node called node:
+    parts is the children of node.
+    offsets is a new List of Number.
+    For each part in parts:
+        field is the field of the parser of emitter for (the text of part) in (the text of node).
+        emitter wants (the item of the children of part at 1) as the type of field for "'" followed by the text of part followed by "'".
+        emitter pushes.
+        offsets gains the offset of field.
+    count is the length of parts.
+    emitter loads count times 8.
+    emitter pushes.
+    emitter calls the runtime-index of emitter for "raw-memory" with 1.
+    For each i from 1 to count:
+        emitter emits "59 48 89 88" for the item of offsets at (count plus 1 minus i).
+
+An Emitter called emitter calculates a Node called node:
+    operator is the text of node.
+    left is the item of the children of node at 1.
+    right is the item of the children of node at 2.
+    left-type is the outcome of left by emitter.
+    right-type is the companion of right by emitter.
+    emitter measures left as left-type for operator.
+    emitter measures right as right-type for operator.
+    If operator is "plus":
+        emitter emits "48 01 C8".
+    Otherwise, if operator is "minus":
+        emitter emits "48 29 C8".
+    Otherwise, if operator is "times":
+        emitter emits "48 0F AF C1".
+    Otherwise:
+        emitter emits "48 85 C9 75 0D".
+        emitter traps the token of node with "raw-divides".
+        Note: Dividing the lowest Number by -1 would crash the processor.
+        emitter emits "48 83 F9 FF".
+        If operator is "divided":
+            emitter emits "75 12 48 F7 D8 71 12".
+            emitter traps the token of node with "raw-overflows".
+            emitter emits "48 99 48 F7 F9".
+        Otherwise:
+            emitter emits "75 04 31 D2 EB 05 48 99 48 F7 F9 48 89 D0".
+        The work ends.
+    emitter emits "71 0D".
+    emitter traps the token of node with "raw-overflows".
+
+An Emitter called emitter measures a Node called side as a Text called type for a Text called operator:
+    If type is "Text" and operator is "plus":
+        The program fails with the complaint of the parser of emitter at (the token of side) for "'plus' adds numbers, but this is a Text" with "write 'followed by' to join text".
+    emitter insists on type as "Number" for "each side of '" followed by operator followed by "'" at the token of side.
+
+An Emitter called emitter compares a Node called node:
+    order is the text of node.
+    sides is the children of node.
+    left-type is the outcome of (the item of sides at 1) by emitter.
+    right-type is the companion of (the item of sides at 2) by emitter.
+    If order is "same":
+        emitter insists on right-type as left-type for "the other side of 'is'" at the token of the item of sides at 2.
+        If left-type is "Text":
+            emitter emits "50 51".
+            emitter calls the runtime-index of emitter for "raw-sameness" with 2.
+            The work ends.
+    Otherwise:
+        emitter ranks (the item of sides at 1) as left-type.
+        emitter ranks (the item of sides at 2) as right-type.
+    emitter emits "48 39 C8 0F".
+    If order is "greater":
+        emitter emits "9F".
+    Otherwise, if order is "less":
+        emitter emits "9C".
+    Otherwise, if order is "least":
+        emitter emits "9D".
+    Otherwise, if order is "most":
+        emitter emits "9E".
+    Otherwise:
+        emitter emits "94".
+    emitter emits "C0 0F B6 C0".
+
+An Emitter called emitter ranks a Node called side as a Text called type:
+    If type is "Text":
+        The program fails with the complaint of the parser of emitter at (the token of side) for "only numbers can be greater or less" with "for text, write: the order of first and second is less than 0".
+    emitter insists on type as "Number" for "each side of the comparison" at the token of side.
+
+Note: Emits code for a noun phrase, and answers with its type.
+The meaning of a Node called node by an Emitter called emitter is a Text:
+    name is the text of node.
+    parts is the children of node.
+    parser is the parser of emitter.
+    preps is the joining of the preps of node with " ".
+    subject is the item of parts at 1.
+    If name is "embedding":
+        If the kind of subject is not "text":
+            The program fails with the complaint of parser at (the token of node) for "an embedding needs a file name in quotation marks" with "for example: the embedding of \"help.txt\"".
+        path is the neighbor of (the file of the item of the tokens of parser at (the token of node)) as (the text of subject).
+        If path is not readable:
+            The program fails with the complaint of parser at (the token of node) for ("cannot read the file \"" followed by path followed by "\"") with "the path is relative to this source file".
+        emitter quotes the contents of path.
+        The answer is "Text".
+    owner is the outcome of subject by emitter.
+    item is the element of owner.
+    If preps is "at" and ((name is "item" and item is not "") or (name is "byte" and owner is "Text")):
+        type is the companion of (the item of parts at 2) by emitter.
+        emitter insists on type as "Number" for "a position" at the token of the item of parts at 2.
+        emitter emits "48 91".
+        emitter guards the token of node.
+        If name is "item":
+            emitter emits "48 8B 49 10 48 8B 04 C1".
+            The answer is item.
+        emitter emits "0F B6 44 01 08".
+        The answer is "Number".
+    If (name is "length" and preps is "" and (item is not "" or owner is "Text")) or name is "raw-word":
+        emitter emits "48 8B 00".
+        The answer is "Number".
+    If name is "raw-byte":
+        emitter emits "0F B6 00".
+        The answer is "Number".
+    If name is "raw-address":
+        The answer is "Number".
+    If name is "raw-text":
+        The answer is "Text".
+    field is the field of parser for name in owner.
+    If the known of field and preps is "":
+        emitter emits "48 8B 80" for the offset of field.
+        The answer is the type of field.
+    emitter pushes.
+    types is a new List of Text with owner.
+    For each i from 2 to the length of parts:
+        types gains the outcome of (the item of parts at i) by emitter.
+        emitter pushes.
+    The answer is the resolution of node as "noun" with types by emitter.
+
+Note: Calls a Windows function with the Microsoft x64 calling convention.
+An Emitter called emitter invokes a Node called node:
+    parts is the children of node.
+    count is the length of parts.
+    For each part in parts:
+        emitter wants part as "Number" for "a Windows argument".
+        emitter pushes.
+    import is 0.
+    For each i from 1 to the length of the imports of emitter:
+        If the item of the imports of emitter at i is the text of node:
+            import becomes i.
+    If import is 0:
+        The imports of emitter gains the text of node.
+        import becomes the length of the imports of emitter.
+    extra is the maximum of 0 and (count minus 4).
+    emitter emits "48 89 E3 48 81 EC" for 32 plus 8 times extra.
+    emitter emits "48 83 E4 F0".
+    registers is a new List of Text with "48 8B 8B", "48 8B 93", "4C 8B 83", "4C 8B 8B".
+    For each i from 1 to count:
+        from-offset is 8 times (count minus i).
+        If i is at most 4:
+            emitter emits (the item of registers at i) for from-offset.
+        Otherwise:
+            emitter emits "48 8B 83" for from-offset.
+            emitter emits "48 89 84 24" for 8 times (i minus 1).
+    emitter refers "FF 15" to "import" at (import minus 1).
+    emitter emits "48 89 DC 48 81 C4" for 8 times count.

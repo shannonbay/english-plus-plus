@@ -1,0 +1,4 @@
+The program runs:
+    x is 1.
+    x becomes "a".
+Note: expect: must be a Number, but this is a Text
