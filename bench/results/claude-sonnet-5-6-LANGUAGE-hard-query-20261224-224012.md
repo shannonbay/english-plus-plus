@@ -1,0 +1,13 @@
+Model: claude-sonnet-5-6, guide: LANGUAGE.md
+
+| | English++ | Python 3 |
+|---|---|---|
+| Right the first time | 0 of 2 | 2 of 2 |
+| Right after one repair | 1 of 2 | 2 of 2 |
+| First try: compile error | 2 | 0 |
+| First try: crash | 0 | 0 |
+| First try: too slow | 0 | 0 |
+| First try: wrong output | 0 | 0 |
+| Output tokens, first try, average | 2370 | 884 |
+| Of those, thinking | 1216 | 242 |
+| Cost at list prices | $0.11 | $0.03 |

@@ -1,0 +1,506 @@
+[
+ {
+  "task": "store",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:62: error: expected the name of a value but found '('\n  hint: names are words such as total or word-count\n",
+    "code": "Note: A store of names and whole numbers with nested transactions.\nNote: Each change made inside a transaction is logged so that it can be undone.\n\nA Change has a Text called key, a Truth called present, and a Number called amount.\n\nA Store has a Map of Text to Number called amounts, a Map of Number to Number called tallies, a List of Change called history, and a List of Number called marks.\n\nA Store called store removes a Text called name:\n    amounts is the amounts of store.\n    tallies is the tallies of store.\n    If amounts is containing name:\n        old is the value of name in amounts.\n        The value of old in tallies shrinks by 1.\n        amounts loses name.\n\nA Store called store puts a Number called number under a Text called name:\n    store removes name.\n    amounts is the amounts of store.\n    tallies is the tallies of store.\n    The value of name in amounts becomes number.\n    tallies starts number at 0.\n    The value of number in tallies grows by 1.\n\nA Store called store remembers a Text called name:\n    If the marks of store is empty:\n        The work ends.\n    amounts is the amounts of store.\n    found is amounts is containing name.\n    old is 0.\n    If found:\n        old becomes the value of name in amounts.\n    history is the history of store.\n    history gains a new Change with key name, present found, and amount old.\n\nA Store called store undoes:\n    marks is the marks of store.\n    history is the history of store.\n    mark is the item of marks at (the length of marks).\n    marks shrinks to (the length of marks minus 1).\n    While the length of history is greater than mark:\n        change is the item of history at (the length of history).\n        history shrinks to (the length of history minus 1).\n        If the present of change:\n            store puts (the amount of change) under (the key of change).\n        Otherwise:\n            store removes (the key of change).\n\nA Store called store accepts:\n    marks is the marks of store.\n    history is the history of store.\n    marks shrinks to (the length of marks minus 1).\n    If marks is empty:\n        history shrinks to 0.\n\nThe program runs:\n    store is a new Store with amounts (a new Map of Text to Number), tallies (a new Map of Number to Number), history (a new List of Change), and marks (a new List of Number).\n    amounts is the amounts of store.\n    tallies is the tallies of store.\n    marks is the marks of store.\n    While the program is not exhausted:\n        line is the line of the program.\n        words is the (pieces of line by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        command is the item of words at 1.\n        If command is \"set\":\n            name is the item of words at 2.\n            store remembers name.\n            store puts (the number of (the item of words at 3)) under name.\n        Otherwise, if command is \"get\":\n            name is the item of words at 2.\n            If amounts is containing name:\n                The program prints the value of name in amounts.\n            Otherwise:\n                The program prints \"none\".\n        Otherwise, if command is \"delete\":\n            name is the item of words at 2.\n            If amounts is containing name:\n                store remembers name.\n                store removes name.\n        Otherwise, if command is \"count\":\n            wanted is the number of (the item of words at 2).\n            If tallies is containing wanted:\n                The program prints the value of wanted in tallies.\n            Otherwise:\n                The program prints 0.\n        Otherwise, if command is \"begin\":\n            marks gains the length of (the history of store).\n        Otherwise, if command is \"rollback\" or command is \"commit\":\n            If marks is empty:\n                The program prints \"no transaction\".\n            Otherwise, if command is \"rollback\":\n                store undoes.\n            Otherwise:\n                store accepts.\n",
+    "output_tokens": 1961,
+    "thinking_tokens": 763,
+    "cost": 0.023716000000000004
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: A store of names and whole numbers with nested transactions.\nNote: Each change made inside a transaction is logged so that it can be undone.\n\nA Change has a Text called key, a Truth called present, and a Number called amount.\n\nA Store has a Map of Text to Number called amounts, a Map of Number to Number called tallies, a List of Change called history, and a List of Number called marks.\n\nA Store called store removes a Text called name:\n    amounts is the amounts of store.\n    tallies is the tallies of store.\n    If amounts is containing name:\n        old is the value of name in amounts.\n        The value of old in tallies shrinks by 1.\n        amounts loses name.\n\nA Store called store puts a Number called number under a Text called name:\n    store removes name.\n    amounts is the amounts of store.\n    tallies is the tallies of store.\n    The value of name in amounts becomes number.\n    tallies starts number at 0.\n    The value of number in tallies grows by 1.\n\nA Store called store remembers a Text called name:\n    If the marks of store is empty:\n        The work ends.\n    amounts is the amounts of store.\n    found is amounts is containing name.\n    old is 0.\n    If found:\n        old becomes the value of name in amounts.\n    history is the history of store.\n    history gains a new Change with key name, present found, and amount old.\n\nA Store called store undoes:\n    marks is the marks of store.\n    history is the history of store.\n    mark is the item of marks at (the length of marks).\n    marks shrinks to (the length of marks minus 1).\n    While the length of history is greater than mark:\n        change is the item of history at (the length of history).\n        history shrinks to (the length of history minus 1).\n        If the present of change:\n            store puts (the amount of change) under (the key of change).\n        Otherwise:\n            store removes (the key of change).\n\nA Store called store accepts:\n    marks is the marks of store.\n    history is the history of store.\n    marks shrinks to (the length of marks minus 1).\n    If marks is empty:\n        history shrinks to 0.\n\nThe program runs:\n    store is a new Store with amounts (a new Map of Text to Number), tallies (a new Map of Number to Number), history (a new List of Change), and marks (a new List of Number).\n    amounts is the amounts of store.\n    tallies is the tallies of store.\n    marks is the marks of store.\n    While the program is not exhausted:\n        line is the line of the program.\n        words is (the pieces of line by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        command is the item of words at 1.\n        If command is \"set\":\n            name is the item of words at 2.\n            store remembers name.\n            store puts (the number of (the item of words at 3)) under name.\n        Otherwise, if command is \"get\":\n            name is the item of words at 2.\n            If amounts is containing name:\n                The program prints the value of name in amounts.\n            Otherwise:\n                The program prints \"none\".\n        Otherwise, if command is \"delete\":\n            name is the item of words at 2.\n            If amounts is containing name:\n                store remembers name.\n                store removes name.\n        Otherwise, if command is \"count\":\n            wanted is the number of (the item of words at 2).\n            If tallies is containing wanted:\n                The program prints the value of wanted in tallies.\n            Otherwise:\n                The program prints 0.\n        Otherwise, if command is \"begin\":\n            marks gains the length of (the history of store).\n        Otherwise, if command is \"rollback\" or command is \"commit\":\n            If marks is empty:\n                The program prints \"no transaction\".\n            Otherwise, if command is \"rollback\":\n                store undoes.\n            Otherwise:\n                store accepts.\n",
+    "output_tokens": 1733,
+    "thinking_tokens": 535,
+    "cost": 0.026444
+   }
+  ]
+ },
+ {
+  "task": "workers",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Schedules jobs on workers. Ready and running jobs are kept in binary heaps.\n\nA Job has a Text called name, a Number called duration, a Number called waiting, a Number called key, and a List of Job called followers.\n\nA Job called one is earlier than a Job called two:\n    If the key of one is not the key of two:\n        The answer is the key of one is less than the key of two.\n    The answer is (the order of (the name of one) and (the name of two)) is less than 0.\n\nA List of Job called heap takes a Job called job:\n    heap gains job.\n    i is the length of heap.\n    While i is greater than 1:\n        parent is i divided by 2.\n        upper is the item of heap at parent.\n        If job is not earlier than upper:\n            The loop ends.\n        The item of heap at i becomes upper.\n        The item of heap at parent becomes job.\n        i becomes parent.\n\nA List of Job called heap drops first:\n    last is the item of heap at (the length of heap).\n    heap shrinks to (the length of heap minus 1).\n    If heap is empty:\n        The work ends.\n    The item of heap at 1 becomes last.\n    size is the length of heap.\n    i is 1.\n    While i times 2 is at most size:\n        child is i times 2.\n        If child is less than size:\n            right is the item of heap at (child plus 1).\n            If right is earlier than (the item of heap at child):\n                child grows by 1.\n        lower is the item of heap at child.\n        If lower is not earlier than last:\n            The loop ends.\n        The item of heap at i becomes lower.\n        The item of heap at child becomes last.\n        i becomes child.\n\nThe words of a Text called line is a List of Text:\n    The answer is (the pieces of line by \" \") that are not empty.\n\nThe program runs:\n    workers is the number of the line of the program.\n    rows is a new List of List of Text.\n    jobs is a new Map of Text to Job.\n    For each line in the lines of the input of the program:\n        words is the words of line.\n        If words is not empty:\n            rows gains words.\n            name is the item of words at 1.\n            The value of name in jobs becomes a new Job with name name, duration the number of the item of words at 2, waiting 0, key 0, and followers (a new List of Job).\n    For each words in rows:\n        job is the value of (the item of words at 1) in jobs.\n        For each i from 1 to the length of words:\n            If i is greater than 2:\n                need is the value of (the item of words at i) in jobs.\n                The followers of need gains job.\n                The waiting of job grows by 1.\n    ready is a new List of Job.\n    running is a new List of Job.\n    For each name in jobs:\n        job is the value of name in jobs.\n        If the waiting of job is 0:\n            ready takes job.\n    free is workers.\n    time is 0.\n    While (ready is not empty) or (running is not empty):\n        While free is greater than 0 and ready is not empty:\n            job is the item of ready at 1.\n            ready drops first.\n            free shrinks by 1.\n            The key of job becomes time plus the duration of job.\n            The program prints the name of job followed by \" \" followed by time followed by \" \" followed by the key of job.\n            running takes job.\n        time becomes the key of (the item of running at 1).\n        While running is not empty and the key of (the item of running at 1) is time:\n            finished is the item of running at 1.\n            running drops first.\n            free grows by 1.\n            For each next-job in the followers of finished:\n                The waiting of next-job shrinks by 1.\n                If the waiting of next-job is 0:\n                    The key of next-job becomes 0.\n                    ready takes next-job.\n    The program prints \"done \" followed by time.\n",
+    "output_tokens": 2725,
+    "thinking_tokens": 1522,
+    "cost": 0.031388
+   }
+  ]
+ },
+ {
+  "task": "justify",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Justifies paragraphs of text to the width given on the first line.\n\nThe program fills a List of Text called parts to a Number called width:\n    count is the length of parts.\n    result is the item of parts at 1.\n    If count is greater than 1:\n        gaps is count minus 1.\n        letters is the total of the length of each part in parts.\n        spaces is width minus letters.\n        base is spaces divided by gaps.\n        extra is spaces modulo gaps.\n        For each i from 2 to count:\n            pad is base.\n            If i minus 1 is at most extra:\n                pad grows by 1.\n            For each j from 1 to pad:\n                result becomes result followed by \" \".\n            result becomes result followed by the item of parts at i.\n    The program prints result.\n\nThe program justifies a List of Text called words to a Number called width:\n    row is a new List of Text.\n    size is 0.\n    For each word in words:\n        If row is not empty and (size plus 1 plus the length of word) is greater than width:\n            The program fills row to width.\n            row becomes a new List of Text.\n        If row is empty:\n            size becomes the length of word.\n        Otherwise:\n            size grows by 1 plus the length of word.\n        row gains word.\n    If row is not empty:\n        The program prints the joining of row with \" \".\n\nThe program runs:\n    width is the number of the line of the program.\n    words is a new List of Text.\n    started is false.\n    While the program is not exhausted:\n        line is the line of the program.\n        found is (the pieces of line by \" \") that are not empty.\n        If found is empty:\n            If words is not empty:\n                The program justifies words to width.\n                words becomes a new List of Text.\n                started becomes true.\n        Otherwise:\n            If words is empty and started:\n                The program prints \"\".\n            For each word in found:\n                words gains word.\n    If words is not empty:\n        The program justifies words to width.\n",
+    "output_tokens": 1283,
+    "thinking_tokens": 673,
+    "cost": 0.016744000000000002
+   }
+  ]
+ },
+ {
+  "task": "machine",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Runs a program for a small register machine, read from standard input.\n\nThe amount of a Text called word in a Map of Text to Number called registers is a Number:\n    If word is numeric or word is starting with \"-\":\n        The answer is the number of word.\n    registers starts word at 0.\n    The answer is the value of word in registers.\n\nThe program runs:\n    code is a new List of List of Text.\n    labels is a new Map of Text to Number.\n    For each line in the lines of the input of the program:\n        words is (the pieces of line by \" \") that are not empty.\n        If words is not empty:\n            code gains words.\n            If (the item of words at 1) is \"label\":\n                The value of (the item of words at 2) in labels becomes the length of code.\n    registers is a new Map of Text to Number.\n    returns is a new List of Number.\n    place is 1.\n    While place is at most the length of code:\n        words is the item of code at place.\n        command is the item of words at 1.\n        place grows by 1.\n        If command is \"halt\":\n            The loop ends.\n        Otherwise, if command is \"return\":\n            depth is the length of returns.\n            place becomes the item of returns at depth.\n            returns shrinks to (depth minus 1).\n        Otherwise, if command is \"jump\":\n            place becomes the value of (the item of words at 2) in labels.\n        Otherwise, if command is \"call\":\n            returns gains place.\n            place becomes the value of (the item of words at 2) in labels.\n        Otherwise, if command is \"print\":\n            The program prints the amount of (the item of words at 2) in registers.\n        Otherwise, if command is \"jzero\":\n            If (the amount of (the item of words at 2) in registers) is 0:\n                place becomes the value of (the item of words at 3) in labels.\n        Otherwise, if command is \"jneg\":\n            If (the amount of (the item of words at 2) in registers) is less than 0:\n                place becomes the value of (the item of words at 3) in labels.\n        Otherwise, if command is not \"label\":\n            name is the item of words at 2.\n            operand is the amount of (the item of words at 3) in registers.\n            registers starts name at 0.\n            If command is \"load\":\n                The value of name in registers becomes operand.\n            Otherwise, if command is \"add\":\n                The value of name in registers grows by operand.\n            Otherwise, if command is \"sub\":\n                The value of name in registers shrinks by operand.\n            Otherwise, if command is \"mul\":\n                The value of name in registers becomes (the value of name in registers) times operand.\n",
+    "output_tokens": 1420,
+    "thinking_tokens": 600,
+    "cost": 0.018382000000000003
+   }
+  ]
+ },
+ {
+  "task": "sheet",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates spreadsheet cells from left to right and reports errors for missing or circular references.\nNote: The state of a cell is 0 (not visited), 1 (being worked out), 2 (done) or 3 (error).\n\nA Cell has a Text called name, a List of Text called words, a Number called state, and a Number called result.\n\nA Cell called cell settles in a Map of Text to Cell called sheet:\n    If the state of cell is not 0:\n        The work ends.\n    The state of cell becomes 1.\n    sum is 0.\n    sign is \"+\".\n    parts is the words of cell.\n    For each i from 3 to the length of parts:\n        word is the item of parts at i.\n        If i is divisible by 2:\n            sign becomes word.\n        Otherwise:\n            amount is 0.\n            If word is numeric:\n                amount becomes the number of word.\n            Otherwise:\n                If sheet is not containing word:\n                    The state of cell becomes 3.\n                    The work ends.\n                other is the value of word in sheet.\n                other settles in sheet.\n                If the state of other is not 2:\n                    The state of cell becomes 3.\n                    The work ends.\n                amount becomes the result of other.\n            If sign is \"+\":\n                sum grows by amount.\n            Otherwise, if sign is \"-\":\n                sum shrinks by amount.\n            Otherwise:\n                sum becomes sum times amount.\n    The result of cell becomes sum.\n    The state of cell becomes 2.\n\nThe program runs:\n    sheet is a new Map of Text to Cell.\n    cells is a new List of Cell.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            tokens is the pieces of line by \" \".\n            cell is a new Cell with name the item of tokens at 1, words tokens, state 0, and result 0.\n            cells gains cell.\n            The value of (the name of cell) in sheet becomes cell.\n    For each cell in cells:\n        cell settles in sheet.\n        If the state of cell is 2:\n            The program prints the name of cell followed by \" \" followed by the result of cell.\n        Otherwise:\n            The program prints the name of cell followed by \" error\".\n",
+    "output_tokens": 1542,
+    "thinking_tokens": 825,
+    "cost": 0.019558
+   }
+  ]
+ },
+ {
+  "task": "roads",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Shortest route between two towns: least length, then fewest towns, then alphabetical.\n\nA Town has a Text called name, a List of Road called roads, a Number called distance, a Number called hops, and a Truth called reached.\n\nA Road has a Town called target and a Number called span.\n\nAn Entry has a Town called spot, a Number called distance, and a Number called hops.\n\nThe words of a Text called line is a List of Text:\n    The answer is (the pieces of line by \" \") that are not empty.\n\nThe place of a Text called label in a Map of Text to Town called towns is a Town:\n    If towns is not containing label:\n        roads is a new List of Road.\n        The value of label in towns becomes a new Town with name label, roads roads, distance 0, hops 0, and reached false.\n    The answer is the value of label in towns.\n\nAn Entry called one is better than an Entry called another:\n    If the distance of one is not the distance of another:\n        The answer is the distance of one is less than the distance of another.\n    The answer is the hops of one is less than the hops of another.\n\nA List of Entry called heap takes an Entry called entry:\n    heap gains entry.\n    i is the length of heap.\n    While i is greater than 1:\n        parent is i divided by 2.\n        above is the item of heap at parent.\n        If entry is not better than above:\n            The loop ends.\n        The item of heap at i becomes above.\n        i becomes parent.\n    The item of heap at i becomes entry.\n\nA List of Entry called heap drops:\n    size is (the length of heap) minus 1.\n    moved is the item of heap at (size plus 1).\n    heap shrinks to size.\n    If size is 0:\n        The work ends.\n    i is 1.\n    While i times 2 is at most size:\n        child is i times 2.\n        If child is less than size:\n            If (the item of heap at (child plus 1)) is better than (the item of heap at child):\n                child grows by 1.\n        below is the item of heap at child.\n        If below is not better than moved:\n            The loop ends.\n        The item of heap at i becomes below.\n        i becomes child.\n    The item of heap at i becomes moved.\n\nThe program searches from a Town called origin:\n    The reached of origin becomes true.\n    heap is a new List of Entry.\n    heap takes a new Entry with spot origin, distance 0, and hops 0.\n    While heap is not empty:\n        entry is the item of heap at 1.\n        heap drops.\n        town is the spot of entry.\n        If the distance of entry is not the distance of town or the hops of entry is not the hops of town:\n            The loop continues.\n        For each road in the roads of town:\n            next is the target of road.\n            total is the distance of town plus the span of road.\n            count is the hops of town plus 1.\n            candidate is a new Entry with spot next, distance total, and hops count.\n            improved is false.\n            If the reached of next is false:\n                improved becomes true.\n            Otherwise:\n                current is a new Entry with spot next, distance the distance of next, and hops the hops of next.\n                If candidate is better than current:\n                    improved becomes true.\n            If improved is true:\n                The reached of next becomes true.\n                The distance of next becomes total.\n                The hops of next becomes count.\n                heap takes candidate.\n\nThe program runs:\n    towns is a new Map of Text to Town.\n    ends is the words of the line of the program.\n    start is the place of (the item of ends at 1) in towns.\n    goal is the place of (the item of ends at 2) in towns.\n    While the program is not exhausted:\n        parts is the words of the line of the program.\n        If parts is empty:\n            The loop continues.\n        one is the place of (the item of parts at 1) in towns.\n        another is the place of (the item of parts at 2) in towns.\n        span is the number of the item of parts at 3.\n        The roads of one gains a new Road with target another, span span.\n        The roads of another gains a new Road with target one, span span.\n    The program searches from goal.\n    If the reached of start is false:\n        The program prints \"no route\".\n        The work ends.\n    The program prints the distance of start.\n    route is a new List of Text.\n    route gains the name of start.\n    current is start.\n    While current is not goal:\n        best is a new List of Town.\n        For each road in the roads of current:\n            next is the target of road.\n            If the reached of next is true and the distance of next plus the span of road is the distance of current and the hops of next plus 1 is the hops of current:\n                If best is empty:\n                    best gains next.\n                Otherwise, if (the order of (the name of next) and (the name of (the item of best at 1))) is less than 0:\n                    The item of best at 1 becomes next.\n        current becomes the item of best at 1.\n        route gains the name of current.\n    The program prints the joining of route with \" \".\n",
+    "output_tokens": 2564,
+    "thinking_tokens": 1014,
+    "cost": 0.029454
+   }
+  ]
+ },
+ {
+  "task": "market",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Matches buy and sell orders by best price, then by longest wait.\n\nAn Offer has a Number called quantity and a Number called price.\n\nAn Offer called offer is open:\n    The answer is the quantity of offer is greater than 0.\n\nAn Offer called taker trades with an Offer called maker:\n    amount is the minimum of (the quantity of taker) and (the quantity of maker).\n    If amount is greater than 0:\n        The program prints \"trade \" followed by amount followed by \" \" followed by the price of maker.\n        The quantity of taker shrinks by amount.\n        The quantity of maker shrinks by amount.\n\nThe program runs:\n    sells is a new List of Offer.\n    buys is a new List of Offer.\n    While the program is not exhausted:\n        words is the pieces of (the line of the program) by \" \".\n        words becomes the words that are not empty.\n        If words is not empty:\n            side is the item of words at 1.\n            taker is a new Offer with quantity the number of the item of words at 2, price the number of the item of words at 3.\n            If side is \"buy\":\n                For each maker in sells:\n                    If the price of maker is at most the price of taker:\n                        taker trades with maker.\n                sells becomes the sells that are open.\n                If taker is open:\n                    buys gains taker.\n                    The program sorts buys by falling price.\n            Otherwise:\n                For each maker in buys:\n                    If the price of maker is at least the price of taker:\n                        taker trades with maker.\n                buys becomes the buys that are open.\n                If taker is open:\n                    sells gains taker.\n                    The program sorts sells by price.\n    For each offer in sells:\n        The program prints \"sell \" followed by the quantity of offer followed by \" \" followed by the price of offer.\n    For each offer in buys:\n        The program prints \"buy \" followed by the quantity of offer followed by \" \" followed by the price of offer.\n",
+    "output_tokens": 1310,
+    "thinking_tokens": 695,
+    "cost": 0.017498
+   }
+  ]
+ },
+ {
+  "task": "query",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Answers select queries over a table of numbers and words.\n\nA Row has a List of Text called cells, a Number called number-key, and a Text called text-key.\n\nThe program runs:\n    header is the pieces of (the line of the program) by \" \".\n    places is a new Map of Text to Number.\n    digital is a new List of Truth.\n    For each i from 1 to the length of header:\n        The value of (the item of header at i) in places becomes i.\n        digital gains true.\n    table is a new List of Row.\n    reading is true.\n    While reading and not (the program is exhausted):\n        line is the line of the program.\n        If line is empty:\n            reading becomes false.\n        Otherwise:\n            parts is the pieces of line by \" \".\n            table gains a new Row with cells parts, number-key 0, and text-key \"\".\n            For each i from 1 to the length of header:\n                If not (the item of parts at i) is numeric:\n                    The item of digital at i becomes false.\n    While not (the program is exhausted):\n        query is the line of the program.\n        If query is not empty:\n            The program answers query with table and places and digital.\n\nThe program answers a Text called query with a List of Row called table and a Map of Text to Number called places and a List of Truth called digital:\n    words is the pieces of query by \" \".\n    size is the length of words.\n    chosen is a new List of Number.\n    i is 2.\n    While i is at most size and (the item of words at i) is not \"where\" and (the item of words at i) is not \"order\":\n        chosen gains the value of (the item of words at i) in places.\n        i grows by 1.\n    tested is 0.\n    sign is \"\".\n    wanted is \"\".\n    If i is at most size and (the item of words at i) is \"where\":\n        tested becomes the value of (the item of words at (i plus 1)) in places.\n        sign becomes the item of words at (i plus 2).\n        wanted becomes the item of words at (i plus 3).\n        i grows by 4.\n    sorted is 0.\n    falling is false.\n    If i is at most size and (the item of words at i) is \"order\":\n        sorted becomes the value of (the item of words at (i plus 1)) in places.\n        i grows by 2.\n        If i is at most size and (the item of words at i) is \"desc\":\n            falling becomes true.\n    found is a new List of Row.\n    For each row in table:\n        passes is true.\n        If tested is greater than 0:\n            cell is the item of (the cells of row) at tested.\n            If the item of digital at tested is true:\n                left is the number of cell.\n                right is the number of wanted.\n                If sign is \"<\":\n                    passes becomes left is less than right.\n                Otherwise, if sign is \">\":\n                    passes becomes left is greater than right.\n                Otherwise:\n                    passes becomes left is right.\n            Otherwise:\n                passes becomes cell is wanted.\n        If passes:\n            found gains row.\n    If sorted is greater than 0:\n        by-number is the item of digital at sorted.\n        For each row in found:\n            cell is the item of (the cells of row) at sorted.\n            If by-number:\n                The number-key of row becomes the number of cell.\n            Otherwise:\n                The text-key of row becomes cell.\n        If by-number and falling:\n            The program sorts found by falling number-key.\n        Otherwise, if by-number:\n            The program sorts found by number-key.\n        Otherwise, if falling:\n            The program sorts found by falling text-key.\n        Otherwise:\n            The program sorts found by text-key.\n    If found is empty:\n        The program prints \"nothing\".\n    For each row in found:\n        shown is a new List of Text.\n        For each place in chosen:\n            shown gains the item of (the cells of row) at place.\n        The program prints the joining of shown with \" \".\n    The program prints \"---\".\n",
+    "output_tokens": 2095,
+    "thinking_tokens": 867,
+    "cost": 0.025212000000000002
+   }
+  ]
+ },
+ {
+  "task": "change-library",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The copies is a new Map of Text to Number.\n\nThe queues is a new Map of Text to List of Text.\n\nThe program lends a Text called title to a Text called person:\n    If the value of title in copies is 0:\n        queues starts title at a new List of Text.\n        waiting is the value of title in queues.\n        waiting gains person.\n        The program prints person followed by \" waits for \" followed by title.\n        The work ends.\n    The value of title in copies shrinks by 1.\n    The program prints person followed by \" borrows \" followed by title.\n\nThe program accepts a Text called title from a Text called person:\n    The program prints person followed by \" returns \" followed by title.\n    The value of title in copies grows by 1.\n    queues starts title at a new List of Text.\n    waiting is the value of title in queues.\n    If waiting is not empty:\n        next-person is the item of waiting at 1.\n        The program reverses waiting.\n        waiting shrinks to (the length of waiting minus 1).\n        The program reverses waiting.\n        The program lends title to next-person.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        command is the item of words at 1.\n        title is the item of words at 2.\n        If command is \"add\":\n            The value of title in copies becomes the number of the item of words at 3.\n        Otherwise, if command is \"borrow\":\n            The program lends title to the item of words at 3.\n        Otherwise, if command is \"queue\":\n            queues starts title at a new List of Text.\n            The program prints the length of (the value of title in queues).\n        Otherwise:\n            The program accepts title from the item of words at 3.\n",
+    "output_tokens": 1112,
+    "thinking_tokens": 580,
+    "cost": 0.016422
+   }
+  ]
+ },
+ {
+  "task": "change-calculator",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Reader has a List of Text called words, a Number called spot, and a Map of Text to Number called known.\n\nA Reader called reader is finished:\n    The answer is the spot of reader is greater than the length of the words of reader.\n\nA Reader called reader is accepting a Text called word:\n    If reader is finished:\n        The answer is false.\n    If the item of the words of reader at the spot of reader is not word:\n        The answer is false.\n    The spot of reader grows by 1.\n    The answer is true.\n\nThe factor of a Reader called reader is a Number:\n    word is the item of the words of reader at the spot of reader.\n    The spot of reader grows by 1.\n    If word is \"(\":\n        inner is the sum of reader.\n        Note: step over the closing parenthesis\n        The spot of reader grows by 1.\n        The answer is inner.\n    If word is numeric:\n        The answer is the number of word.\n    known is the known of reader.\n    If known is containing word:\n        The answer is the value of word in known.\n    The answer is 0.\n\nThe product of a Reader called reader is a Number:\n    result is the factor of reader.\n    While reader is accepting \"*\":\n        result becomes result times the factor of reader.\n    The answer is result.\n\nThe sum of a Reader called reader is a Number:\n    result is the product of reader.\n    While true:\n        If reader is accepting \"+\":\n            result grows by the product of reader.\n        Otherwise, if reader is accepting \"-\":\n            result shrinks by the product of reader.\n        Otherwise:\n            The answer is result.\n    The answer is result.\n\nThe program runs:\n    known is a new Map of Text to Number.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        reader is a new Reader with words words, spot 1, and known known.\n        If the length of words is greater than 1 and the item of words at 2 is \"=\":\n            name is the item of words at 1.\n            The spot of reader becomes 3.\n            result is the sum of reader.\n            The value of name in known becomes result.\n        Otherwise:\n            The program prints the sum of reader.\n",
+    "output_tokens": 1251,
+    "thinking_tokens": 572,
+    "cost": 0.018076000000000002
+   }
+  ]
+ },
+ {
+  "task": "change-rover",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Rover has a Number called x, a Number called y, a Number called x-step, a Number called y-step, and a Number called bumps.\n\nA World has a Number called width, a Number called height, and a Map of Text to Number called walls.\n\nA Rover called rover turns left:\n    old is the x-step of rover.\n    The x-step of rover becomes 0 minus the y-step of rover.\n    The y-step of rover becomes old.\n\nA Rover called rover advances in a World called world:\n    width is the width of world.\n    height is the height of world.\n    new-x is (the x of rover plus the x-step of rover plus width) modulo width.\n    new-y is (the y of rover plus the y-step of rover plus height) modulo height.\n    key is new-x followed by \" \" followed by new-y.\n    walls is the walls of world.\n    If walls is containing key:\n        The bumps of rover grows by 1.\n    Otherwise:\n        The x of rover becomes new-x.\n        The y of rover becomes new-y.\n\nA Rover called rover obeys a Text called commands in a World called world:\n    For each i from 1 to the length of commands:\n        command is the slice of commands from i to i.\n        If command is \"F\":\n            rover advances in world.\n        Otherwise, if command is \"L\":\n            rover turns left.\n        Otherwise:\n            For each turn from 1 to 3:\n                rover turns left.\n\nThe program runs:\n    size is the pieces of (the line of the program) by \" \".\n    world is a new World with width the number of the item of size at 1, height the number of the item of size at 2, and walls a new Map of Text to Number.\n    walls is the walls of world.\n    commands is \"\".\n    While the program is not exhausted:\n        line is the line of the program.\n        If line is starting with \"wall \":\n            words is the pieces of line by \" \".\n            wall-x is the number of the item of words at 2.\n            wall-y is the number of the item of words at 3.\n            key is wall-x followed by \" \" followed by wall-y.\n            walls starts key at 1.\n        Otherwise, if line is not empty:\n            commands becomes line.\n    rover is a new Rover with x 0, y 0, x-step 0, y-step 1, and bumps 0.\n    rover obeys commands in world.\n    The program prints the x of rover followed by \" \" followed by the y of rover followed by \" \" followed by the bumps of rover.\n",
+    "output_tokens": 1344,
+    "thinking_tokens": 574,
+    "cost": 0.018862
+   }
+  ]
+ },
+ {
+  "task": "change-report",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The program runs:\n    totals is a new Map of Text to Number.\n    details is a new Map of Text to Map of Text to Number.\n    grand is 0.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        region is the item of words at 1.\n        product is the item of words at 2.\n        amount is the number of the item of words at 3.\n        totals starts region at 0.\n        The value of region in totals grows by amount.\n        details starts region at (a new Map of Text to Number).\n        goods is the value of region in details.\n        goods starts product at 0.\n        The value of product in goods grows by amount.\n        grand grows by amount.\n    regions is the keys of totals.\n    The program sorts regions.\n    For each region in regions:\n        subtotal is the value of region in totals.\n        share is 0.\n        If grand is not 0:\n            share becomes subtotal times 100 divided by grand.\n        The program prints region followed by \" \" followed by subtotal followed by \" \" followed by share followed by \"%\".\n        goods is the value of region in details.\n        names is the keys of goods.\n        The program sorts names.\n        The program sorts names by falling value in goods.\n        For each name in names:\n            The program prints \"  \" followed by name followed by \" \" followed by the value of name in goods.\n    The program prints \"all \" followed by grand.\n",
+    "output_tokens": 967,
+    "thinking_tokens": 531,
+    "cost": 0.014288000000000002
+   }
+  ]
+ },
+ {
+  "task": "fix-rooms",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Booking has a Text called room, a Number called start and a Number called finish.\n\nA Booking called booking is blocking a Booking called other:\n    If the room of booking is not the room of other:\n        The answer is false.\n    The answer is the start of other is less than the finish of booking and the finish of other is greater than the start of booking.\n\nThe program runs:\n    bookings is a new List of Booking.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        wish is a new Booking with room the item of words at 1, start the number of the item of words at 2, finish the number of the item of words at 3.\n        free is true.\n        For each booking in bookings:\n            If booking is blocking wish:\n                free becomes false.\n        If free:\n            bookings gains wish.\n            The program prints \"booked\".\n        Otherwise:\n            The program prints \"taken\".\n",
+    "output_tokens": 505,
+    "thinking_tokens": 223,
+    "cost": 0.010064
+   }
+  ]
+ },
+ {
+  "task": "fix-ranking",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Player has a Text called name and a Number called score.\n\nThe program runs:\n    players is a new List of Player.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        players gains a new Player with name the item of words at 1, score the number of the item of words at 2.\n    The program sorts players by name.\n    The program sorts players by falling score.\n    place is 0.\n    seen is 0.\n    last is -1.\n    For each player in players:\n        seen grows by 1.\n        If seen is 1 or the score of player is not last:\n            place becomes seen.\n            last becomes the score of player.\n        The program prints place followed by \" \" followed by the name of player followed by \" \" followed by the score of player.\n",
+    "output_tokens": 414,
+    "thinking_tokens": 180,
+    "cost": 0.008733999999999999
+   }
+  ]
+ },
+ {
+  "task": "fix-history",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The copy of a List of Text called words is a List of Text:\n    result is a new List of Text.\n    For each word in words:\n        result gains word.\n    The answer is result.\n\nThe program runs:\n    words is a new List of Text.\n    saved is a new List of Text.\n    For each line in the lines of the input of the program:\n        parts is the pieces of line by \" \".\n        command is the item of parts at 1.\n        If command is \"add\":\n            words gains the item of parts at 2.\n        Otherwise, if command is \"save\":\n            saved becomes the copy of words.\n        Otherwise, if command is \"restore\":\n            words becomes the copy of saved.\n        Otherwise, if words is empty:\n            The program prints \"empty\".\n        Otherwise:\n            The program prints the joining of words with \" \".\n",
+    "output_tokens": 358,
+    "thinking_tokens": 103,
+    "cost": 0.008286
+   }
+  ]
+ },
+ {
+  "task": "fix-streak",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The streak of a List of Number called days is a Number:\n    best is 0.\n    length is 0.\n    last is -1.\n    For each day in days:\n        If day is last plus 1 and length is greater than 0:\n            length grows by 1.\n        Otherwise, if day is not last:\n            best becomes the maximum of best and length.\n            length becomes 1.\n        last becomes day.\n    The answer is the maximum of best and length.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        days is the number of each word in the pieces of line by \" \".\n        The program sorts days.\n        The program prints the streak of days.\n",
+    "output_tokens": 410,
+    "thinking_tokens": 206,
+    "cost": 0.008409999999999999
+   }
+  ]
+ },
+ {
+  "task": "store",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: A store of names and whole numbers, with nested transactions.\nNote: The log holds what each name had before a change, and each mark is the log length at a \"begin\".\n\nA Change has a Text called name, a Truth called present, and a Number called amount.\n\nA Store has a Map of Text to Number called entries, a Map of Number to Number called tallies, a List of Change called history, and a List of Number called marks.\n\nA Store called store forgets a Text called name:\n    entries is the entries of store.\n    tallies is the tallies of store.\n    If entries is containing name:\n        old is the value of name in entries.\n        The value of old in tallies shrinks by 1.\n        entries loses name.\n\nA Store called store puts a Number called amount under a Text called name:\n    store forgets name.\n    entries is the entries of store.\n    tallies is the tallies of store.\n    The value of name in entries becomes amount.\n    tallies starts amount at 0.\n    The value of amount in tallies grows by 1.\n\nA Store called store remembers a Text called name:\n    marks is the marks of store.\n    If marks is empty:\n        The work ends.\n    entries is the entries of store.\n    history is the history of store.\n    If entries is containing name:\n        history gains a new Change with name name, present true, amount (the value of name in entries).\n    Otherwise:\n        history gains a new Change with name name, present false, amount 0.\n\nA Store called store undoes a Number called mark:\n    history is the history of store.\n    While the length of history is greater than mark:\n        size is the length of history.\n        change is the item of history at size.\n        history shrinks to (size minus 1).\n        If the present of change:\n            store puts (the amount of change) under (the name of change).\n        Otherwise:\n            store forgets (the name of change).\n\nA Store called store closes a Text called command:\n    marks is the marks of store.\n    If marks is empty:\n        The program prints \"no transaction\".\n        The work ends.\n    size is the length of marks.\n    mark is the item of marks at size.\n    marks shrinks to (size minus 1).\n    If command is \"rollback\":\n        store undoes mark.\n    Otherwise, if marks is empty:\n        history is the history of store.\n        history shrinks to 0.\n\nThe program runs:\n    store is a new Store with entries (a new Map of Text to Number), tallies (a new Map of Number to Number), history (a new List of Change), marks (a new List of Number).\n    entries is the entries of store.\n    tallies is the tallies of store.\n    marks is the marks of store.\n    While the program is not exhausted:\n        words is the pieces of (the line of the program) by \" \".\n        parts is the words that are not empty.\n        If parts is empty:\n            The loop continues.\n        command is the item of parts at 1.\n        If command is \"set\":\n            name is the item of parts at 2.\n            store remembers name.\n            store puts (the number of (the item of parts at 3)) under name.\n        Otherwise, if command is \"get\":\n            name is the item of parts at 2.\n            If entries is containing name:\n                The program prints the value of name in entries.\n            Otherwise:\n                The program prints \"none\".\n        Otherwise, if command is \"delete\":\n            name is the item of parts at 2.\n            If entries is containing name:\n                store remembers name.\n                store forgets name.\n        Otherwise, if command is \"count\":\n            wanted is the number of (the item of parts at 2).\n            If tallies is containing wanted:\n                The program prints the value of wanted in tallies.\n            Otherwise:\n                The program prints 0.\n        Otherwise, if command is \"begin\":\n            marks gains the length of (the history of store).\n        Otherwise, if command is \"rollback\" or command is \"commit\":\n            store closes command.\n",
+    "output_tokens": 2041,
+    "thinking_tokens": 841,
+    "cost": 0.022757
+   }
+  ]
+ },
+ {
+  "task": "workers",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Job has a Text called name, a Number called duration, a List of Text called needs, and a Number called finish.\n\nA Job called job is ready at a Number called time with a Map of Text to Job called table:\n    For each need in the needs of job:\n        other is the value of need in table.\n        If the finish of other is 0 or the finish of other is greater than time:\n            The answer is false.\n    The answer is true.\n\nThe program runs:\n    workers is 0.\n    table is a new Map of Text to Job.\n    pending is a new List of Job.\n    For each line in the lines of the input of the program:\n        words is (the pieces of line by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        If workers is 0:\n            workers becomes the number of the item of words at 1.\n            The loop continues.\n        needs is a new List of Text.\n        For each i from 1 to the length of words:\n            If i is greater than 2:\n                needs gains the item of words at i.\n        job is a new Job with name the item of words at 1, duration the number of the item of words at 2, needs needs, and finish 0.\n        The value of the name of job in table becomes job.\n        pending gains job.\n    The program sorts pending by name.\n    time is 0.\n    last is 0.\n    running is a new List of Number.\n    While pending is not empty:\n        free is workers minus the length of running.\n        rest is a new List of Job.\n        For each job in pending:\n            chosen is false.\n            If free is greater than 0:\n                If job is ready at time with table:\n                    chosen becomes true.\n            If chosen:\n                The finish of job becomes time plus the duration of job.\n                running gains the finish of job.\n                free shrinks by 1.\n                last becomes the maximum of last and (the finish of job).\n                The program prints the name of job followed by \" \" followed by time followed by \" \" followed by the finish of job.\n            Otherwise:\n                rest gains job.\n        pending becomes rest.\n        If pending is not empty:\n            soonest is the item of running at 1.\n            For each end in running:\n                soonest becomes the minimum of soonest and end.\n            time becomes soonest.\n            running becomes the running that are greater than time.\n    The program prints \"done \" followed by last.\n",
+    "output_tokens": 1653,
+    "thinking_tokens": 936,
+    "cost": 0.0188739
+   }
+  ]
+ },
+ {
+  "task": "justify",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Justifies paragraphs of text to the width given on the first line.\n\nThe program runs:\n    width is the number of the line of the program.\n    paragraph is a new List of Text.\n    printed is 0.\n    For each line in the lines of the input of the program:\n        found is (the pieces of line by \" \") that are not empty.\n        If found is empty:\n            If paragraph is not empty:\n                If printed is greater than 0:\n                    The program prints \"\".\n                The program justifies paragraph to width.\n                printed grows by 1.\n                paragraph becomes a new List of Text.\n        Otherwise:\n            For each word in found:\n                paragraph gains word.\n    If paragraph is not empty:\n        If printed is greater than 0:\n            The program prints \"\".\n        The program justifies paragraph to width.\n\nThe program justifies a List of Text called words to a Number called width:\n    count is the length of words.\n    first is 1.\n    While first is at most count:\n        last is first.\n        used is the length of (the item of words at first).\n        While last is less than count and used plus 1 plus the length of (the item of words at (last plus 1)) is at most width:\n            last grows by 1.\n            used grows by 1 plus the length of (the item of words at last).\n        gaps is last minus first.\n        step is 1.\n        extra is 0.\n        If last is less than count and gaps is greater than 0:\n            step becomes 1 plus (width minus used) divided by gaps.\n            extra becomes (width minus used) modulo gaps.\n        row is the item of words at first.\n        position is 1.\n        While position is at most gaps:\n            size is step.\n            If position is at most extra:\n                size grows by 1.\n            For each i from 1 to size:\n                row becomes row followed by \" \".\n            row becomes row followed by the item of words at (first plus position).\n            position grows by 1.\n        The program prints row.\n        first becomes last plus 1.\n",
+    "output_tokens": 1397,
+    "thinking_tokens": 783,
+    "cost": 0.0163125
+   }
+  ]
+ },
+ {
+  "task": "machine",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Runs a program for a small register machine read from standard input.\n\nA Step has a Text called command, a Text called register, a Text called label-name, a Truth called fixed, a Number called amount, a Text called source, and a Number called target.\n\nThe words of a Text called line is a List of Text:\n    result is a new List of Text.\n    For each piece in the pieces of line by \" \":\n        If piece is not empty:\n            result gains piece.\n    The answer is result.\n\nThe reading of a Text called name in a Map of Text to Number called registers is a Number:\n    registers starts name at 0.\n    The answer is the value of name in registers.\n\nThe program runs:\n    steps is a new List of Step.\n    labels is a new Map of Text to Number.\n    For each line in the lines of the input of the program:\n        words is the words of line.\n        If words is empty:\n            The loop continues.\n        step is a new Step with command (the item of words at 1), register \"\", label-name \"\", fixed false, amount 0, source \"\", and target 0.\n        command is the command of step.\n        If command is \"load\" or command is \"add\" or command is \"sub\" or command is \"mul\":\n            The register of step becomes the item of words at 2.\n            operand is the item of words at 3.\n            If operand is starting with \"-\" or operand is numeric:\n                The fixed of step becomes true.\n                The amount of step becomes the number of operand.\n            Otherwise:\n                The source of step becomes operand.\n        Otherwise, if command is \"print\":\n            The register of step becomes the item of words at 2.\n        Otherwise, if command is \"jzero\" or command is \"jneg\":\n            The register of step becomes the item of words at 2.\n            The label-name of step becomes the item of words at 3.\n        Otherwise, if command is \"jump\" or command is \"call\":\n            The label-name of step becomes the item of words at 2.\n        steps gains step.\n        If command is \"label\":\n            The value of (the item of words at 2) in labels becomes the length of steps.\n    For each step in steps:\n        If the label-name of step is not empty:\n            The target of step becomes the value of (the label-name of step) in labels.\n    registers is a new Map of Text to Number.\n    stack is a new List of Number.\n    place is 1.\n    While place is at most the length of steps:\n        step is the item of steps at place.\n        place grows by 1.\n        command is the command of step.\n        name is the register of step.\n        If command is \"load\" or command is \"add\" or command is \"sub\" or command is \"mul\":\n            operand is the amount of step.\n            If the fixed of step is false:\n                operand becomes the reading of (the source of step) in registers.\n            If command is \"load\":\n                registers starts name at 0.\n                The value of name in registers becomes operand.\n            Otherwise:\n                current is the reading of name in registers.\n                If command is \"add\":\n                    current grows by operand.\n                Otherwise, if command is \"sub\":\n                    current shrinks by operand.\n                Otherwise:\n                    current becomes current times operand.\n                The value of name in registers becomes current.\n        Otherwise, if command is \"print\":\n            The program prints the reading of name in registers.\n        Otherwise, if command is \"jump\":\n            place becomes the target of step.\n        Otherwise, if command is \"jzero\":\n            If (the reading of name in registers) is 0:\n                place becomes the target of step.\n        Otherwise, if command is \"jneg\":\n            If (the reading of name in registers) is less than 0:\n                place becomes the target of step.\n        Otherwise, if command is \"call\":\n            stack gains place.\n            place becomes the target of step.\n        Otherwise, if command is \"return\":\n            If stack is empty:\n                The loop ends.\n            place becomes the item of stack at (the length of stack).\n            stack shrinks to (the length of stack minus 1).\n        Otherwise, if command is \"halt\":\n            The loop ends.\n",
+    "output_tokens": 2225,
+    "thinking_tokens": 982,
+    "cost": 0.0245989
+   }
+  ]
+ },
+ {
+  "task": "sheet",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Works out the cells of a spreadsheet, from left to right, and prints them in input order.\n\nA Cell has a Text called name, a List of Text called words, a Number called state, a Number called result, and a Truth called broken.\n\nA Text called word is an operator:\n    The answer is word is \"+\" or word is \"-\" or word is \"*\".\n\nThe program expands a Cell called cell with a Map of Text to Cell called cells and a List of Cell called stack:\n    The state of cell becomes 1.\n    For each i from 3 to the length of the words of cell:\n        word is the item of (the words of cell) at i.\n        If word is not an operator and word is not numeric and cells is containing word:\n            other is the value of word in cells.\n            If the state of other is 0:\n                stack gains other.\n\nThe program computes a Cell called cell with a Map of Text to Cell called cells:\n    total is 0.\n    operator is \"+\".\n    For each i from 3 to the length of the words of cell:\n        word is the item of (the words of cell) at i.\n        If word is an operator:\n            operator becomes word.\n            The loop continues.\n        number is 0.\n        If word is numeric:\n            number becomes the number of word.\n        Otherwise, if cells is containing word:\n            other is the value of word in cells.\n            If the state of other is not 2 or the broken of other:\n                The broken of cell becomes true.\n            Otherwise:\n                number becomes the result of other.\n        Otherwise:\n            The broken of cell becomes true.\n        If the broken of cell:\n            The loop ends.\n        If operator is \"+\":\n            total grows by number.\n        Otherwise, if operator is \"-\":\n            total shrinks by number.\n        Otherwise:\n            total becomes total times number.\n    The result of cell becomes total.\n    The state of cell becomes 2.\n\nThe program solves a Cell called start with a Map of Text to Cell called cells:\n    stack is a new List of Cell.\n    stack gains start.\n    While stack is not empty:\n        cell is the item of stack at (the length of stack).\n        If the state of cell is 0:\n            The program expands cell with cells and stack.\n            The loop continues.\n        If the state of cell is 1:\n            The program computes cell with cells.\n        stack shrinks to (the length of stack minus 1).\n\nThe program runs:\n    cells is a new Map of Text to Cell.\n    order is a new List of Text.\n    For each line in the lines of the input of the program:\n        If line is empty:\n            The loop continues.\n        words is the pieces of line by \" \".\n        name is the item of words at 1.\n        The value of name in cells becomes a new Cell with name name, words words, state 0, result 0, and broken false.\n        order gains name.\n    For each name in order:\n        cell is the value of name in cells.\n        The program solves cell with cells.\n        If the broken of cell:\n            The program prints name followed by \" error\".\n        Otherwise:\n            The program prints name followed by \" \" followed by the result of cell.\n",
+    "output_tokens": 1792,
+    "thinking_tokens": 830,
+    "cost": 0.0202679
+   }
+  ]
+ },
+ {
+  "task": "roads",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Shortest route between two towns. Ties go to fewer towns, then to the alphabetically first.\nNote: Searches backwards from the finish, then walks forwards from the start.\n\nA Town has a Text called name, a List of Road called roads, a Number called far, and a Number called steps.\n\nA Road has a Town called goal and a Number called miles.\n\nAn Entry has a Number called cost, a Number called hops, and a Town called place.\n\nThe words of a Text called line is a List of Text:\n    result is a new List of Text.\n    For each word in the pieces of line by \" \":\n        If word is not empty:\n            result gains word.\n    The answer is result.\n\nThe town of a Text called label in a Map of Text to Town called towns is a Town:\n    If towns is not containing label:\n        The value of label in towns becomes a new Town with name label, roads a new List of Road, far 0 minus 1, and steps 0.\n    The answer is the value of label in towns.\n\nAn Entry called first is sooner than an Entry called second:\n    If the cost of first is the cost of second:\n        The answer is the hops of first is less than the hops of second.\n    The answer is the cost of first is less than the cost of second.\n\nA List of Entry called heap adds an Entry called entry:\n    heap gains entry.\n    i is the length of heap.\n    While i is greater than 1:\n        parent is i divided by 2.\n        If entry is not sooner than (the item of heap at parent):\n            The loop ends.\n        The item of heap at i becomes the item of heap at parent.\n        i becomes parent.\n    The item of heap at i becomes entry.\n\nA List of Entry called heap removes top:\n    size is (the length of heap) minus 1.\n    moved is the item of heap at (size plus 1).\n    heap shrinks to size.\n    If size is 0:\n        The work ends.\n    i is 1.\n    While i times 2 is at most size:\n        child is i times 2.\n        If child is less than size:\n            If (the item of heap at (child plus 1)) is sooner than (the item of heap at child):\n                child grows by 1.\n        If (the item of heap at child) is not sooner than moved:\n            The loop ends.\n        The item of heap at i becomes the item of heap at child.\n        i becomes child.\n    The item of heap at i becomes moved.\n\nThe program runs:\n    towns is a new Map of Text to Town.\n    ends is the words of the line of the program.\n    start is the town of (the item of ends at 1) in towns.\n    finish is the town of (the item of ends at 2) in towns.\n    While the program is not exhausted:\n        parts is the words of the line of the program.\n        If parts is empty:\n            The loop continues.\n        left is the town of (the item of parts at 1) in towns.\n        right is the town of (the item of parts at 2) in towns.\n        miles is the number of the item of parts at 3.\n        the roads of left gains a new Road with goal right and miles miles.\n        the roads of right gains a new Road with goal left and miles miles.\n    The far of finish becomes 0.\n    heap is a new List of Entry.\n    heap adds a new Entry with cost 0, hops 0, and place finish.\n    While heap is not empty:\n        entry is the item of heap at 1.\n        heap removes top.\n        here is the place of entry.\n        If the cost of entry is not the far of here or the hops of entry is not the steps of here:\n            The loop continues.\n        For each road in the roads of here:\n            next is the goal of road.\n            total is the far of here plus the miles of road.\n            count is the steps of here plus 1.\n            better is the far of next is less than 0 or total is less than the far of next.\n            If better or (total is the far of next and count is less than the steps of next):\n                The far of next becomes total.\n                The steps of next becomes count.\n                heap adds a new Entry with cost total, hops count, and place next.\n    If the far of start is less than 0:\n        The program prints \"no route\".\n        The work ends.\n    current is start.\n    route is a new List of Text with the name of start.\n    While current is not finish:\n        best is a new List of Town.\n        For each road in the roads of current:\n            next is the goal of road.\n            If the far of next is at least 0 and the far of next plus the miles of road is the far of current and the steps of next plus 1 is the steps of current:\n                If best is empty:\n                    best gains next.\n                Otherwise, if the order of (the name of next) and (the name of (the item of best at 1)) is less than 0:\n                    The item of best at 1 becomes next.\n        current becomes the item of best at 1.\n        route gains the name of current.\n    The program prints the far of start.\n    The program prints the joining of route with \" \".\n",
+    "output_tokens": 2987,
+    "thinking_tokens": 1475,
+    "cost": 0.0322099
+   }
+  ]
+ },
+ {
+  "task": "market",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:41: error: expected the name of a value but found '('\n  hint: names are words such as total or word-count\n",
+    "code": "Note: Matches buy and sell orders by best price, then by longest wait.\nNote: Each waiting list runs from worst to best, so the best order is at the end.\nNote: The rank is the price for a buyer and the negated price for a seller, so higher is better.\n\nA Order has a Number called quantity, a Number called price, and a Number called rank.\n\nThe program trades a Order called incoming with a List of Order called others:\n    While the quantity of incoming is greater than 0:\n        If others is empty:\n            The loop ends.\n        best is the item of others at (the length of others).\n        If the rank of best is less than (0 minus the rank of incoming):\n            The loop ends.\n        amount is the minimum of (the quantity of incoming) and (the quantity of best).\n        The program prints \"trade \" followed by amount followed by \" \" followed by the price of best.\n        The quantity of incoming shrinks by amount.\n        The quantity of best shrinks by amount.\n        If the quantity of best is 0:\n            others shrinks to (the length of others minus 1).\n\nThe program queues a Order called incoming in a List of Order called queue:\n    queue gains incoming.\n    place is the length of queue.\n    While place is greater than 1:\n        previous is the item of queue at (place minus 1).\n        If the rank of previous is less than the rank of incoming:\n            The loop ends.\n        The item of queue at place becomes previous.\n        place becomes place minus 1.\n    The item of queue at place becomes incoming.\n\nThe program lists a List of Order called queue as a Text called side:\n    The program reverses queue.\n    For each waiting in queue:\n        The program prints side followed by \" \" followed by the quantity of waiting followed by \" \" followed by the price of waiting.\n\nThe program runs:\n    buys is a new List of Order.\n    sells is a new List of Order.\n    While the program is not exhausted:\n        words is the (pieces of (the line of the program) by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        side is the item of words at 1.\n        amount is the number of the item of words at 2.\n        limit is the number of the item of words at 3.\n        If side is \"buy\":\n            incoming is a new Order with quantity amount, price limit, and rank limit.\n            The program trades incoming with sells.\n            If the quantity of incoming is greater than 0:\n                The program queues incoming in buys.\n        Otherwise:\n            incoming is a new Order with quantity amount, price limit, and rank (0 minus limit).\n            The program trades incoming with buys.\n            If the quantity of incoming is greater than 0:\n                The program queues incoming in sells.\n    The program lists sells as \"sell\".\n    The program lists buys as \"buy\".\n",
+    "output_tokens": 1788,
+    "thinking_tokens": 909,
+    "cost": 0.020230400000000003
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Matches buy and sell orders by best price, then by longest wait.\nNote: Each waiting list runs from worst to best, so the best order is at the end.\nNote: The rank is the price for a buyer and the negated price for a seller, so higher is better.\n\nAn Order has a Number called quantity, a Number called price, and a Number called rank.\n\nThe program trades an Order called incoming with a List of Order called others:\n    While the quantity of incoming is greater than 0:\n        If others is empty:\n            The loop ends.\n        best is the item of others at (the length of others).\n        If the rank of best is less than (0 minus the rank of incoming):\n            The loop ends.\n        amount is the minimum of (the quantity of incoming) and (the quantity of best).\n        The program prints \"trade \" followed by amount followed by \" \" followed by the price of best.\n        The quantity of incoming shrinks by amount.\n        The quantity of best shrinks by amount.\n        If the quantity of best is 0:\n            others shrinks to (the length of others minus 1).\n\nThe program queues an Order called incoming in a List of Order called queue:\n    queue gains incoming.\n    place is the length of queue.\n    While place is greater than 1:\n        previous is the item of queue at (place minus 1).\n        If the rank of previous is less than the rank of incoming:\n            The loop ends.\n        The item of queue at place becomes previous.\n        place becomes place minus 1.\n    The item of queue at place becomes incoming.\n\nThe program lists a List of Order called queue as a Text called side:\n    The program reverses queue.\n    For each waiting in queue:\n        The program prints side followed by \" \" followed by the quantity of waiting followed by \" \" followed by the price of waiting.\n\nThe program runs:\n    buys is a new List of Order.\n    sells is a new List of Order.\n    While the program is not exhausted:\n        words is (the pieces of (the line of the program) by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        side is the item of words at 1.\n        amount is the number of (the item of words at 2).\n        limit is the number of (the item of words at 3).\n        If side is \"buy\":\n            incoming is a new Order with quantity amount, price limit, and rank limit.\n            The program trades incoming with sells.\n            If the quantity of incoming is greater than 0:\n                The program queues incoming in buys.\n        Otherwise:\n            incoming is a new Order with quantity amount, price limit, and rank (0 minus limit).\n            The program trades incoming with buys.\n            If the quantity of incoming is greater than 0:\n                The program queues incoming in sells.\n    The program lists sells as \"sell\".\n    The program lists buys as \"buy\".\n",
+    "output_tokens": 1568,
+    "thinking_tokens": 687,
+    "cost": 0.023818
+   }
+  ]
+ },
+ {
+  "task": "query",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:22: error: expected the name of a value but found '('\n  hint: names are words such as total or word-count\n",
+    "code": "A Row has a List of Text called cells, a Number called amount, and a Text called label.\n\nThe program runs:\n    names is the pieces of (the line of the program) by \" \".\n    places is a new Map of Text to Number.\n    numeric is a new List of Truth.\n    For each i from 1 to the length of names:\n        The value of (the item of names at i) in places becomes i.\n        numeric gains true.\n    rows is a new List of Row.\n    While the program is not exhausted:\n        line is the line of the program.\n        If line is empty:\n            The loop ends.\n        parts is the pieces of line by \" \".\n        For each i from 1 to the length of names:\n            If (the item of parts at i) is not numeric:\n                The item of numeric at i becomes false.\n        rows gains a new Row with cells parts, amount 0, and label \"\".\n    While the program is not exhausted:\n        query is the line of the program.\n        words is the (pieces of query by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        count is the length of words.\n        chosen is a new List of Number.\n        i is 2.\n        While i is at most count and (the item of words at i) is not \"where\" and (the item of words at i) is not \"order\":\n            chosen gains the value of (the item of words at i) in places.\n            i grows by 1.\n        found is a new List of Row.\n        If i is at most count and (the item of words at i) is \"where\":\n            column is the value of (the item of words at (i plus 1)) in places.\n            sign is the item of words at (i plus 2).\n            target is the item of words at (i plus 3).\n            For each row in rows:\n                value is the item of (the cells of row) at column.\n                keep is false.\n                If (the item of numeric at column) is true:\n                    left is the number of value.\n                    right is the number of target.\n                    If sign is \"=\" and left is right:\n                        keep becomes true.\n                    If sign is \"<\" and left is less than right:\n                        keep becomes true.\n                    If sign is \">\" and left is greater than right:\n                        keep becomes true.\n                Otherwise, if value is target:\n                    keep becomes true.\n                If keep is true:\n                    found gains row.\n            i grows by 4.\n        Otherwise:\n            For each row in rows:\n                found gains row.\n        If i is at most count and (the item of words at i) is \"order\":\n            key is the value of (the item of words at (i plus 1)) in places.\n            falls is false.\n            If count is at least (i plus 2):\n                If (the item of words at (i plus 2)) is \"desc\":\n                    falls becomes true.\n            If (the item of numeric at key) is true:\n                For each row in found:\n                    The amount of row becomes the number of (the item of (the cells of row) at key).\n                If falls is true:\n                    The program sorts found by falling amount.\n                Otherwise:\n                    The program sorts found by amount.\n            Otherwise:\n                For each row in found:\n                    The label of row becomes the item of (the cells of row) at key.\n                If falls is true:\n                    The program sorts found by falling label.\n                Otherwise:\n                    The program sorts found by label.\n        If found is empty:\n            The program prints \"nothing\".\n        For each row in found:\n            shown is a new List of Text.\n            For each column in chosen:\n                shown gains the item of (the cells of row) at column.\n            The program prints the joining of shown with \" \".\n        The program prints \"---\".\n",
+    "output_tokens": 2415,
+    "thinking_tokens": 1313,
+    "cost": 0.026497000000000003
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Row has a List of Text called cells, a Number called amount, and a Text called label.\n\nThe program runs:\n    names is the pieces of (the line of the program) by \" \".\n    places is a new Map of Text to Number.\n    digital is a new List of Truth.\n    For each i from 1 to the length of names:\n        The value of (the item of names at i) in places becomes i.\n        digital gains true.\n    rows is a new List of Row.\n    While the program is not exhausted:\n        line is the line of the program.\n        If line is empty:\n            The loop ends.\n        parts is the pieces of line by \" \".\n        For each i from 1 to the length of names:\n            If (the item of parts at i) is not numeric:\n                The item of digital at i becomes false.\n        rows gains a new Row with cells parts, amount 0, and label \"\".\n    While the program is not exhausted:\n        query is the line of the program.\n        words is (the pieces of query by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        count is the length of words.\n        chosen is a new List of Number.\n        i is 2.\n        While i is at most count and (the item of words at i) is not \"where\" and (the item of words at i) is not \"order\":\n            chosen gains the value of (the item of words at i) in places.\n            i grows by 1.\n        found is a new List of Row.\n        If i is at most count and (the item of words at i) is \"where\":\n            column is the value of (the item of words at (i plus 1)) in places.\n            sign is the item of words at (i plus 2).\n            target is the item of words at (i plus 3).\n            For each row in rows:\n                value is the item of (the cells of row) at column.\n                keep is false.\n                If (the item of digital at column) is true:\n                    left is the number of value.\n                    right is the number of target.\n                    If sign is \"=\" and left is right:\n                        keep becomes true.\n                    If sign is \"<\" and left is less than right:\n                        keep becomes true.\n                    If sign is \">\" and left is greater than right:\n                        keep becomes true.\n                Otherwise, if value is target:\n                    keep becomes true.\n                If keep is true:\n                    found gains row.\n            i grows by 4.\n        Otherwise:\n            For each row in rows:\n                found gains row.\n        If i is at most count and (the item of words at i) is \"order\":\n            key is the value of (the item of words at (i plus 1)) in places.\n            falls is false.\n            If count is at least (i plus 2):\n                If (the item of words at (i plus 2)) is \"desc\":\n                    falls becomes true.\n            If (the item of digital at key) is true:\n                For each row in found:\n                    The amount of row becomes the number of (the item of (the cells of row) at key).\n                If falls is true:\n                    The program sorts found by falling amount.\n                Otherwise:\n                    The program sorts found by amount.\n            Otherwise:\n                For each row in found:\n                    The label of row becomes the item of (the cells of row) at key.\n                If falls is true:\n                    The program sorts found by falling label.\n                Otherwise:\n                    The program sorts found by label.\n        If found is empty:\n            The program prints \"nothing\".\n        For each row in found:\n            shown is a new List of Text.\n            For each column in chosen:\n                shown gains the item of (the cells of row) at column.\n            The program prints the joining of shown with \" \".\n        The program prints \"---\".\n",
+    "output_tokens": 2043,
+    "thinking_tokens": 946,
+    "cost": 0.029332000000000004
+   }
+  ]
+ },
+ {
+  "task": "change-library",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The copies is a new Map of Text to Number.\nThe waiting is a new Map of Text to List of Text.\n\nThe queue of a Text called title is a List of Text:\n    waiting starts title at a new List of Text.\n    The answer is the value of title in waiting.\n\nThe program lends a Text called title to a Text called person:\n    If the value of title in copies is 0:\n        line is the queue of title.\n        line gains person.\n        The program prints person followed by \" waits for \" followed by title.\n        The work ends.\n    The value of title in copies shrinks by 1.\n    The program prints person followed by \" borrows \" followed by title.\n\nThe program accepts a Text called title from a Text called person:\n    The program prints person followed by \" returns \" followed by title.\n    The value of title in copies grows by 1.\n    line is the queue of title.\n    If line is not empty:\n        first is the item of line at 1.\n        The program reverses line.\n        line shrinks to (the length of line minus 1).\n        The program reverses line.\n        The program lends title to first.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        command is the item of words at 1.\n        title is the item of words at 2.\n        If command is \"add\":\n            The value of title in copies becomes the number of the item of words at 3.\n        Otherwise, if command is \"borrow\":\n            The program lends title to the item of words at 3.\n        Otherwise, if command is \"queue\":\n            The program prints the length of (the queue of title).\n        Otherwise:\n            The program accepts title from the item of words at 3.\n",
+    "output_tokens": 1312,
+    "thinking_tokens": 804,
+    "cost": 0.015497
+   }
+  ]
+ },
+ {
+  "task": "change-calculator",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Reader has a List of Text called words, a Number called spot, and a Map of Text to Number called names.\n\nA Reader called reader is finished:\n    The answer is the spot of reader is greater than the length of the words of reader.\n\nA Reader called reader is accepting a Text called word:\n    If reader is finished:\n        The answer is false.\n    If the item of the words of reader at the spot of reader is not word:\n        The answer is false.\n    The spot of reader grows by 1.\n    The answer is true.\n\nThe factor of a Reader called reader is a Number:\n    If reader is accepting \"(\":\n        inner is the sum of reader.\n        The spot of reader grows by 1.\n        The answer is inner.\n    word is the item of the words of reader at the spot of reader.\n    The spot of reader grows by 1.\n    If word is numeric:\n        The answer is the number of word.\n    known is the names of reader.\n    If known is containing word:\n        The answer is the value of word in known.\n    The answer is 0.\n\nThe product of a Reader called reader is a Number:\n    result is the factor of reader.\n    While reader is accepting \"*\":\n        result becomes result times the factor of reader.\n    The answer is result.\n\nThe sum of a Reader called reader is a Number:\n    result is the product of reader.\n    While true:\n        If reader is accepting \"+\":\n            result grows by the product of reader.\n        Otherwise, if reader is accepting \"-\":\n            result shrinks by the product of reader.\n        Otherwise:\n            The answer is result.\n    The answer is result.\n\nThe program runs:\n    known is a new Map of Text to Number.\n    For each line in the lines of the input of the program:\n        tokens is the pieces of line by \" \".\n        reader is a new Reader with words tokens, spot 1, and names known.\n        If the length of tokens is greater than 1 and the item of tokens at 2 is \"=\":\n            target is the item of tokens at 1.\n            The spot of reader becomes 3.\n            result is the sum of reader.\n            The value of target in known becomes result.\n        Otherwise:\n            The program prints the sum of reader.\n",
+    "output_tokens": 1322,
+    "thinking_tokens": 644,
+    "cost": 0.015603700000000002
+   }
+  ]
+ },
+ {
+  "task": "change-rover",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Rover has a Number called x, a Number called y, a Number called x-step, a Number called y-step, and a Number called bumps.\n\nA World has a Number called width, a Number called height, and a Map of Text to Number called blocked.\n\nThe spot of a Number called across and a Number called up is a Text:\n    The answer is across followed by \" \" followed by up.\n\nA Rover called rover turns left:\n    old is the x-step of rover.\n    The x-step of rover becomes 0 minus the y-step of rover.\n    The y-step of rover becomes old.\n\nA Rover called rover advances in a World called world:\n    width is the width of world.\n    height is the height of world.\n    next-x is (the x of rover plus the x-step of rover plus width) modulo width.\n    next-y is (the y of rover plus the y-step of rover plus height) modulo height.\n    blocked is the blocked of world.\n    key is the spot of next-x and next-y.\n    If blocked is containing key:\n        The bumps of rover grows by 1.\n    Otherwise:\n        The x of rover becomes next-x.\n        The y of rover becomes next-y.\n\nA Rover called rover obeys a Text called commands in a World called world:\n    For each i from 1 to the length of commands:\n        command is the slice of commands from i to i.\n        If command is \"F\":\n            rover advances in world.\n        Otherwise, if command is \"L\":\n            rover turns left.\n        Otherwise, if command is \"R\":\n            For each turn from 1 to 3:\n                rover turns left.\n\nThe program runs:\n    size is the pieces of (the line of the program) by \" \".\n    walls is a new Map of Text to Number.\n    commands is \"\".\n    While the program is not exhausted:\n        line is the line of the program.\n        If line is starting with \"wall \":\n            words is the pieces of line by \" \".\n            across is the number of (the item of words at 2).\n            up is the number of (the item of words at 3).\n            key is the spot of across and up.\n            The value of key in walls becomes 1.\n        Otherwise, if line is not empty:\n            commands becomes line.\n    world is a new World with width the number of (the item of size at 1), height the number of (the item of size at 2), and blocked walls.\n    rover is a new Rover with x 0, y 0, x-step 0, y-step 1, and bumps 0.\n    rover obeys commands in world.\n    The program prints the x of rover followed by \" \" followed by the y of rover followed by \" \" followed by the bumps of rover.\n",
+    "output_tokens": 1669,
+    "thinking_tokens": 863,
+    "cost": 0.019062
+   }
+  ]
+ },
+ {
+  "task": "change-report",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The program runs:\n    totals is a new Map of Text to Number.\n    sales is a new Map of Text to Map of Text to Number.\n    grand is 0.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        region is the item of words at 1.\n        product is the item of words at 2.\n        amount is the number of the item of words at 3.\n        totals starts region at 0.\n        The value of region in totals grows by amount.\n        sales starts region at a new Map of Text to Number.\n        amounts is the value of region in sales.\n        amounts starts product at 0.\n        The value of product in amounts grows by amount.\n        grand grows by amount.\n    regions is the keys of totals.\n    The program sorts regions.\n    For each region in regions:\n        subtotal is the value of region in totals.\n        share is 0.\n        If grand is not 0:\n            share becomes subtotal times 100 divided by grand.\n        The program prints region followed by \" \" followed by subtotal followed by \" \" followed by share followed by \"%\".\n        amounts is the value of region in sales.\n        products is the keys of amounts.\n        The program sorts products.\n        The program sorts products by falling value in amounts.\n        For each product in products:\n            The program prints \"  \" followed by product followed by \" \" followed by the value of product in amounts.\n    The program prints \"all \" followed by grand.\n",
+    "output_tokens": 994,
+    "thinking_tokens": 548,
+    "cost": 0.012299800000000003
+   }
+  ]
+ },
+ {
+  "task": "fix-rooms",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Booking has a Text called room, a Number called start and a Number called finish.\n\nA Booking called booking is blocking a Booking called other:\n    If the room of booking is not the room of other:\n        The answer is false.\n    The answer is the start of other is less than the finish of booking and the finish of other is greater than the start of booking.\n\nThe program runs:\n    bookings is a new List of Booking.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        wish is a new Booking with room the item of words at 1, start the number of the item of words at 2, finish the number of the item of words at 3.\n        free is true.\n        For each booking in bookings:\n            If booking is blocking wish:\n                free becomes false.\n        If free:\n            bookings gains wish.\n            The program prints \"booked\".\n        Otherwise:\n            The program prints \"taken\".\n",
+    "output_tokens": 350,
+    "thinking_tokens": 68,
+    "cost": 0.0058697
+   }
+  ]
+ },
+ {
+  "task": "fix-ranking",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Player has a Text called name and a Number called score.\n\nThe program runs:\n    players is a new List of Player.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        players gains a new Player with name the item of words at 1, score the number of the item of words at 2.\n    The program sorts players by name.\n    The program sorts players by falling score.\n    place is 0.\n    seen is 0.\n    last is -1.\n    For each player in players:\n        seen grows by 1.\n        If seen is 1 or the score of player is not last:\n            place becomes seen.\n            last becomes the score of player.\n        The program prints place followed by \" \" followed by the name of player followed by \" \" followed by the score of player.\n",
+    "output_tokens": 406,
+    "thinking_tokens": 172,
+    "cost": 0.006415199999999999
+   }
+  ]
+ },
+ {
+  "task": "fix-history",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The copy of a List of Text called words is a List of Text:\n    result is a new List of Text.\n    For each word in words:\n        result gains word.\n    The answer is result.\n\nThe program runs:\n    words is a new List of Text.\n    saved is a new List of Text.\n    For each line in the lines of the input of the program:\n        parts is the pieces of line by \" \".\n        command is the item of parts at 1.\n        If command is \"add\":\n            words gains the item of parts at 2.\n        Otherwise, if command is \"save\":\n            saved becomes the copy of words.\n        Otherwise, if command is \"restore\":\n            words becomes the copy of saved.\n        Otherwise, if words is empty:\n            The program prints \"empty\".\n        Otherwise:\n            The program prints the joining of words with \" \".\n",
+    "output_tokens": 353,
+    "thinking_tokens": 98,
+    "cost": 0.0058921
+   }
+  ]
+ },
+ {
+  "task": "fix-streak",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The streak of a List of Number called days is a Number:\n    best is 0.\n    length is 0.\n    last is -1.\n    For each day in days:\n        If day is last plus 1 and length is greater than 0:\n            length grows by 1.\n        Otherwise, if day is not last:\n            best becomes the maximum of best and length.\n            length becomes 1.\n        last becomes day.\n    The answer is the maximum of best and length.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        days is the number of each word in the pieces of line by \" \".\n        The program sorts days.\n        The program prints the streak of days.\n",
+    "output_tokens": 473,
+    "thinking_tokens": 269,
+    "cost": 0.0070823
+   }
+  ]
+ }
+]

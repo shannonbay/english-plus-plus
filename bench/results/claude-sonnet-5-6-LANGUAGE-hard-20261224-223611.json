@@ -1,0 +1,1002 @@
+[
+ {
+  "task": "store",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: A store of names and whole numbers with nested transactions.\n\nA Change has a Text called name, a Truth called existed, and a Number called old.\n\nA Store has a Map of Text to Number called entries, a Map of Number to Number called tallies, a List of Change called history, and a List of Number called marks.\n\nA Store called store records a Text called name:\n    If the marks of store is empty:\n        The work ends.\n    entries is the entries of store.\n    old is 0.\n    existed is entries is containing name.\n    If existed:\n        old becomes the value of name in entries.\n    The history of store gains a new Change with name name, existed existed, and old old.\n\nA Store called store removes a Text called name:\n    entries is the entries of store.\n    If entries is containing name:\n        amount is the value of name in entries.\n        tallies is the tallies of store.\n        The value of amount in tallies shrinks by 1.\n        entries loses name.\n\nA Store called store puts a Number called amount at a Text called name:\n    store removes name.\n    entries is the entries of store.\n    tallies is the tallies of store.\n    The value of name in entries becomes amount.\n    tallies starts amount at 0.\n    The value of amount in tallies grows by 1.\n\nA Store called store undoes a Change called change:\n    If the existed of change is true:\n        store puts (the old of change) at (the name of change).\n    Otherwise:\n        store removes (the name of change).\n\nA Store called store closes with a Truth called keeping:\n    marks is the marks of store.\n    If marks is empty:\n        The program prints \"no transaction\".\n        The work ends.\n    mark is the item of marks at (the length of marks).\n    marks shrinks to (the length of marks minus 1).\n    history is the history of store.\n    If keeping:\n        If marks is empty:\n            history shrinks to 0.\n        The work ends.\n    While the length of history is greater than mark:\n        change is the item of history at (the length of history).\n        store undoes change.\n        history shrinks to (the length of history minus 1).\n\nThe program runs:\n    store is a new Store with entries (a new Map of Text to Number), tallies (a new Map of Number to Number), history (a new List of Change), and marks (a new List of Number).\n    entries is the entries of store.\n    tallies is the tallies of store.\n    While the program is not exhausted:\n        line is the line of the program.\n        words is (the pieces of line by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        command is the item of words at 1.\n        If command is \"set\":\n            name is the item of words at 2.\n            store records name.\n            store puts (the number of the item of words at 3) at name.\n        Otherwise, if command is \"get\":\n            name is the item of words at 2.\n            If entries is containing name:\n                The program prints the value of name in entries.\n            Otherwise:\n                The program prints \"none\".\n        Otherwise, if command is \"delete\":\n            name is the item of words at 2.\n            If entries is containing name:\n                store records name.\n                store removes name.\n        Otherwise, if command is \"count\":\n            amount is the number of the item of words at 2.\n            If tallies is containing amount:\n                The program prints the value of amount in tallies.\n            Otherwise:\n                The program prints 0.\n        Otherwise, if command is \"begin\":\n            The marks of store gains the length of the history of store.\n        Otherwise, if command is \"rollback\":\n            store closes with false.\n        Otherwise, if command is \"commit\":\n            store closes with true.\n",
+    "output_tokens": 1918,
+    "thinking_tokens": 792,
+    "cost": 0.045404
+   }
+  ]
+ },
+ {
+  "task": "store",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    values = {}\n    counts = {}\n    transactions = []  # one undo log per open transaction: name -> previous value\n\n    def assign(name, value):\n        old = values.get(name)\n        if old is not None:\n            counts[old] -= 1\n            if not counts[old]:\n                del counts[old]\n        if value is None:\n            values.pop(name, None)\n        else:\n            values[name] = value\n            counts[value] = counts.get(value, 0) + 1\n\n    def change(name, value):\n        if transactions:\n            transactions[-1].setdefault(name, values.get(name))\n        assign(name, value)\n\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        command = parts[0]\n        if command == \"set\":\n            change(parts[1], int(parts[2]))\n        elif command == \"get\":\n            print(values.get(parts[1], \"none\"))\n        elif command == \"delete\":\n            change(parts[1], None)\n        elif command == \"count\":\n            print(counts.get(int(parts[1]), 0))\n        elif command == \"begin\":\n            transactions.append({})\n        elif command in (\"rollback\", \"commit\"):\n            if not transactions:\n                print(\"no transaction\")\n                continue\n            log = transactions.pop()\n            if command == \"rollback\":\n                for name, old in log.items():\n                    assign(name, old)\n            elif transactions:\n                parent = transactions[-1]\n                # Merge the smaller log into the larger one; the parent's\n                # older values take priority.\n                if len(log) > len(parent):\n                    log.update(parent)\n                    transactions[-1] = log\n                else:\n                    for name, old in log.items():\n                        parent.setdefault(name, old)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 580,
+    "thinking_tokens": 0,
+    "cost": 0.009588
+   }
+  ]
+ },
+ {
+  "task": "workers",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Schedules jobs with dependencies on a number of workers.\n\nA Job has a Text called name, a Number called duration, a List of Text called needs, and a Number called finish.\n\nA Job called job is ready at a Number called moment in a Map of Text to Job called index:\n    For each need in the needs of job:\n        other is the value of need in index.\n        If the finish of other is 0 or the finish of other is greater than moment:\n            The answer is false.\n    The answer is true.\n\nThe program runs:\n    workers is the number of the line of the program.\n    jobs is a new List of Job.\n    index is a new Map of Text to Job.\n    While the program is not exhausted:\n        words is (the pieces of (the line of the program) by \" \") that are not empty.\n        If words is not empty:\n            needs is a new List of Text.\n            For each i from 3 to the length of words:\n                needs gains the item of words at i.\n            job is a new Job with name the item of words at 1, duration the number of the item of words at 2, needs needs, and finish 0.\n            jobs gains job.\n            The value of (the name of job) in index becomes job.\n    The program sorts jobs by name.\n    moment is 0.\n    last is 0.\n    left is the length of jobs.\n    While left is greater than 0:\n        busy is 0.\n        For each job in jobs:\n            If the finish of job is greater than moment:\n                busy grows by 1.\n        For each job in jobs:\n            If busy is less than workers and the finish of job is 0:\n                If job is ready at moment in index:\n                    The finish of job becomes moment plus the duration of job.\n                    The program prints the name of job followed by \" \" followed by moment followed by \" \" followed by the finish of job.\n                    last becomes the maximum of last and (the finish of job).\n                    busy grows by 1.\n                    left shrinks by 1.\n        upcoming is 0.\n        For each job in jobs:\n            If the finish of job is greater than moment:\n                If upcoming is 0 or the finish of job is less than upcoming:\n                    upcoming becomes the finish of job.\n        moment becomes upcoming.\n    The program prints \"done \" followed by last.\n",
+    "output_tokens": 1723,
+    "thinking_tokens": 1024,
+    "cost": 0.04349
+   }
+  ]
+ },
+ {
+  "task": "workers",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport heapq\n\ndef main():\n    lines = [line.split() for line in sys.stdin if line.strip()]\n    workers = int(lines[0][0])\n    duration = {}\n    waiting = {}\n    dependents = {}\n    for parts in lines[1:]:\n        name = parts[0]\n        duration[name] = int(parts[1])\n        deps = set(parts[2:])\n        waiting[name] = len(deps)\n        for d in deps:\n            dependents.setdefault(d, []).append(name)\n\n    ready = [n for n in duration if waiting[n] == 0]\n    heapq.heapify(ready)\n    running = []\n    time = 0\n    while ready or running:\n        while ready and len(running) < workers:\n            name = heapq.heappop(ready)\n            end = time + duration[name]\n            print(name, time, end)\n            heapq.heappush(running, (end, name))\n        if not running:\n            break\n        time = running[0][0]\n        while running and running[0][0] == time:\n            _, finished = heapq.heappop(running)\n            for n in dependents.get(finished, []):\n                waiting[n] -= 1\n                if waiting[n] == 0:\n                    heapq.heappush(ready, n)\n    print(\"done\", time)\n\nmain()\n",
+    "output_tokens": 413,
+    "thinking_tokens": 0,
+    "cost": 0.007942
+   }
+  ]
+ },
+ {
+  "task": "justify",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads a width and then paragraphs, and prints each paragraph fully justified.\n\nThe program justifies a List of Text called row to a Number called width:\n    gaps is the length of row minus 1.\n    If gaps is 0:\n        The program prints the item of row at 1.\n        The work ends.\n    letters is the total of the length of each word in row.\n    spaces is width minus letters.\n    base is spaces divided by gaps.\n    extra is spaces modulo gaps.\n    result is the item of row at 1.\n    For each i from 1 to gaps:\n        count is base.\n        If i is at most extra:\n            count grows by 1.\n        For each j from 1 to count:\n            result becomes result followed by \" \".\n        result becomes result followed by the item of row at (i plus 1).\n    The program prints result.\n\nThe program wraps a List of Text called words to a Number called width:\n    row is a new List of Text.\n    size is 0.\n    For each word in words:\n        If row is not empty and (size plus 1 plus the length of word) is greater than width:\n            The program justifies row to width.\n            row becomes a new List of Text.\n            size becomes 0.\n        If row is not empty:\n            size grows by 1.\n        row gains word.\n        size grows by the length of word.\n    If row is not empty:\n        The program prints the joining of row with \" \".\n\nThe program runs:\n    width is the number of the line of the program.\n    paragraph is a new List of Text.\n    printed is false.\n    While the program is not exhausted:\n        line is the line of the program.\n        parts is (the pieces of line by \" \") that are not empty.\n        If parts is empty:\n            If paragraph is not empty:\n                If printed:\n                    The program prints \"\".\n                The program wraps paragraph to width.\n                printed becomes true.\n                paragraph becomes a new List of Text.\n        Otherwise:\n            For each word in parts:\n                paragraph gains word.\n    If paragraph is not empty:\n        If printed:\n            The program prints \"\".\n        The program wraps paragraph to width.\n",
+    "output_tokens": 1251,
+    "thinking_tokens": 593,
+    "cost": 0.038554000000000005
+   }
+  ]
+ },
+ {
+  "task": "justify",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef justify(words, width):\n    lines = []\n    line = []\n    length = 0\n    for word in words:\n        if line and length + 1 + len(word) > width:\n            lines.append(line)\n            line = []\n            length = 0\n        length += len(word) + (1 if line else 0)\n        line.append(word)\n    if line:\n        lines.append(line)\n\n    result = []\n    for i, line in enumerate(lines):\n        if i == len(lines) - 1 or len(line) == 1:\n            result.append(\" \".join(line))\n            continue\n        gaps = len(line) - 1\n        spaces = width - sum(map(len, line))\n        base, extra = divmod(spaces, gaps)\n        text = line[0]\n        for j, word in enumerate(line[1:]):\n            text += \" \" * (base + (1 if j < extra else 0)) + word\n        result.append(text)\n    return result\n\n\ndef main():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    width = int(data[0])\n\n    paragraphs = []\n    words = []\n    for row in data[1:]:\n        parts = row.split()\n        if parts:\n            words.extend(parts)\n        elif words:\n            paragraphs.append(words)\n            words = []\n    if words:\n        paragraphs.append(words)\n\n    output = \"\\n\\n\".join(\"\\n\".join(justify(p, width)) for p in paragraphs)\n    if output:\n        print(output)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 485,
+    "thinking_tokens": 0,
+    "cost": 0.00845
+   }
+  ]
+ },
+ {
+  "task": "machine",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Runs a program for a small register machine, read from standard input.\n\nThe amount of a Text called word in a Map of Text to Number called registers is a Number:\n    If word is numeric:\n        The answer is the number of word.\n    If registers is containing word:\n        The answer is the value of word in registers.\n    The answer is 0.\n\nThe program runs:\n    code is a new List of List of Text.\n    labels is a new Map of Text to Number.\n    For each line in the lines of the input of the program:\n        words is (the pieces of line by \" \") that are not empty.\n        If words is not empty:\n            code gains words.\n            If the item of words at 1 is \"label\":\n                name is the item of words at 2.\n                The value of name in labels becomes the length of code.\n    registers is a new Map of Text to Number.\n    returns is a new List of Number.\n    size is the length of code.\n    place is 1.\n    While place is at most size:\n        words is the item of code at place.\n        place grows by 1.\n        op is the item of words at 1.\n        If op is \"halt\":\n            The loop ends.\n        Otherwise, if op is \"return\":\n            depth is the length of returns.\n            If depth is 0:\n                The loop ends.\n            place becomes the item of returns at depth.\n            returns shrinks to (depth minus 1).\n        Otherwise, if op is \"jump\":\n            name is the item of words at 2.\n            place becomes the value of name in labels.\n        Otherwise, if op is \"call\":\n            returns gains place.\n            name is the item of words at 2.\n            place becomes the value of name in labels.\n        Otherwise, if op is \"print\":\n            name is the item of words at 2.\n            The program prints the amount of name in registers.\n        Otherwise, if op is not \"label\":\n            register is the item of words at 2.\n            operand is the item of words at 3.\n            current is the amount of register in registers.\n            If op is \"jzero\":\n                If current is 0:\n                    place becomes the value of operand in labels.\n            Otherwise, if op is \"jneg\":\n                If current is less than 0:\n                    place becomes the value of operand in labels.\n            Otherwise:\n                number is the amount of operand in registers.\n                If op is \"load\":\n                    The value of register in registers becomes number.\n                Otherwise, if op is \"add\":\n                    The value of register in registers becomes current plus number.\n                Otherwise, if op is \"sub\":\n                    The value of register in registers becomes current minus number.\n                Otherwise, if op is \"mul\":\n                    The value of register in registers becomes current times number.\n",
+    "output_tokens": 1429,
+    "thinking_tokens": 612,
+    "cost": 0.018473299999999998
+   }
+  ]
+ },
+ {
+  "task": "machine",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    code = []\n    labels = {}\n    for line in sys.stdin.read().split('\\n'):\n        parts = line.split()\n        if not parts:\n            continue\n        if parts[0] == 'label':\n            labels[parts[1]] = len(code)\n        else:\n            code.append(parts)\n\n    if hasattr(sys, 'set_int_max_str_digits'):\n        sys.set_int_max_str_digits(0)\n\n    regs = {}\n\n    def value(v):\n        if v[0].isalpha():\n            return regs.get(v, 0)\n        return int(v)\n\n    stack = []\n    out = []\n    pc = 0\n    n = len(code)\n    while pc < n:\n        ins = code[pc]\n        pc += 1\n        op = ins[0]\n        if op == 'load':\n            regs[ins[1]] = value(ins[2])\n        elif op == 'add':\n            regs[ins[1]] = regs.get(ins[1], 0) + value(ins[2])\n        elif op == 'sub':\n            regs[ins[1]] = regs.get(ins[1], 0) - value(ins[2])\n        elif op == 'mul':\n            regs[ins[1]] = regs.get(ins[1], 0) * value(ins[2])\n        elif op == 'print':\n            out.append(str(regs.get(ins[1], 0)))\n            if len(out) >= 1000:\n                print('\\n'.join(out))\n                out.clear()\n        elif op == 'jump':\n            pc = labels[ins[1]]\n        elif op == 'jzero':\n            if regs.get(ins[1], 0) == 0:\n                pc = labels[ins[2]]\n        elif op == 'jneg':\n            if regs.get(ins[1], 0) < 0:\n                pc = labels[ins[2]]\n        elif op == 'call':\n            stack.append(pc)\n            pc = labels[ins[1]]\n        elif op == 'return':\n            pc = stack.pop()\n        elif op == 'halt':\n            break\n\n    if out:\n        print('\\n'.join(out))\n\n\nmain()\n",
+    "output_tokens": 686,
+    "thinking_tokens": 0,
+    "cost": 0.010716
+   }
+  ]
+ },
+ {
+  "task": "sheet",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates spreadsheet cells from left to right, using an explicit stack so long chains are safe.\nNote: The state of a cell is 0 when new, 1 while being worked on, and 2 when done.\n\nA Cell has a Text called name, a List of Text called words, a Number called position, a Number called result, a Number called state, and a Truth called broken.\n\nA Cell called cell visits a Map of Text to Cell called cells:\n    The state of cell becomes 1.\n    stack is a new List of Cell with cell.\n    While stack is not empty:\n        top is the item of stack at (the length of stack).\n        If the position of top is at most the length of the words of top:\n            word is the item of (the words of top) at (the position of top).\n            The position of top grows by 2.\n            If word is not numeric:\n                If cells is containing word:\n                    other is the value of word in cells.\n                    If the state of other is 0:\n                        The state of other becomes 1.\n                        stack gains other.\n                    Otherwise, if the state of other is 1:\n                        The broken of top becomes true.\n                Otherwise:\n                    The broken of top becomes true.\n        Otherwise:\n            top settles with cells.\n            The state of top becomes 2.\n            stack shrinks to (the length of stack minus 1).\n\nA Cell called cell settles with a Map of Text to Cell called cells:\n    i is 3.\n    sign is \"+\".\n    sum is 0.\n    While i is at most the length of the words of cell:\n        If the broken of cell is true:\n            The work ends.\n        word is the item of (the words of cell) at i.\n        number is 0.\n        If word is numeric:\n            number becomes the number of word.\n        Otherwise:\n            other is the value of word in cells.\n            If the broken of other is true:\n                The broken of cell becomes true.\n                The work ends.\n            number becomes the result of other.\n        If sign is \"+\":\n            sum grows by number.\n        Otherwise, if sign is \"-\":\n            sum becomes sum minus number.\n        Otherwise:\n            sum becomes sum times number.\n        If i is less than the length of the words of cell:\n            sign becomes the item of (the words of cell) at (i plus 1).\n        i grows by 2.\n    The result of cell becomes sum.\n\nThe program runs:\n    cells is a new Map of Text to Cell.\n    order is a new List of Cell.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            words is the pieces of line by \" \".\n            name is the item of words at 1.\n            cell is a new Cell with name name, words words, position 3, result 0, state 0, and broken false.\n            The value of name in cells becomes cell.\n            order gains cell.\n    For each cell in order:\n        If the state of cell is 0:\n            cell visits cells.\n    For each cell in order:\n        If the broken of cell is true:\n            The program prints the name of cell followed by \" error\".\n        Otherwise:\n            The program prints the name of cell followed by \" \" followed by the result of cell.\n",
+    "output_tokens": 2149,
+    "thinking_tokens": 1167,
+    "cost": 0.0256293
+   }
+  ]
+ },
+ {
+  "task": "sheet",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef is_number(token):\n    return token.lstrip('-').isdigit()\n\ndef main():\n    if hasattr(sys, 'set_int_max_str_digits'):\n        sys.set_int_max_str_digits(0)\n\n    order = []\n    formulas = {}\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        order.append(parts[0])\n        formulas[parts[0]] = parts[2:]\n\n    waiting = {}\n    users = {name: [] for name in formulas}\n    for name, tokens in formulas.items():\n        deps = {t for t in tokens[::2] if not is_number(t) and t in formulas}\n        waiting[name] = len(deps)\n        for dep in deps:\n            users[dep].append(name)\n\n    values = {}\n    ready = [name for name in formulas if waiting[name] == 0]\n    while ready:\n        name = ready.pop()\n        tokens = formulas[name]\n        result = None\n        op = None\n        for i, token in enumerate(tokens):\n            if i % 2:\n                op = token\n                continue\n            value = int(token) if is_number(token) else values.get(token)\n            if value is None:\n                result = None\n                break\n            if op is None:\n                result = value\n            elif op == '+':\n                result += value\n            elif op == '-':\n                result -= value\n            else:\n                result *= value\n        values[name] = result\n\n        for user in users[name]:\n            waiting[user] -= 1\n            if waiting[user] == 0:\n                ready.append(user)\n\n    for name in order:\n        value = values.get(name)\n        print(name, 'error' if value is None else value)\n\nmain()\n",
+    "output_tokens": 799,
+    "thinking_tokens": 259,
+    "cost": 0.011810000000000001
+   }
+  ]
+ },
+ {
+  "task": "roads",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:28: error: expected ':' but found 'the'\n  hint: a definition ends with a colon, and its body is indented below it\n",
+    "code": "Note: Shortest route between two towns. Ties go to the fewest towns, then to the alphabetically first.\nNote: The search starts at the goal, then the route is walked forward from the start.\n\nA Road has a Text called end and a Number called size.\n\nAn Entry has a Number called distance, a Number called steps, and a Text called town.\n\nThe words of a Text called line is a List of Text:\n    The answer is (the pieces of line by \" \") that are not empty.\n\nAn Entry called left is better than an Entry called right:\n    If the distance of left is less than the distance of right:\n        The answer is true.\n    The answer is the distance of left is the distance of right and (the steps of left is less than the steps of right).\n\nA List of Entry called heap absorbs an Entry called entry:\n    heap gains entry.\n    index is the length of heap.\n    While index is greater than 1:\n        parent is index divided by 2.\n        above is the item of heap at parent.\n        If entry is not better than above:\n            The loop ends.\n        The item of heap at index becomes above.\n        index becomes parent.\n    The item of heap at index becomes entry.\n\nThe program discards the top of a List of Entry called heap:\n    size is the length of heap.\n    last is the item of heap at size.\n    heap shrinks to (size minus 1).\n    size shrinks by 1.\n    If size is 0:\n        The work ends.\n    index is 1.\n    While index times 2 is at most size:\n        child is index times 2.\n        If child is less than size:\n            If (the item of heap at (child plus 1)) is better than (the item of heap at child):\n                child grows by 1.\n        below is the item of heap at child.\n        If below is not better than last:\n            The loop ends.\n        The item of heap at index becomes below.\n        index becomes child.\n    The item of heap at index becomes last.\n\nThe program runs:\n    ends is the words of (the line of the program).\n    start is the item of ends at 1.\n    goal is the item of ends at 2.\n    roads is a new Map of Text to List of Road.\n    While the program is not exhausted:\n        words is the words of (the line of the program).\n        If words is empty:\n            The loop continues.\n        first is the item of words at 1.\n        second is the item of words at 2.\n        size is the number of the item of words at 3.\n        roads starts first at a new List of Road.\n        roads starts second at a new List of Road.\n        (the value of first in roads) gains a new Road with end second, size size.\n        (the value of second in roads) gains a new Road with end first, size size.\n    distances is a new Map of Text to Number.\n    counts is a new Map of Text to Number.\n    heap is a new List of Entry.\n    If roads is containing goal:\n        The value of goal in distances becomes 0.\n        The value of goal in counts becomes 0.\n        heap absorbs a new Entry with distance 0, steps 0, town goal.\n    While heap is not empty:\n        top is the item of heap at 1.\n        The program discards the top of heap.\n        town is the town of top.\n        If the distance of top is not the value of town in distances:\n            The loop continues.\n        If the steps of top is not the value of town in counts:\n            The loop continues.\n        For each road in the value of town in roads:\n            next is the end of road.\n            total is the distance of top plus the size of road.\n            count is the steps of top plus 1.\n            improved is false.\n            If distances is not containing next:\n                improved becomes true.\n            Otherwise, if total is less than the value of next in distances:\n                improved becomes true.\n            Otherwise, if total is the value of next in distances:\n                If count is less than the value of next in counts:\n                    improved becomes true.\n            If improved:\n                The value of next in distances becomes total.\n                The value of next in counts becomes count.\n                heap absorbs a new Entry with distance total, steps count, town next.\n    If distances is not containing start:\n        The program prints \"no route\".\n        The work ends.\n    The program prints the value of start in distances.\n    route is a new List of Text.\n    route gains start.\n    here is start.\n    While here is not goal:\n        chosen is \"\".\n        For each road in the value of here in roads:\n            next is the end of road.\n            If distances is containing next:\n                total is the size of road plus the value of next in distances.\n                count is the value of next in counts plus 1.\n                If total is the value of here in distances and (count is the value of here in counts):\n                    If chosen is empty:\n                        chosen becomes next.\n                    Otherwise, if the order of next and chosen is less than 0:\n                        chosen becomes next.\n        route gains chosen.\n        here becomes chosen.\n    The program prints the joining of route with \" \".\n",
+    "output_tokens": 2584,
+    "thinking_tokens": 1086,
+    "cost": 0.0296513
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Shortest route between two towns. Ties go to the fewest towns, then to the alphabetically first.\nNote: The search starts at the goal, then the route is walked forward from the start.\n\nA Road has a Text called end and a Number called size.\n\nAn Entry has a Number called distance, a Number called steps, and a Text called town.\n\nThe fields of a Text called line is a List of Text:\n    The answer is (the pieces of line by \" \") that are not empty.\n\nAn Entry called left is better than an Entry called right:\n    If the distance of left is less than the distance of right:\n        The answer is true.\n    The answer is the distance of left is the distance of right and (the steps of left is less than the steps of right).\n\nA List of Entry called heap absorbs an Entry called entry:\n    heap gains entry.\n    index is the length of heap.\n    While index is greater than 1:\n        parent is index divided by 2.\n        above is the item of heap at parent.\n        If entry is not better than above:\n            The loop ends.\n        The item of heap at index becomes above.\n        index becomes parent.\n    The item of heap at index becomes entry.\n\nThe program pops a List of Entry called heap:\n    size is the length of heap.\n    last is the item of heap at size.\n    heap shrinks to (size minus 1).\n    size shrinks by 1.\n    If size is 0:\n        The work ends.\n    index is 1.\n    While index times 2 is at most size:\n        child is index times 2.\n        If child is less than size:\n            If (the item of heap at (child plus 1)) is better than (the item of heap at child):\n                child grows by 1.\n        below is the item of heap at child.\n        If below is not better than last:\n            The loop ends.\n        The item of heap at index becomes below.\n        index becomes child.\n    The item of heap at index becomes last.\n\nThe program runs:\n    ends is the fields of (the line of the program).\n    start is the item of ends at 1.\n    goal is the item of ends at 2.\n    roads is a new Map of Text to List of Road.\n    While the program is not exhausted:\n        words is the fields of (the line of the program).\n        If words is empty:\n            The loop continues.\n        first is the item of words at 1.\n        second is the item of words at 2.\n        size is the number of (the item of words at 3).\n        roads starts first at a new List of Road.\n        roads starts second at a new List of Road.\n        (the value of first in roads) gains a new Road with end second, size size.\n        (the value of second in roads) gains a new Road with end first, size size.\n    distances is a new Map of Text to Number.\n    counts is a new Map of Text to Number.\n    heap is a new List of Entry.\n    If roads is containing goal:\n        The value of goal in distances becomes 0.\n        The value of goal in counts becomes 0.\n        heap absorbs a new Entry with distance 0, steps 0, town goal.\n    While heap is not empty:\n        top is the item of heap at 1.\n        The program pops heap.\n        town is the town of top.\n        If the distance of top is not the value of town in distances:\n            The loop continues.\n        If the steps of top is not the value of town in counts:\n            The loop continues.\n        For each road in the value of town in roads:\n            next is the end of road.\n            total is the distance of top plus the size of road.\n            count is the steps of top plus 1.\n            improved is false.\n            If distances is not containing next:\n                improved becomes true.\n            Otherwise, if total is less than the value of next in distances:\n                improved becomes true.\n            Otherwise, if total is the value of next in distances:\n                If count is less than the value of next in counts:\n                    improved becomes true.\n            If improved:\n                The value of next in distances becomes total.\n                The value of next in counts becomes count.\n                heap absorbs a new Entry with distance total, steps count, town next.\n    If distances is not containing start:\n        The program prints \"no route\".\n        The work ends.\n    The program prints the value of start in distances.\n    route is a new List of Text.\n    route gains start.\n    here is start.\n    While here is not goal:\n        chosen is \"\".\n        For each road in the value of here in roads:\n            next is the end of road.\n            If distances is containing next:\n                total is the size of road plus the value of next in distances.\n                count is the value of next in counts plus 1.\n                If total is the value of here in distances and (count is the value of here in counts):\n                    If chosen is empty:\n                        chosen becomes next.\n                    Otherwise, if the order of next and chosen is less than 0:\n                        chosen becomes next.\n        route gains chosen.\n        here becomes chosen.\n    The program prints the joining of route with \" \".\n",
+    "output_tokens": 2441,
+    "thinking_tokens": 945,
+    "cost": 0.0344773
+   }
+  ]
+ },
+ {
+  "task": "roads",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport heapq\n\n\ndef main():\n    lines = [line.split() for line in sys.stdin if line.strip()]\n    if not lines:\n        return\n    start, goal = lines[0]\n\n    graph = {}\n    for a, b, length in lines[1:]:\n        w = int(length)\n        graph.setdefault(a, []).append((b, w))\n        graph.setdefault(b, []).append((a, w))\n\n    # Search from the goal; each label is (route length, number of roads).\n    best = {goal: (0, 0)}\n    queue = [(0, 0, goal)]\n    while queue:\n        dist, hops, town = heapq.heappop(queue)\n        if (dist, hops) != best[town]:\n            continue\n        for other, w in graph.get(town, []):\n            label = (dist + w, hops + 1)\n            if other not in best or label < best[other]:\n                best[other] = label\n                heapq.heappush(queue, (label[0], label[1], other))\n\n    if start not in best:\n        print(\"no route\")\n        return\n\n    # Walk forward, always taking the alphabetically first optimal step.\n    route = [start]\n    town = start\n    while town != goal:\n        dist, hops = best[town]\n        town = min(\n            other for other, w in graph[town]\n            if other in best and best[other] == (dist - w, hops - 1)\n        )\n        route.append(town)\n\n    print(best[start][0])\n    print(\" \".join(route))\n\n\nmain()\n",
+    "output_tokens": 651,
+    "thinking_tokens": 182,
+    "cost": 0.01001
+   }
+  ]
+ },
+ {
+  "task": "market",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Matches buy and sell orders by price, then by time of arrival.\nNote: Each queue keeps its best and oldest order at the end.\n\nAn Order has a Text called side, a Number called quantity, and a Number called price.\n\nAn Order called resting is no-worse than an Order called newer:\n    If the side of newer is \"buy\":\n        The answer is the price of resting is at least the price of newer.\n    The answer is the price of resting is at most the price of newer.\n\nA Number called cost is acceptable to an Order called order:\n    If the side of order is \"buy\":\n        The answer is cost is at most the price of order.\n    The answer is cost is at least the price of order.\n\nThe program matches an Order called order with a List of Order called queue:\n    While the quantity of order is greater than 0 and queue is not empty:\n        best is the item of queue at (the length of queue).\n        If the price of best is not acceptable to order:\n            The loop ends.\n        traded is the minimum of (the quantity of order) and (the quantity of best).\n        The program prints \"trade \" followed by traded followed by \" \" followed by the price of best.\n        The quantity of order shrinks by traded.\n        The quantity of best shrinks by traded.\n        If the quantity of best is 0:\n            queue shrinks to (the length of queue minus 1).\n\nThe program places an Order called order into a List of Order called queue:\n    queue gains order.\n    spot is the length of queue.\n    While spot is greater than 1 and (the item of queue at (spot minus 1)) is no-worse than order:\n        The item of queue at spot becomes the item of queue at (spot minus 1).\n        spot shrinks by 1.\n    The item of queue at spot becomes order.\n\nThe program shows a List of Order called queue:\n    spot is the length of queue.\n    While spot is greater than 0:\n        order is the item of queue at spot.\n        The program prints the side of order followed by \" \" followed by the quantity of order followed by \" \" followed by the price of order.\n        spot shrinks by 1.\n\nThe program runs:\n    buys is a new List of Order.\n    sells is a new List of Order.\n    While the program is not exhausted:\n        words is (the pieces of (the line of the program) by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        order is a new Order with side the item of words at 1, quantity the number of (the item of words at 2), and price the number of (the item of words at 3).\n        If the side of order is \"buy\":\n            The program matches order with sells.\n            If the quantity of order is greater than 0:\n                The program places order into buys.\n        Otherwise:\n            The program matches order with buys.\n            If the quantity of order is greater than 0:\n                The program places order into sells.\n    The program shows sells.\n    The program shows buys.\n",
+    "output_tokens": 2012,
+    "thinking_tokens": 1121,
+    "cost": 0.0245193
+   }
+  ]
+ },
+ {
+  "task": "market",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport heapq\n\n\ndef main():\n    buys = []\n    sells = []\n    seq = 0\n    out = []\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        side = parts[0].lower()\n        qty = int(parts[1])\n        price = int(parts[2])\n        seq += 1\n        if side == \"buy\":\n            own, other, sign = buys, sells, 1\n        else:\n            own, other, sign = sells, buys, -1\n        # Heap entries are [key, seq, qty, price]; key is price for sells, -price for buys.\n        while qty > 0 and other:\n            best = other[0]\n            if (best[3] - price) * sign > 0:\n                break\n            traded = min(qty, best[2])\n            out.append(f\"trade {traded} {best[3]}\")\n            qty -= traded\n            best[2] -= traded\n            if best[2] == 0:\n                heapq.heappop(other)\n        if qty > 0:\n            key = -price if side == \"buy\" else price\n            heapq.heappush(own, [key, seq, qty, price])\n    for entry in sorted(sells):\n        out.append(f\"sell {entry[2]} {entry[3]}\")\n    for entry in sorted(buys):\n        out.append(f\"buy {entry[2]} {entry[3]}\")\n    if out:\n        print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 470,
+    "thinking_tokens": 0,
+    "cost": 0.008784
+   }
+  ]
+ },
+ {
+  "task": "query",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "wrong",
+    "feedback": "Input:\na b c\nx 1 q\ny 1 r\nz 0 q\n\nselect c a order b\nselect a where c = q order b desc\nselect a where b < 0\n\nExpected output:\nq z\nq x\nr y\n---\nx\nz\n---\nnothing\n---\n\nActual output:\nq z\nq x\nr y\n---\nx\nz\n---\n---\n",
+    "code": "A Row has a List of Text called cells, a Number called rank, and a Text called label.\n\nThe place of a Text called wanted in a List of Text called names is a Number:\n    For each i from 1 to the length of names:\n        If the item of names at i is wanted:\n            The answer is i.\n    The answer is 0.\n\nA Text called token is a keyword:\n    The answer is token is \"where\" or token is \"order\".\n\nThe program runs:\n    names is the pieces of (the line of the program) by \" \".\n    digits is a new List of Truth.\n    For each name in names:\n        digits gains true.\n    rows is a new List of Row.\n    reading is true.\n    While reading and (the program is not exhausted):\n        line is the line of the program.\n        If line is empty:\n            reading becomes false.\n        Otherwise:\n            parts is the pieces of line by \" \".\n            For each i from 1 to the length of parts:\n                If the item of parts at i is not numeric:\n                    The item of digits at i becomes false.\n            rows gains a new Row with cells parts, rank 0, and label \"\".\n    While the program is not exhausted:\n        query is the line of the program.\n        If query is not empty:\n            words is the pieces of query by \" \".\n            size is the length of words.\n            position is 2.\n            chosen is a new List of Number.\n            While position is at most size and (the item of words at position is not a keyword):\n                chosen gains the place of (the item of words at position) in names.\n                position grows by 1.\n            filter is 0.\n            sign is \"\".\n            target is \"\".\n            If position is at most size and (the item of words at position is \"where\"):\n                filter becomes the place of (the item of words at (position plus 1)) in names.\n                sign becomes the item of words at (position plus 2).\n                target becomes the item of words at (position plus 3).\n                position grows by 4.\n            sorter is 0.\n            falling is false.\n            If position is at most size and (the item of words at position is \"order\"):\n                sorter becomes the place of (the item of words at (position plus 1)) in names.\n                If (position plus 2) is at most size:\n                    If the item of words at (position plus 2) is \"desc\":\n                        falling becomes true.\n            matches is a new List of Row.\n            For each row in rows:\n                keep is true.\n                If filter is greater than 0:\n                    cell is the item of (the cells of row) at filter.\n                    If the item of digits at filter:\n                        left is the number of cell.\n                        right is the number of target.\n                        If sign is \"<\":\n                            keep becomes left is less than right.\n                        Otherwise, if sign is \">\":\n                            keep becomes left is greater than right.\n                        Otherwise:\n                            keep becomes left is right.\n                    Otherwise:\n                        keep becomes cell is target.\n                If keep:\n                    matches gains row.\n            If sorter is greater than 0:\n                For each row in matches:\n                    cell is the item of (the cells of row) at sorter.\n                    The label of row becomes cell.\n                    If the item of digits at sorter:\n                        The rank of row becomes the number of cell.\n                If the item of digits at sorter:\n                    If falling:\n                        The program sorts matches by falling rank.\n                    Otherwise:\n                        The program sorts matches by rank.\n                Otherwise:\n                    If falling:\n                        The program sorts matches by falling label.\n                    Otherwise:\n                        The program sorts matches by label.\n            For each row in matches:\n                output is a new List of Text.\n                For each column in chosen:\n                    output gains the item of (the cells of row) at column.\n                The program prints the joining of output with \" \".\n            The program prints \"---\".\n",
+    "output_tokens": 2277,
+    "thinking_tokens": 1102,
+    "cost": 0.0270253
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Row has a List of Text called cells, a Number called rank, and a Text called label.\n\nThe place of a Text called wanted in a List of Text called names is a Number:\n    For each i from 1 to the length of names:\n        If the item of names at i is wanted:\n            The answer is i.\n    The answer is 0.\n\nA Text called token is a keyword:\n    The answer is token is \"where\" or token is \"order\".\n\nThe program runs:\n    names is the pieces of (the line of the program) by \" \".\n    digits is a new List of Truth.\n    For each name in names:\n        digits gains true.\n    rows is a new List of Row.\n    reading is true.\n    While reading and (the program is not exhausted):\n        line is the line of the program.\n        If line is empty:\n            reading becomes false.\n        Otherwise:\n            parts is the pieces of line by \" \".\n            For each i from 1 to the length of parts:\n                If the item of parts at i is not numeric:\n                    The item of digits at i becomes false.\n            rows gains a new Row with cells parts, rank 0, and label \"\".\n    While the program is not exhausted:\n        query is the line of the program.\n        If query is not empty:\n            words is the pieces of query by \" \".\n            size is the length of words.\n            position is 2.\n            chosen is a new List of Number.\n            While position is at most size and (the item of words at position is not a keyword):\n                chosen gains the place of (the item of words at position) in names.\n                position grows by 1.\n            filter is 0.\n            sign is \"\".\n            target is \"\".\n            If position is at most size and (the item of words at position is \"where\"):\n                filter becomes the place of (the item of words at (position plus 1)) in names.\n                sign becomes the item of words at (position plus 2).\n                target becomes the item of words at (position plus 3).\n                position grows by 4.\n            sorter is 0.\n            falling is false.\n            If position is at most size and (the item of words at position is \"order\"):\n                sorter becomes the place of (the item of words at (position plus 1)) in names.\n                If (position plus 2) is at most size:\n                    If the item of words at (position plus 2) is \"desc\":\n                        falling becomes true.\n            matches is a new List of Row.\n            For each row in rows:\n                keep is true.\n                If filter is greater than 0:\n                    cell is the item of (the cells of row) at filter.\n                    If the item of digits at filter:\n                        left is the number of cell.\n                        right is the number of target.\n                        If sign is \"<\":\n                            keep becomes left is less than right.\n                        Otherwise, if sign is \">\":\n                            keep becomes left is greater than right.\n                        Otherwise:\n                            keep becomes left is right.\n                    Otherwise:\n                        keep becomes cell is target.\n                If keep:\n                    matches gains row.\n            If sorter is greater than 0:\n                For each row in matches:\n                    cell is the item of (the cells of row) at sorter.\n                    The label of row becomes cell.\n                    If the item of digits at sorter:\n                        The rank of row becomes the number of cell.\n                If the item of digits at sorter:\n                    If falling:\n                        The program sorts matches by falling rank.\n                    Otherwise:\n                        The program sorts matches by rank.\n                Otherwise:\n                    If falling:\n                        The program sorts matches by falling label.\n                    Otherwise:\n                        The program sorts matches by label.\n            For each row in matches:\n                output is a new List of Text.\n                For each column in chosen:\n                    output gains the item of (the cells of row) at column.\n                The program prints the joining of output with \" \".\n            If matches is empty:\n                The program prints \"nothing\".\n            The program prints \"---\".\n",
+    "output_tokens": 1549,
+    "thinking_tokens": 316,
+    "cost": 0.0249453
+   }
+  ]
+ },
+ {
+  "task": "query",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "wrong",
+    "feedback": "Input:\na b c\nx 1 q\ny 1 r\nz 0 q\n\nselect c a order b\nselect a where c = q order b desc\nselect a where b < 0\n\nExpected output:\nq z\nq x\nr y\n---\nx\nz\n---\nnothing\n---\n\nActual output:\nq z\r\nq x\r\nr y\r\n---\r\nx\r\nz\r\n---\r\n---\r\n",
+    "code": "import sys\n\ndef main():\n    lines = [line.rstrip('\\r\\n') for line in sys.stdin]\n    i = 0\n    while i < len(lines) and not lines[i].strip():\n        i += 1\n    if i >= len(lines):\n        return\n    names = lines[i].split()\n    i += 1\n    rows = []\n    while i < len(lines) and lines[i].strip():\n        rows.append(lines[i].split())\n        i += 1\n\n    index = {name: k for k, name in enumerate(names)}\n    numeric = [\n        all(r[k].isascii() and r[k].isdigit() for r in rows)\n        for k in range(len(names))\n    ]\n\n    def key(value, k):\n        if numeric[k]:\n            return int(value)\n        return value\n\n    for line in lines[i:]:\n        t = line.split()\n        if not t:\n            continue\n        # Column names may coincide with keywords, so parse by position:\n        # the first token after 'select' is always a column.\n        p = 2\n        while p < len(t) and t[p] not in ('where', 'order'):\n            p += 1\n        cols = [index[c] for c in t[1:p]]\n        result = rows\n\n        if p < len(t) and t[p] == 'where':\n            k = index[t[p + 1]]\n            op = t[p + 2]\n            value = t[p + 3]\n            p += 4\n            if op == '=':\n                if numeric[k] and value.isdigit():\n                    target = int(value)\n                    result = [r for r in result if int(r[k]) == target]\n                else:\n                    result = [r for r in result if r[k] == value]\n            elif op == '<':\n                result = [r for r in result if int(r[k]) < int(value)]\n            else:\n                result = [r for r in result if int(r[k]) > int(value)]\n\n        if p < len(t) and t[p] == 'order':\n            # accept both 'order col' and 'order by col'\n            k = index[t[p + 1]]\n            desc = p + 2 < len(t) and t[p + 2] == 'desc'\n            # sorted() keeps tied rows in table order, even with reverse=True\n            result = sorted(result, key=lambda r: key(r[k], k), reverse=desc)\n\n        for r in result:\n            print(' '.join(r[c] for c in cols))\n        print('---')\n\nmain()\n",
+    "output_tokens": 754,
+    "thinking_tokens": 0,
+    "cost": 0.011467999999999999
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef main():\n    lines = [line.rstrip('\\r\\n') for line in sys.stdin]\n    i = 0\n    while i < len(lines) and not lines[i].strip():\n        i += 1\n    if i >= len(lines):\n        return\n    names = lines[i].split()\n    i += 1\n    rows = []\n    while i < len(lines) and lines[i].strip():\n        rows.append(lines[i].split())\n        i += 1\n\n    index = {name: k for k, name in enumerate(names)}\n    numeric = [\n        all(r[k].isascii() and r[k].isdigit() for r in rows)\n        for k in range(len(names))\n    ]\n\n    for line in lines[i:]:\n        t = line.split()\n        if not t:\n            continue\n        # Column names may coincide with keywords, so parse by position:\n        # the first token after 'select' is always a column.\n        p = 2\n        while p < len(t) and t[p] not in ('where', 'order'):\n            p += 1\n        cols = [index[c] for c in t[1:p]]\n        result = rows\n\n        if p < len(t) and t[p] == 'where':\n            k = index[t[p + 1]]\n            op = t[p + 2]\n            value = t[p + 3]\n            p += 4\n            if op == '=':\n                if numeric[k] and value.isdigit():\n                    result = [r for r in result if int(r[k]) == int(value)]\n                else:\n                    result = [r for r in result if r[k] == value]\n            elif op == '<':\n                result = [r for r in result if int(r[k]) < int(value)]\n            else:\n                result = [r for r in result if int(r[k]) > int(value)]\n\n        if p < len(t) and t[p] == 'order':\n            k = index[t[p + 1]]\n            desc = p + 2 < len(t) and t[p + 2] == 'desc'\n            # sorted() keeps tied rows in table order, even with reverse=True\n            result = sorted(\n                result,\n                key=lambda r: int(r[k]) if numeric[k] else r[k],\n                reverse=desc,\n            )\n\n        for r in result:\n            print(' '.join(r[c] for c in cols))\n        # The expected output has the word 'nothing' for an empty result\n        if not result:\n            print('nothing')\n        print('---')\n\nmain()\n",
+    "output_tokens": 911,
+    "thinking_tokens": 157,
+    "cost": 0.016562
+   }
+  ]
+ },
+ {
+  "task": "change-library",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Lends books. Commands: \"add TITLE COPIES\", \"borrow TITLE PERSON\", \"return TITLE PERSON\", \"queue TITLE\".\n\nThe copies is a new Map of Text to Number.\n\nThe queues is a new Map of Text to List of Text.\n\nThe program lends a Text called title to a Text called person:\n    If the value of title in copies is 0:\n        queues starts title at a new List of Text.\n        waiting is the value of title in queues.\n        waiting gains person.\n        The program prints person followed by \" waits for \" followed by title.\n        The work ends.\n    The value of title in copies shrinks by 1.\n    The program prints person followed by \" borrows \" followed by title.\n\nThe program accepts a Text called title from a Text called person:\n    The program prints person followed by \" returns \" followed by title.\n    The value of title in copies grows by 1.\n    queues starts title at a new List of Text.\n    waiting is the value of title in queues.\n    If waiting is not empty:\n        next is the item of waiting at 1.\n        The program reverses waiting.\n        waiting shrinks to (the length of waiting) minus 1.\n        The program reverses waiting.\n        The program lends title to next.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        command is the item of words at 1.\n        title is the item of words at 2.\n        If command is \"add\":\n            The value of title in copies becomes the number of the item of words at 3.\n        Otherwise, if command is \"borrow\":\n            The program lends title to the item of words at 3.\n        Otherwise, if command is \"queue\":\n            queues starts title at a new List of Text.\n            The program prints the length of (the value of title in queues).\n        Otherwise:\n            The program accepts title from the item of words at 3.\n",
+    "output_tokens": 1100,
+    "thinking_tokens": 515,
+    "cost": 0.016299300000000003
+   }
+  ]
+ },
+ {
+  "task": "change-library",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom collections import deque\n\ncopies = {}\nwaiting = {}\n\n\ndef lend(title, person):\n    if copies[title] == 0:\n        print(person, \"waits for\", title)\n        waiting.setdefault(title, deque()).append(person)\n        return\n    copies[title] -= 1\n    print(person, \"borrows\", title)\n\n\ndef accept(title, person):\n    print(person, \"returns\", title)\n    copies[title] += 1\n    if waiting.get(title):\n        lend(title, waiting[title].popleft())\n\n\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    command, title = words[0], words[1]\n    if command == \"add\":\n        copies[title] = int(words[2])\n    elif command == \"borrow\":\n        lend(title, words[2])\n    elif command == \"queue\":\n        print(len(waiting.get(title, ())))\n    else:\n        accept(title, words[2])\n",
+    "output_tokens": 300,
+    "thinking_tokens": 0,
+    "cost": 0.007555999999999999
+   }
+  ]
+ },
+ {
+  "task": "change-calculator",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Reader has a List of Text called words, a Number called spot, and a Map of Text to Number called names.\n\nA Reader called reader is finished:\n    The answer is the spot of reader is greater than the length of the words of reader.\n\nA Reader called reader is accepting a Text called word:\n    If reader is finished:\n        The answer is false.\n    If the item of the words of reader at the spot of reader is not word:\n        The answer is false.\n    The spot of reader grows by 1.\n    The answer is true.\n\nThe factor of a Reader called reader is a Number:\n    word is the item of the words of reader at the spot of reader.\n    The spot of reader grows by 1.\n    If word is \"(\":\n        result is the sum of reader.\n        Note: skips the closing parenthesis\n        The spot of reader grows by 1.\n        The answer is result.\n    If word is numeric:\n        The answer is the number of word.\n    known is the names of reader.\n    If known is containing word:\n        The answer is the value of word in known.\n    The answer is 0.\n\nThe product of a Reader called reader is a Number:\n    result is the factor of reader.\n    While reader is accepting \"*\":\n        result becomes result times the factor of reader.\n    The answer is result.\n\nThe sum of a Reader called reader is a Number:\n    result is the product of reader.\n    While true:\n        If reader is accepting \"+\":\n            result grows by the product of reader.\n        Otherwise, if reader is accepting \"-\":\n            result shrinks by the product of reader.\n        Otherwise:\n            The answer is result.\n    The answer is result.\n\nThe program runs:\n    known is a new Map of Text to Number.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        reader is a new Reader with words words, spot 1, and names known.\n        If the length of words is greater than 1 and the item of words at 2 is \"=\":\n            target is the item of words at 1.\n            The spot of reader becomes 3.\n            The value of target in known becomes the sum of reader.\n        Otherwise:\n            The program prints the sum of reader.\n",
+    "output_tokens": 1466,
+    "thinking_tokens": 795,
+    "cost": 0.0202353
+   }
+  ]
+ },
+ {
+  "task": "change-calculator",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Reader:\n    def __init__(self, words, values):\n        self.words = words\n        self.values = values\n        self.spot = 0\n\n    def finished(self):\n        return self.spot >= len(self.words)\n\n    def accept(self, word):\n        if self.finished() or self.words[self.spot] != word:\n            return False\n        self.spot += 1\n        return True\n\n    def factor(self):\n        word = self.words[self.spot]\n        self.spot += 1\n        if word == \"(\":\n            result = self.sum()\n            self.accept(\")\")\n            return result\n        if word.isalpha():\n            return self.values.get(word, 0)\n        return int(word)\n\n    def product(self):\n        result = self.factor()\n        while self.accept(\"*\"):\n            result *= self.factor()\n        return result\n\n    def sum(self):\n        result = self.product()\n        while True:\n            if self.accept(\"+\"):\n                result += self.product()\n            elif self.accept(\"-\"):\n                result -= self.product()\n            else:\n                return result\n\n\nsys.setrecursionlimit(100000)\nvalues = {}\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    if len(words) > 1 and words[1] == \"=\":\n        values[words[0]] = Reader(words[2:], values).sum()\n    else:\n        print(Reader(words, values).sum())\n",
+    "output_tokens": 660,
+    "thinking_tokens": 223,
+    "cost": 0.01124
+   }
+  ]
+ },
+ {
+  "task": "change-rover",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Rover has a Number called x, a Number called y, a Number called x-step, a Number called y-step, a Number called width, a Number called height, a Number called bumps and a Map of Text to Number called walls.\n\nA Rover called rover turns left:\n    old is the x-step of rover.\n    The x-step of rover becomes 0 minus the y-step of rover.\n    The y-step of rover becomes old.\n\nA Rover called rover advances:\n    next-x is (the x of rover plus the x-step of rover plus the width of rover) modulo the width of rover.\n    next-y is (the y of rover plus the y-step of rover plus the height of rover) modulo the height of rover.\n    key is next-x followed by \" \" followed by next-y.\n    If the walls of rover is containing key:\n        The bumps of rover grows by 1.\n    Otherwise:\n        The x of rover becomes next-x.\n        The y of rover becomes next-y.\n\nA Rover called rover obeys a Text called commands:\n    For each i from 1 to the length of commands:\n        command is the slice of commands from i to i.\n        If command is \"F\":\n            rover advances.\n        Otherwise, if command is \"L\":\n            rover turns left.\n        Otherwise:\n            For each turn from 1 to 3:\n                rover turns left.\n\nThe program runs:\n    lines is the lines of the input of the program.\n    size is the pieces of (the item of lines at 1) by \" \".\n    walls is a new Map of Text to Number.\n    commands is \"\".\n    For each i from 2 to the length of lines:\n        line is the item of lines at i.\n        If line is starting with \"wall \":\n            words is the pieces of line by \" \".\n            wall-x is the number of (the item of words at 2).\n            wall-y is the number of (the item of words at 3).\n            key is wall-x followed by \" \" followed by wall-y.\n            The value of key in walls becomes 1.\n        Otherwise, if line is not empty:\n            commands becomes line.\n    rover is a new Rover with x 0, y 0, x-step 0, y-step 1, width the number of (the item of size at 1), height the number of (the item of size at 2), bumps 0, and walls walls.\n    rover obeys commands.\n    The program prints the x of rover followed by \" \" followed by the y of rover followed by \" \" followed by the bumps of rover.\n",
+    "output_tokens": 1575,
+    "thinking_tokens": 814,
+    "cost": 0.0211773
+   }
+  ]
+ },
+ {
+  "task": "change-rover",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Rover:\n    def __init__(self, width, height, walls):\n        self.width = width\n        self.height = height\n        self.walls = walls\n        self.x = 0\n        self.y = 0\n        self.x_step = 0\n        self.y_step = 1\n        self.bumps = 0\n\n    def turn_left(self):\n        self.x_step, self.y_step = -self.y_step, self.x_step\n\n    def advance(self):\n        x = (self.x + self.x_step) % self.width\n        y = (self.y + self.y_step) % self.height\n        if (x, y) in self.walls:\n            self.bumps += 1\n        else:\n            self.x, self.y = x, y\n\n    def obey(self, commands):\n        for command in commands:\n            if command == \"F\":\n                self.advance()\n            elif command == \"L\":\n                self.turn_left()\n            else:\n                for _ in range(3):\n                    self.turn_left()\n\n\ntokens = sys.stdin.read().split()\nwidth, height = int(tokens[0]), int(tokens[1])\n\nwalls = set()\ni = 2\nwhile i < len(tokens) and tokens[i] == \"wall\":\n    walls.add((int(tokens[i + 1]), int(tokens[i + 2])))\n    i += 3\n\ncommands = tokens[i] if i < len(tokens) else \"\"\n\nrover = Rover(width, height, walls)\nrover.obey(commands)\nprint(rover.x, rover.y, rover.bumps)\n",
+    "output_tokens": 906,
+    "thinking_tokens": 431,
+    "cost": 0.013712000000000002
+   }
+  ]
+ },
+ {
+  "task": "change-report",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The program runs:\n    totals is a new Map of Text to Number.\n    catalog is a new Map of Text to Map of Text to Number.\n    sum is 0.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        region is the item of words at 1.\n        product is the item of words at 2.\n        amount is the number of the item of words at 3.\n        totals starts region at 0.\n        The value of region in totals grows by amount.\n        catalog starts region at (a new Map of Text to Number).\n        goods is the value of region in catalog.\n        goods starts product at 0.\n        The value of product in goods grows by amount.\n        sum grows by amount.\n    regions is the keys of totals.\n    The program sorts regions.\n    For each region in regions:\n        subtotal is the value of region in totals.\n        share is 0.\n        If sum is not 0:\n            share becomes subtotal times 100 divided by sum.\n        The program prints region followed by \" \" followed by subtotal followed by \" \" followed by share followed by \"%\".\n        goods is the value of region in catalog.\n        products is the keys of goods.\n        The program sorts products.\n        The program sorts products by falling value in goods.\n        For each product in products:\n            The program prints \"  \" followed by product followed by \" \" followed by the value of product in goods.\n    The program prints \"all \" followed by sum.\n",
+    "output_tokens": 962,
+    "thinking_tokens": 518,
+    "cost": 0.0142273
+   }
+  ]
+ },
+ {
+  "task": "change-report",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ntotals = {}\nfor line in sys.stdin.read().splitlines():\n    region, product, amount = line.split(\" \")\n    products = totals.setdefault(region, {})\n    products[product] = products.get(product, 0) + int(amount)\n\ngrand_total = sum(sum(products.values()) for products in totals.values())\n\nfor region in sorted(totals):\n    products = totals[region]\n    region_total = sum(products.values())\n    share = region_total * 100 // grand_total if grand_total else 0\n    print(region, region_total, f\"{share}%\")\n    for product, amount in sorted(products.items(), key=lambda item: (-item[1], item[0])):\n        print(f\"  {product} {amount}\")\n\nprint(\"all\", grand_total)\n",
+    "output_tokens": 305,
+    "thinking_tokens": 58,
+    "cost": 0.007117999999999999
+   }
+  ]
+ },
+ {
+  "task": "fix-rooms",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Booking has a Text called room, a Number called start and a Number called finish.\n\nA Booking called booking is blocking a Booking called other:\n    If the room of booking is not the room of other:\n        The answer is false.\n    The answer is the start of other is less than the finish of booking and the finish of other is greater than the start of booking.\n\nThe program runs:\n    bookings is a new List of Booking.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        wish is a new Booking with room the item of words at 1, start the number of the item of words at 2, finish the number of the item of words at 3.\n        free is true.\n        For each booking in bookings:\n            If booking is blocking wish:\n                free becomes false.\n        If free:\n            bookings gains wish.\n            The program prints \"booked\".\n        Otherwise:\n            The program prints \"taken\".\n",
+    "output_tokens": 380,
+    "thinking_tokens": 98,
+    "cost": 0.0088073
+   }
+  ]
+ },
+ {
+  "task": "fix-rooms",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Booking:\n    def __init__(self, room, start, finish):\n        self.room = room\n        self.start = start\n        self.finish = finish\n\n    def is_blocking(self, other):\n        if self.room != other.room:\n            return False\n        return other.start < self.finish and other.finish > self.start\n\n\nbookings = []\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    wish = Booking(words[0], int(words[1]), int(words[2]))\n    free = True\n    for booking in bookings:\n        if booking.is_blocking(wish):\n            free = False\n    if free:\n        bookings.append(wish)\n        print(\"booked\")\n    else:\n        print(\"taken\")\n",
+    "output_tokens": 296,
+    "thinking_tokens": 62,
+    "cost": 0.007408
+   }
+  ]
+ },
+ {
+  "task": "fix-ranking",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Player has a Text called name and a Number called score.\n\nThe program runs:\n    players is a new List of Player.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        players gains a new Player with name the item of words at 1, score the number of the item of words at 2.\n    The program sorts players by name.\n    The program sorts players by falling score.\n    place is 0.\n    seen is 0.\n    last is 0.\n    For each player in players:\n        seen grows by 1.\n        If seen is 1 or the score of player is not last:\n            place becomes seen.\n            last becomes the score of player.\n        The program prints place followed by \" \" followed by the name of player followed by \" \" followed by the score of player.\n",
+    "output_tokens": 436,
+    "thinking_tokens": 202,
+    "cost": 0.008947299999999998
+   }
+  ]
+ },
+ {
+  "task": "fix-ranking",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Player:\n    def __init__(self, name, score):\n        self.name = name\n        self.score = score\n\n\nplayers = []\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    players.append(Player(words[0], int(words[1])))\nplayers.sort(key=lambda player: player.name)\nplayers.sort(key=lambda player: player.score, reverse=True)\nplace = 0\nlast = None\nfor position, player in enumerate(players, start=1):\n    if player.score != last:\n        place = position\n        last = player.score\n    print(place, player.name, player.score)\n",
+    "output_tokens": 268,
+    "thinking_tokens": 72,
+    "cost": 0.00686
+   }
+  ]
+ },
+ {
+  "task": "fix-history",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The copy of a List of Text called words is a List of Text:\n    result is a new List of Text.\n    For each word in words:\n        result gains word.\n    The answer is result.\n\nThe program runs:\n    words is a new List of Text.\n    saved is a new List of Text.\n    For each line in the lines of the input of the program:\n        parts is the pieces of line by \" \".\n        command is the item of parts at 1.\n        If command is \"add\":\n            words gains the item of parts at 2.\n        Otherwise, if command is \"save\":\n            saved becomes the copy of words.\n        Otherwise, if command is \"restore\":\n            words becomes the copy of saved.\n        Otherwise, if words is empty:\n            The program prints \"empty\".\n        Otherwise:\n            The program prints the joining of words with \" \".\n",
+    "output_tokens": 363,
+    "thinking_tokens": 108,
+    "cost": 0.008337299999999999
+   }
+  ]
+ },
+ {
+  "task": "fix-history",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef copy(words):\n    result = []\n    for word in words:\n        result.append(word)\n    return result\n\n\nwords = []\nsaved = []\nfor line in sys.stdin.read().splitlines():\n    parts = line.split(\" \")\n    command = parts[0]\n    if command == \"add\":\n        words.append(parts[1])\n    elif command == \"save\":\n        saved = copy(words)\n    elif command == \"restore\":\n        words = copy(saved)\n    elif not words:\n        print(\"empty\")\n    else:\n        print(\" \".join(words))\n",
+    "output_tokens": 215,
+    "thinking_tokens": 39,
+    "cost": 0.006222
+   }
+  ]
+ },
+ {
+  "task": "fix-streak",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The streak of a List of Number called days is a Number:\n    best is 0.\n    length is 0.\n    last is -1.\n    For each day in days:\n        If day is last plus 1 and length is greater than 0:\n            length grows by 1.\n        Otherwise, if day is not last:\n            best becomes the maximum of best and length.\n            length becomes 1.\n        last becomes day.\n    The answer is the maximum of best and length.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        days is the number of each word in the pieces of line by \" \".\n        The program sorts days.\n        The program prints the streak of days.\n",
+    "output_tokens": 460,
+    "thinking_tokens": 256,
+    "cost": 0.0089193
+   }
+  ]
+ },
+ {
+  "task": "fix-streak",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef streak(days):\n    best = 0\n    length = 0\n    last = -1\n    for day in days:\n        if day == last + 1 and length > 0:\n            length += 1\n        elif day != last:\n            best = max(best, length)\n            length = 1\n        last = day\n    return max(best, length)\n\n\nfor line in sys.stdin.read().splitlines():\n    days = [int(word) for word in line.split(\" \")]\n    days.sort()\n    print(streak(days))\n",
+    "output_tokens": 249,
+    "thinking_tokens": 93,
+    "cost": 0.006298
+   }
+  ]
+ },
+ {
+  "task": "store",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: A store of names and whole numbers with nested transactions.\n\nA Change has a Text called name, a Number called old, and a Truth called present.\n\nA Store has a Map of Text to Number called values, a Map of Number to Number called tallies, a List of Change called changes, and a List of Number called marks.\n\nA Store called store notes a Text called name:\n    marks is the marks of store.\n    If marks is empty:\n        The work ends.\n    values is the values of store.\n    changes is the changes of store.\n    If values is containing name:\n        changes gains a new Change with name name, old the value of name in values, and present true.\n    Otherwise:\n        changes gains a new Change with name name, old 0, and present false.\n\nA Store called store removes a Text called name:\n    values is the values of store.\n    tallies is the tallies of store.\n    If values is containing name:\n        old is the value of name in values.\n        The value of old in tallies shrinks by 1.\n        values loses name.\n\nA Store called store assigns a Number called amount to a Text called name:\n    store removes name.\n    values is the values of store.\n    tallies is the tallies of store.\n    The value of name in values becomes amount.\n    tallies starts amount at 0.\n    The value of amount in tallies grows by 1.\n\nA Store called store rewinds:\n    marks is the marks of store.\n    changes is the changes of store.\n    size is the length of marks.\n    mark is the item of marks at size.\n    While the length of changes is greater than mark:\n        last is the length of changes.\n        change is the item of changes at last.\n        If the present of change is true:\n            store assigns (the old of change) to (the name of change).\n        Otherwise:\n            store removes (the name of change).\n        changes shrinks to (last minus 1).\n    marks shrinks to (size minus 1).\n\nA Store called store accepts:\n    marks is the marks of store.\n    changes is the changes of store.\n    size is the length of marks.\n    marks shrinks to (size minus 1).\n    If marks is empty:\n        changes shrinks to 0.\n\nThe program runs:\n    store is a new Store with values (a new Map of Text to Number), tallies (a new Map of Number to Number), changes (a new List of Change), and marks (a new List of Number).\n    values is the values of store.\n    tallies is the tallies of store.\n    changes is the changes of store.\n    marks is the marks of store.\n    While the program is not exhausted:\n        line is the line of the program.\n        words is (the pieces of line by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        command is the item of words at 1.\n        If command is \"set\":\n            name is the item of words at 2.\n            amount is the number of the item of words at 3.\n            store notes name.\n            store assigns amount to name.\n        Otherwise, if command is \"get\":\n            name is the item of words at 2.\n            If values is containing name:\n                The program prints the value of name in values.\n            Otherwise:\n                The program prints \"none\".\n        Otherwise, if command is \"delete\":\n            name is the item of words at 2.\n            If values is containing name:\n                store notes name.\n                store removes name.\n        Otherwise, if command is \"count\":\n            amount is the number of the item of words at 2.\n            If tallies is containing amount:\n                The program prints the value of amount in tallies.\n            Otherwise:\n                The program prints 0.\n        Otherwise, if command is \"begin\":\n            marks gains the length of changes.\n        Otherwise, if command is \"rollback\":\n            If marks is empty:\n                The program prints \"no transaction\".\n            Otherwise:\n                store rewinds.\n        Otherwise, if command is \"commit\":\n            If marks is empty:\n                The program prints \"no transaction\".\n            Otherwise:\n                store accepts.\n",
+    "output_tokens": 2125,
+    "thinking_tokens": 916,
+    "cost": 0.023598300000000003
+   }
+  ]
+ },
+ {
+  "task": "store",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    values = {}\n    counts = {}\n    transactions = []  # one dict per open transaction: name -> value before it\n\n    def assign(name, value):\n        old = values.get(name)\n        if old is not None:\n            counts[old] -= 1\n            if not counts[old]:\n                del counts[old]\n        if value is None:\n            values.pop(name, None)\n        else:\n            values[name] = value\n            counts[value] = counts.get(value, 0) + 1\n\n    def change(name, value):\n        if transactions:\n            transactions[-1].setdefault(name, values.get(name))\n        assign(name, value)\n\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        command = parts[0]\n        if command == \"set\":\n            change(parts[1], int(parts[2]))\n        elif command == \"get\":\n            print(values.get(parts[1], \"none\"))\n        elif command == \"delete\":\n            change(parts[1], None)\n        elif command == \"count\":\n            print(counts.get(int(parts[1]), 0))\n        elif command == \"begin\":\n            transactions.append({})\n        elif command in (\"rollback\", \"commit\"):\n            if not transactions:\n                print(\"no transaction\")\n                continue\n            undo = transactions.pop()\n            if command == \"rollback\":\n                for name, old in undo.items():\n                    assign(name, old)\n            elif transactions:\n                outer = transactions[-1]\n                # Merge the smaller log into the larger; outer's older values win.\n                if len(outer) >= len(undo):\n                    for name, old in undo.items():\n                        outer.setdefault(name, old)\n                else:\n                    undo.update(outer)\n                    transactions[-1] = undo\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 579,
+    "thinking_tokens": 0,
+    "cost": 0.0075772
+   }
+  ]
+ },
+ {
+  "task": "workers",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Job has a Text called name, a Number called duration, a List of Text called needs, and a Truth called begun.\n\nA Job called job is ready at a Number called time with a Map of Text to Number called ends:\n    For each need in the needs of job:\n        If ends is not containing need:\n            The answer is false.\n        If the value of need in ends is greater than time:\n            The answer is false.\n    The answer is true.\n\nThe words of a Text called line is a List of Text:\n    result is a new List of Text.\n    For each piece in the pieces of line by \" \":\n        If piece is not empty:\n            result gains piece.\n    The answer is result.\n\nThe program runs:\n    workers is the number of the item of (the words of the line of the program) at 1.\n    jobs is a new List of Job.\n    While the program is not exhausted:\n        parts is the words of the line of the program.\n        If parts is not empty:\n            needs is a new List of Text.\n            For each i from 3 to the length of parts:\n                needs gains the item of parts at i.\n            jobs gains a new Job with name the item of parts at 1, duration the number of the item of parts at 2, needs needs, and begun false.\n    The program sorts jobs by name.\n    ends is a new Map of Text to Number.\n    time is 0.\n    While true:\n        busy is 0.\n        For each title in ends:\n            If the value of title in ends is greater than time:\n                busy grows by 1.\n        For each job in jobs:\n            If busy is less than workers and (the begun of job is false):\n                If job is ready at time with ends:\n                    The begun of job becomes true.\n                    finish is time plus the duration of job.\n                    The value of (the name of job) in ends becomes finish.\n                    busy grows by 1.\n                    The program prints the name of job followed by \" \" followed by time followed by \" \" followed by finish.\n        upcoming is 0.\n        For each title in ends:\n            finish is the value of title in ends.\n            If finish is greater than time:\n                If upcoming is 0 or finish is less than upcoming:\n                    upcoming becomes finish.\n        If upcoming is 0:\n            The loop ends.\n        time becomes upcoming.\n    The program prints \"done \" followed by time.\n",
+    "output_tokens": 1518,
+    "thinking_tokens": 807,
+    "cost": 0.0175292
+   }
+  ]
+ },
+ {
+  "task": "workers",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport heapq\n\n\ndef main():\n    lines = [line.split() for line in sys.stdin if line.strip()]\n    if not lines:\n        return\n    workers = int(lines[0][0])\n    duration = {}\n    waiting = {}\n    dependents = {}\n    for parts in lines[1:]:\n        name = parts[0]\n        duration[name] = int(parts[1])\n        deps = set(parts[2:])\n        waiting[name] = len(deps)\n        for d in deps:\n            dependents.setdefault(d, []).append(name)\n\n    ready = [name for name in duration if waiting[name] == 0]\n    heapq.heapify(ready)\n    running = []\n    time = 0\n    while ready or running:\n        while ready and len(running) < workers:\n            name = heapq.heappop(ready)\n            finish = time + duration[name]\n            heapq.heappush(running, (finish, name))\n            print(name, time, finish)\n        if not running:\n            break\n        time = running[0][0]\n        while running and running[0][0] == time:\n            _, name = heapq.heappop(running)\n            for other in dependents.get(name, []):\n                waiting[other] -= 1\n                if waiting[other] == 0:\n                    heapq.heappush(ready, other)\n    print(\"done\", time)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 437,
+    "thinking_tokens": 0,
+    "cost": 0.0061581
+   }
+  ]
+ },
+ {
+  "task": "justify",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Justifies paragraphs to the width given on the first line.\n\nThe program spreads a List of Text called row to a Number called width:\n    count is the length of row.\n    If count is 1:\n        The program prints the item of row at 1.\n        The work ends.\n    gaps is count minus 1.\n    letters is 0.\n    For each word in row:\n        letters grows by the length of word.\n    spaces is width minus letters.\n    base is spaces divided by gaps.\n    extra is spaces modulo gaps.\n    result is the item of row at 1.\n    For each i from 2 to count:\n        pad is base.\n        If i minus 1 is at most extra:\n            pad grows by 1.\n        For each j from 1 to pad:\n            result becomes result followed by \" \".\n        result becomes result followed by the item of row at i.\n    The program prints result.\n\nThe program justifies a List of Text called words to a Number called width:\n    row is a new List of Text.\n    used is 0.\n    For each word in words:\n        If row is empty:\n            used becomes the length of word.\n        Otherwise, if used plus 1 plus the length of word is greater than width:\n            The program spreads row to width.\n            row becomes a new List of Text.\n            used becomes the length of word.\n        Otherwise:\n            used grows by 1 plus the length of word.\n        row gains word.\n    The program prints the joining of row with \" \".\n\nThe program runs:\n    width is the number of the line of the program.\n    words is a new List of Text.\n    printed is false.\n    done is false.\n    While done is false:\n        line is \"\".\n        If the program is exhausted:\n            done becomes true.\n        Otherwise:\n            line becomes the line of the program.\n        found is the pieces of line by \" \".\n        found becomes found that are not empty.\n        If found is empty:\n            If words is not empty:\n                If printed:\n                    The program prints \"\".\n                The program justifies words to width.\n                printed becomes true.\n                words becomes a new List of Text.\n        Otherwise:\n            For each word in found:\n                words gains word.\n",
+    "output_tokens": 1296,
+    "thinking_tokens": 640,
+    "cost": 0.015299800000000002
+   }
+  ]
+ },
+ {
+  "task": "justify",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef justify(words, width):\n    lines = []\n    line = []\n    length = 0\n    for w in words:\n        if line and length + 1 + len(w) > width:\n            lines.append(line)\n            line = []\n            length = 0\n        length += len(w) + (1 if line else 0)\n        line.append(w)\n    if line:\n        lines.append(line)\n\n    out = []\n    for i, line in enumerate(lines):\n        if i == len(lines) - 1 or len(line) == 1:\n            out.append(\" \".join(line))\n            continue\n        gaps = len(line) - 1\n        spaces = width - sum(map(len, line))\n        base, extra = divmod(spaces, gaps)\n        parts = []\n        for j, w in enumerate(line[:-1]):\n            parts.append(w + \" \" * (base + (1 if j < extra else 0)))\n        parts.append(line[-1])\n        out.append(\"\".join(parts))\n    return \"\\n\".join(out)\n\ndef main():\n    data = sys.stdin.read().split(\"\\n\")\n    width = int(data[0].strip())\n    paragraphs = []\n    current = []\n    for row in data[1:]:\n        words = row.split()\n        if words:\n            current.extend(words)\n        elif current:\n            paragraphs.append(current)\n            current = []\n    if current:\n        paragraphs.append(current)\n    if paragraphs:\n        print(\"\\n\\n\".join(justify(p, width) for p in paragraphs))\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 492,
+    "thinking_tokens": 0,
+    "cost": 0.008524
+   }
+  ]
+ },
+ {
+  "task": "machine",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Runs a program for a small register machine, read from standard input.\n\nAn Instruction has a Text called op, a Number called register, a Number called source, a Text called place, and a Number called target.\n\nThe slot of a Text called name in a Map of Text to Number called slots with a List of Number called values is a Number:\n    If slots is not containing name:\n        start is 0.\n        If name is numeric or name is starting with \"-\":\n            start becomes the number of name.\n        values gains start.\n        The value of name in slots becomes the length of values.\n    The answer is the value of name in slots.\n\nThe program runs:\n    slots is a new Map of Text to Number.\n    values is a new List of Number.\n    labels is a new Map of Text to Number.\n    code is a new List of Instruction.\n    For each line in the lines of the input of the program:\n        words is (the pieces of line by \" \") that are not empty.\n        If words is empty:\n            The loop continues.\n        op is the item of words at 1.\n        If op is \"label\":\n            The value of (the item of words at 2) in labels becomes the length of code plus 1.\n            The loop continues.\n        step is a new Instruction with op op, register 0, source 0, place \"\", and target 0.\n        If op is \"jump\" or op is \"call\":\n            The place of step becomes the item of words at 2.\n        Otherwise, if op is \"jzero\" or op is \"jneg\":\n            The register of step becomes the slot of (the item of words at 2) in slots with values.\n            The place of step becomes the item of words at 3.\n        Otherwise, if op is \"print\":\n            The register of step becomes the slot of (the item of words at 2) in slots with values.\n        Otherwise, if (op is \"load\" or op is \"add\") or (op is \"sub\" or op is \"mul\"):\n            The register of step becomes the slot of (the item of words at 2) in slots with values.\n            The source of step becomes the slot of (the item of words at 3) in slots with values.\n        code gains step.\n    For each step in code:\n        If the place of step is not empty:\n            The target of step becomes the value of (the place of step) in labels.\n    returns is a new List of Number.\n    depth is 0.\n    current is 1.\n    size is the length of code.\n    While current is at most size:\n        step is the item of code at current.\n        current grows by 1.\n        op is the op of step.\n        r is the register of step.\n        s is the source of step.\n        If op is \"add\":\n            The item of values at r becomes the item of values at r plus the item of values at s.\n        Otherwise, if op is \"sub\":\n            The item of values at r becomes the item of values at r minus the item of values at s.\n        Otherwise, if op is \"mul\":\n            The item of values at r becomes the item of values at r times the item of values at s.\n        Otherwise, if op is \"load\":\n            The item of values at r becomes the item of values at s.\n        Otherwise, if op is \"jzero\":\n            If the item of values at r is 0:\n                current becomes the target of step.\n        Otherwise, if op is \"jneg\":\n            If the item of values at r is less than 0:\n                current becomes the target of step.\n        Otherwise, if op is \"jump\":\n            current becomes the target of step.\n        Otherwise, if op is \"print\":\n            The program prints the item of values at r.\n        Otherwise, if op is \"call\":\n            depth grows by 1.\n            If depth is greater than the length of returns:\n                returns gains current.\n            Otherwise:\n                The item of returns at depth becomes current.\n            current becomes the target of step.\n        Otherwise, if op is \"return\":\n            If depth is 0:\n                The loop ends.\n            current becomes the item of returns at depth.\n            depth shrinks by 1.\n        Otherwise, if op is \"halt\":\n            The loop ends.\n",
+    "output_tokens": 1963,
+    "thinking_tokens": 755,
+    "cost": 0.0219802
+   }
+  ]
+ },
+ {
+  "task": "machine",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    program = []\n    labels = {}\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        if parts[0] == 'label':\n            labels[parts[1]] = len(program)\n        else:\n            program.append(parts)\n\n    regs = {}\n    stack = []\n    out = []\n\n    def value(v):\n        if v.lstrip('-').isdigit():\n            return int(v)\n        return regs.get(v, 0)\n\n    pc = 0\n    n = len(program)\n    while pc < n:\n        ins = program[pc]\n        op = ins[0]\n        pc += 1\n        if op == 'load':\n            regs[ins[1]] = value(ins[2])\n        elif op == 'add':\n            regs[ins[1]] = regs.get(ins[1], 0) + value(ins[2])\n        elif op == 'sub':\n            regs[ins[1]] = regs.get(ins[1], 0) - value(ins[2])\n        elif op == 'mul':\n            regs[ins[1]] = regs.get(ins[1], 0) * value(ins[2])\n        elif op == 'print':\n            x = regs.get(ins[1], 0)\n            try:\n                out.append(str(x))\n            except ValueError:\n                sys.set_int_max_str_digits(0)\n                out.append(str(x))\n            if len(out) >= 1000:\n                print('\\n'.join(out))\n                out.clear()\n        elif op == 'jump':\n            pc = labels[ins[1]]\n        elif op == 'jzero':\n            if regs.get(ins[1], 0) == 0:\n                pc = labels[ins[2]]\n        elif op == 'jneg':\n            if regs.get(ins[1], 0) < 0:\n                pc = labels[ins[2]]\n        elif op == 'call':\n            stack.append(pc)\n            pc = labels[ins[1]]\n        elif op == 'return':\n            pc = stack.pop()\n        elif op == 'halt':\n            break\n\n    if out:\n        print('\\n'.join(out))\n\n\nmain()\n",
+    "output_tokens": 685,
+    "thinking_tokens": 0,
+    "cost": 0.0086351
+   }
+  ]
+ },
+ {
+  "task": "sheet",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Works out spreadsheet cells from left to right, taking each cell after the cells it uses.\nNote: A cell that is never reached is in a cycle or uses one, so it stays bad.\n\nA Cell has a Text called name, a List of Text called words, a Number called waiting, a Number called result, a Truth called good, and a List of Cell called users.\n\nA Text called word is referring:\n    The answer is the byte of word at 1 is at least 65.\n\nA Cell called cell links with a Map of Text to Cell called cells:\n    words is the words of cell.\n    position is 3.\n    While position is at most the length of words:\n        word is the item of words at position.\n        If word is referring:\n            If cells is containing word:\n                other is the value of word in cells.\n                users is the users of other.\n                users gains cell.\n                The waiting of cell grows by 1.\n        position grows by 2.\n\nA Cell called cell settles with a Map of Text to Cell called cells:\n    words is the words of cell.\n    total is 0.\n    position is 3.\n    While position is at most the length of words:\n        word is the item of words at position.\n        term is 0.\n        If word is referring:\n            If cells is not containing word:\n                The work ends.\n            other is the value of word in cells.\n            If the good of other is false:\n                The work ends.\n            term becomes the result of other.\n        Otherwise:\n            term becomes the number of word.\n        If position is 3:\n            total becomes term.\n        Otherwise:\n            sign is the item of words at (position minus 1).\n            If sign is \"+\":\n                total becomes total plus term.\n            Otherwise, if sign is \"-\":\n                total becomes total minus term.\n            Otherwise:\n                total becomes total times term.\n        position grows by 2.\n    The result of cell becomes total.\n    The good of cell becomes true.\n\nThe program runs:\n    cells is a new Map of Text to Cell.\n    order is a new List of Cell.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            words is the pieces of line by \" \".\n            name is the item of words at 1.\n            cell is a new Cell with name name, words words, waiting 0, result 0, good false, and users (a new List of Cell).\n            The value of name in cells becomes cell.\n            order gains cell.\n    For each cell in order:\n        cell links with cells.\n    ready is a new List of Cell.\n    For each cell in order:\n        If the waiting of cell is 0:\n            ready gains cell.\n    next is 1.\n    While next is at most the length of ready:\n        cell is the item of ready at next.\n        cell settles with cells.\n        For each user in the users of cell:\n            The waiting of user shrinks by 1.\n            If the waiting of user is 0:\n                ready gains user.\n        next grows by 1.\n    For each cell in order:\n        If the good of cell is true:\n            The program prints the name of cell followed by \" \" followed by the result of cell.\n        Otherwise:\n            The program prints the name of cell followed by \" error\".\n",
+    "output_tokens": 1889,
+    "thinking_tokens": 918,
+    "cost": 0.021235200000000003
+   }
+  ]
+ },
+ {
+  "task": "sheet",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef main():\n    if hasattr(sys, \"set_int_max_str_digits\"):\n        sys.set_int_max_str_digits(0)\n\n    order = []\n    cells = {}\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        order.append(parts[0])\n        cells[parts[0]] = parts[2:]\n\n    def is_number(token):\n        return token.lstrip(\"-\").isdigit()\n\n    waiting = {}\n    users = {name: [] for name in cells}\n    for name, tokens in cells.items():\n        deps = {t for t in tokens[::2] if not is_number(t)}\n        waiting[name] = len(deps)\n        for dep in deps:\n            if dep in users:\n                users[dep].append(name)\n\n    # Cells on a cycle, using a cycle, or using an undefined cell\n    # never become ready, so they never get a value.\n    values = {}\n    ready = [name for name in cells if waiting[name] == 0]\n    while ready:\n        name = ready.pop()\n        tokens = cells[name]\n\n        def value(token):\n            return int(token) if is_number(token) else values[token]\n\n        result = value(tokens[0])\n        for i in range(1, len(tokens), 2):\n            operand = value(tokens[i + 1])\n            if tokens[i] == \"+\":\n                result += operand\n            elif tokens[i] == \"-\":\n                result -= operand\n            else:\n                result *= operand\n        values[name] = result\n\n        for user in users[name]:\n            waiting[user] -= 1\n            if waiting[user] == 0:\n                ready.append(user)\n\n    for name in order:\n        print(name, values.get(name, \"error\"))\n\nmain()\n",
+    "output_tokens": 782,
+    "thinking_tokens": 224,
+    "cost": 0.0096121
+   }
+  ]
+ },
+ {
+  "task": "roads",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Finds the shortest route between two towns. Ties go to fewer towns, then to alphabetical order.\nNote: It searches outward from the destination, then walks forward from the start.\n\nA Road has a Text called far and a Number called size.\n\nAn Entry has a Text called town, a Number called distance, and a Number called hops.\n\nThe words of a Text called line is a List of Text:\n    clean is the item of (the pieces of line by \"\\r\") at 1.\n    result is the pieces of clean by \" \".\n    The answer is result that are not empty.\n\nAn Entry called one is better than an Entry called two:\n    If the distance of one is less than the distance of two:\n        The answer is true.\n    If the distance of one is greater than the distance of two:\n        The answer is false.\n    The answer is the hops of one is less than the hops of two.\n\nA List of Entry called heap swaps a Number called i with a Number called j:\n    held is the item of heap at i.\n    The item of heap at i becomes the item of heap at j.\n    The item of heap at j becomes held.\n\nA List of Entry called heap takes an Entry called entry:\n    heap gains entry.\n    i is the length of heap.\n    While i is greater than 1:\n        parent is i divided by 2.\n        child is the item of heap at i.\n        above is the item of heap at parent.\n        If child is not better than above:\n            The loop ends.\n        heap swaps i with parent.\n        i becomes parent.\n\nThe smallest of a List of Entry called heap is an Entry:\n    top is the item of heap at 1.\n    last is the item of heap at (the length of heap).\n    heap shrinks to (the length of heap minus 1).\n    If heap is empty:\n        The answer is top.\n    The item of heap at 1 becomes last.\n    i is 1.\n    size is the length of heap.\n    While i times 2 is at most size:\n        child is i times 2.\n        If child is less than size:\n            left is the item of heap at child.\n            right is the item of heap at (child plus 1).\n            If right is better than left:\n                child grows by 1.\n        lower is the item of heap at child.\n        upper is the item of heap at i.\n        If lower is not better than upper:\n            The loop ends.\n        heap swaps i with child.\n        i becomes child.\n    The answer is top.\n\nThe program runs:\n    ends is the words of (the line of the program).\n    start is the item of ends at 1.\n    finish is the item of ends at 2.\n    roads is a new Map of Text to List of Road.\n    roads starts start at a new List of Road.\n    roads starts finish at a new List of Road.\n    While the program is not exhausted:\n        parts is the words of (the line of the program).\n        If the length of parts is less than 3:\n            The loop continues.\n        first is the item of parts at 1.\n        second is the item of parts at 2.\n        size is the number of the item of parts at 3.\n        roads starts first at a new List of Road.\n        roads starts second at a new List of Road.\n        outward is the value of first in roads.\n        outward gains a new Road with far second and size size.\n        inward is the value of second in roads.\n        inward gains a new Road with far first and size size.\n    best is a new Map of Text to Entry.\n    heap is a new List of Entry.\n    origin is a new Entry with town finish, distance 0, and hops 0.\n    The value of finish in best becomes origin.\n    heap takes origin.\n    While heap is not empty:\n        entry is the smallest of heap.\n        town is the town of entry.\n        known is the value of town in best.\n        If entry is not known:\n            The loop continues.\n        For each road in the value of town in roads:\n            next is the far of road.\n            total is the distance of entry plus the size of road.\n            count is the hops of entry plus 1.\n            candidate is a new Entry with town next, distance total, and hops count.\n            If best is containing next:\n                old is the value of next in best.\n                If candidate is not better than old:\n                    The loop continues.\n            The value of next in best becomes candidate.\n            heap takes candidate.\n    If best is not containing start:\n        The program prints \"no route\".\n        The work ends.\n    route is a new List of Text.\n    route gains start.\n    current is start.\n    While current is not finish:\n        here is the value of current in best.\n        chosen is \"\".\n        For each road in the value of current in roads:\n            next is the far of road.\n            If best is containing next:\n                there is the value of next in best.\n                total is the distance of there plus the size of road.\n                count is the hops of there plus 1.\n                If total is the distance of here and (count is the hops of here):\n                    If chosen is empty or ((the order of next and chosen) is less than 0):\n                        chosen becomes next.\n        route gains chosen.\n        current becomes chosen.\n    first-entry is the value of start in best.\n    The program prints the distance of first-entry.\n    The program prints the joining of route with \" \".\n",
+    "output_tokens": 3103,
+    "thinking_tokens": 1532,
+    "cost": 0.0333752
+   }
+  ]
+ },
+ {
+  "task": "roads",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport heapq\n\n\ndef main():\n    lines = [line.split() for line in sys.stdin if line.strip()]\n    start, goal = lines[0]\n\n    graph = {}\n    for a, b, length in lines[1:]:\n        w = int(length)\n        graph.setdefault(a, []).append((b, w))\n        graph.setdefault(b, []).append((a, w))\n\n    # Search from the goal; each label is (distance, number of roads).\n    best = {goal: (0, 0)}\n    queue = [(0, 0, goal)]\n    while queue:\n        dist, hops, town = heapq.heappop(queue)\n        if (dist, hops) > best[town]:\n            continue\n        for other, w in graph.get(town, []):\n            label = (dist + w, hops + 1)\n            if other not in best or label < best[other]:\n                best[other] = label\n                heapq.heappush(queue, (label[0], label[1], other))\n\n    if start not in best:\n        print(\"no route\")\n        return\n\n    # Walk forward, always taking the alphabetically first optimal next town.\n    route = [start]\n    town = start\n    while town != goal:\n        dist, hops = best[town]\n        town = min(\n            other for other, w in graph[town]\n            if best.get(other) == (dist - w, hops - 1)\n        )\n        route.append(town)\n\n    print(best[start][0])\n    print(\" \".join(route))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 638,
+    "thinking_tokens": 167,
+    "cost": 0.009884
+   }
+  ]
+ },
+ {
+  "task": "market",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Matches buy and sell orders by best price, then by longest wait.\n\nAn Order has a Number called quantity and a Number called price.\n\nAn Order called entry is open:\n    The answer is the quantity of entry is greater than 0.\n\nAn Order called entry is acceptable to an Order called incoming for a Truth called buying:\n    If buying:\n        The answer is the price of entry is at most the price of incoming.\n    The answer is the price of entry is at least the price of incoming.\n\nAn Order called entry is better than an Order called rival for a Truth called buying:\n    If buying:\n        The answer is the price of entry is less than the price of rival.\n    The answer is the price of entry is greater than the price of rival.\n\nAn Order called incoming trades with a List of Order called others for a Truth called buying:\n    While incoming is open:\n        best is a new List of Order.\n        For each entry in others:\n            If entry is open and entry is acceptable to incoming for buying:\n                If best is empty:\n                    best gains entry.\n                Otherwise, if entry is better than (the item of best at 1) for buying:\n                    The item of best at 1 becomes entry.\n        If best is empty:\n            The loop ends.\n        choice is the item of best at 1.\n        amount is the minimum of (the quantity of incoming) and (the quantity of choice).\n        The program prints \"trade \" followed by amount followed by \" \" followed by the price of choice.\n        The quantity of incoming shrinks by amount.\n        The quantity of choice shrinks by amount.\n\nThe program runs:\n    sells is a new List of Order.\n    buys is a new List of Order.\n    While the program is not exhausted:\n        words is the pieces of (the line of the program) by \" \".\n        If the length of words is at least 3:\n            side is the item of words at 1.\n            incoming is a new Order with quantity the number of the item of words at 2, price the number of the item of words at 3.\n            If side is \"buy\":\n                incoming trades with sells for true.\n                sells becomes the sells that are open.\n                If incoming is open:\n                    buys gains incoming.\n            Otherwise:\n                incoming trades with buys for false.\n                buys becomes the buys that are open.\n                If incoming is open:\n                    sells gains incoming.\n    The program sorts sells by price.\n    The program sorts buys by falling price.\n    For each entry in sells:\n        The program prints \"sell \" followed by the quantity of entry followed by \" \" followed by the price of entry.\n    For each entry in buys:\n        The program prints \"buy \" followed by the quantity of entry followed by \" \" followed by the price of entry.\n",
+    "output_tokens": 2081,
+    "thinking_tokens": 1241,
+    "cost": 0.0231617
+   }
+  ]
+ },
+ {
+  "task": "market",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport heapq\n\n\ndef main():\n    buys = []   # (-price, arrival, [quantity])\n    sells = []  # (price, arrival, [quantity])\n    out = []\n    arrival = 0\n\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        side = parts[0]\n        qty = int(parts[1])\n        price = int(parts[2])\n        arrival += 1\n        is_buy = side == 'buy'\n        other = sells if is_buy else buys\n\n        while qty > 0 and other:\n            key, _, rest = other[0]\n            waiting_price = key if is_buy else -key\n            if is_buy and waiting_price > price:\n                break\n            if not is_buy and waiting_price < price:\n                break\n            traded = min(qty, rest[0])\n            out.append(f\"trade {traded} {waiting_price}\")\n            qty -= traded\n            rest[0] -= traded\n            if rest[0] == 0:\n                heapq.heappop(other)\n\n        if qty > 0:\n            if is_buy:\n                heapq.heappush(buys, (-price, arrival, [qty]))\n            else:\n                heapq.heappush(sells, (price, arrival, [qty]))\n\n    for key, _, rest in sorted(sells):\n        out.append(f\"sell {rest[0]} {key}\")\n    for key, _, rest in sorted(buys):\n        out.append(f\"buy {rest[0]} {-key}\")\n\n    if out:\n        print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 515,
+    "thinking_tokens": 0,
+    "cost": 0.0069445999999999996
+   }
+  ]
+ },
+ {
+  "task": "query",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:67: error: 'numeric' is already an adjective\n  hint: choose another name\n",
+    "code": "Note: Reads a table and then queries on it, and prints the chosen values of the matching rows.\n\nA Row has a List of Text called cells, a Number called amount, and a Text called label.\n\nA Text called cell is satisfying a Text called wanted under a Text called sign:\n    If cell is numeric and wanted is numeric:\n        left is the number of cell.\n        right is the number of wanted.\n        If sign is \"<\":\n            The answer is left is less than right.\n        If sign is \">\":\n            The answer is left is greater than right.\n        The answer is left is right.\n    The answer is cell is wanted.\n\nThe program runs:\n    lines is the lines of the input of the program.\n    header is (the pieces of (the item of lines at 1) by \" \") that are not empty.\n    places is a new Map of Text to Number.\n    For each i from 1 to the length of header:\n        The value of (the item of header at i) in places becomes i.\n    rows is a new List of Row.\n    reading is true.\n    For each i from 2 to the length of lines:\n        line is the item of lines at i.\n        words is (the pieces of line by \" \") that are not empty.\n        If reading:\n            If words is empty:\n                reading becomes false.\n            Otherwise:\n                rows gains a new Row with cells words, amount 0, and label \"\".\n        Otherwise, if words is not empty:\n            chosen is a new List of Number.\n            next is 2.\n            selecting is true.\n            While selecting and next is at most the length of words:\n                word is the item of words at next.\n                If word is \"where\" or word is \"order\":\n                    selecting becomes false.\n                Otherwise:\n                    chosen gains the value of word in places.\n                    next grows by 1.\n            filtered is false.\n            place is 0.\n            sign is \"\".\n            wanted is \"\".\n            If next is at most the length of words:\n                If (the item of words at next) is \"where\":\n                    filtered becomes true.\n                    place becomes the value of (the item of words at (next plus 1)) in places.\n                    sign becomes the item of words at (next plus 2).\n                    wanted becomes the item of words at (next plus 3).\n                    next grows by 4.\n            found is a new List of Row.\n            For each row in rows:\n                keep is true.\n                If filtered:\n                    cell is the item of (the cells of row) at place.\n                    keep becomes cell is satisfying wanted under sign.\n                If keep:\n                    found gains row.\n            If next is less than the length of words:\n                key is the value of (the item of words at (next plus 1)) in places.\n                falling is false.\n                If (next plus 2) is at most the length of words:\n                    falling becomes (the item of words at (next plus 2)) is \"desc\".\n                numeric is true.\n                For each row in found:\n                    cell is the item of (the cells of row) at key.\n                    If cell is numeric:\n                        The amount of row becomes the number of cell.\n                    Otherwise:\n                        The label of row becomes cell.\n                        numeric becomes false.\n                If numeric:\n                    If falling:\n                        The program sorts found by falling amount.\n                    Otherwise:\n                        The program sorts found by amount.\n                Otherwise:\n                    If falling:\n                        The program sorts found by falling label.\n                    Otherwise:\n                        The program sorts found by label.\n            For each row in found:\n                shown is a new List of Text.\n                For each column in chosen:\n                    shown gains the item of (the cells of row) at column.\n                The program prints the joining of shown with \" \".\n            The program prints \"---\".\n",
+    "output_tokens": 2231,
+    "thinking_tokens": 1088,
+    "cost": 0.0246541
+   },
+   {
+    "outcome": "wrong",
+    "feedback": "Input:\na b c\nx 1 q\ny 1 r\nz 0 q\n\nselect c a order b\nselect a where c = q order b desc\nselect a where b < 0\n\nExpected output:\nq z\nq x\nr y\n---\nx\nz\n---\nnothing\n---\n\nActual output:\nq z\nq x\nr y\n---\nx\nz\n---\n---\n",
+    "code": "Note: Reads a table and then queries on it, and prints the chosen values of the matching rows.\n\nA Row has a List of Text called cells, a Number called amount, and a Text called label.\n\nA Text called cell is satisfying a Text called wanted under a Text called sign:\n    If cell is numeric and wanted is numeric:\n        left is the number of cell.\n        right is the number of wanted.\n        If sign is \"<\":\n            The answer is left is less than right.\n        If sign is \">\":\n            The answer is left is greater than right.\n        The answer is left is right.\n    The answer is cell is wanted.\n\nThe program runs:\n    lines is the lines of the input of the program.\n    header is (the pieces of (the item of lines at 1) by \" \") that are not empty.\n    places is a new Map of Text to Number.\n    For each i from 1 to the length of header:\n        The value of (the item of header at i) in places becomes i.\n    rows is a new List of Row.\n    reading is true.\n    For each i from 2 to the length of lines:\n        line is the item of lines at i.\n        words is (the pieces of line by \" \") that are not empty.\n        If reading:\n            If words is empty:\n                reading becomes false.\n            Otherwise:\n                rows gains a new Row with cells words, amount 0, and label \"\".\n        Otherwise, if words is not empty:\n            chosen is a new List of Number.\n            next is 2.\n            selecting is true.\n            While selecting and next is at most the length of words:\n                word is the item of words at next.\n                If word is \"where\" or word is \"order\":\n                    selecting becomes false.\n                Otherwise:\n                    chosen gains the value of word in places.\n                    next grows by 1.\n            filtered is false.\n            place is 0.\n            sign is \"\".\n            wanted is \"\".\n            If next is at most the length of words:\n                If (the item of words at next) is \"where\":\n                    filtered becomes true.\n                    place becomes the value of (the item of words at (next plus 1)) in places.\n                    sign becomes the item of words at (next plus 2).\n                    wanted becomes the item of words at (next plus 3).\n                    next grows by 4.\n            found is a new List of Row.\n            For each row in rows:\n                keep is true.\n                If filtered:\n                    cell is the item of (the cells of row) at place.\n                    keep becomes cell is satisfying wanted under sign.\n                If keep:\n                    found gains row.\n            If next is less than the length of words:\n                key is the value of (the item of words at (next plus 1)) in places.\n                descending is false.\n                If (next plus 2) is at most the length of words:\n                    descending becomes (the item of words at (next plus 2)) is \"desc\".\n                all-numbers is true.\n                For each row in found:\n                    cell is the item of (the cells of row) at key.\n                    If cell is numeric:\n                        The amount of row becomes the number of cell.\n                    Otherwise:\n                        The label of row becomes cell.\n                        all-numbers becomes false.\n                If all-numbers:\n                    If descending:\n                        The program sorts found by falling amount.\n                    Otherwise:\n                        The program sorts found by amount.\n                Otherwise:\n                    If descending:\n                        The program sorts found by falling label.\n                    Otherwise:\n                        The program sorts found by label.\n            For each row in found:\n                shown is a new List of Text.\n                For each column in chosen:\n                    shown gains the item of (the cells of row) at column.\n                The program prints the joining of shown with \" \".\n            The program prints \"---\".\n",
+    "output_tokens": 1632,
+    "thinking_tokens": 483,
+    "cost": 0.0253553
+   }
+  ]
+ },
+ {
+  "task": "query",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "wrong",
+    "feedback": "Input:\na b c\nx 1 q\ny 1 r\nz 0 q\n\nselect c a order b\nselect a where c = q order b desc\nselect a where b < 0\n\nExpected output:\nq z\nq x\nr y\n---\nx\nz\n---\nnothing\n---\n\nActual output:\nq z\r\nq x\r\nr y\r\n---\r\nx\r\nz\r\n---\r\n---\r\n",
+    "code": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().split('\\n')\n    lines = [line.rstrip('\\r') for line in lines]\n\n    i = 0\n    while i < len(lines) and not lines[i].strip():\n        i += 1\n    if i == len(lines):\n        return\n\n    names = lines[i].split()\n    i += 1\n    rows = []\n    while i < len(lines) and lines[i].strip():\n        rows.append(lines[i].split())\n        i += 1\n\n    column = {name: k for k, name in enumerate(names)}\n    numeric = [all(row[k].isdecimal() for row in rows) for k in range(len(names))]\n\n    def value(text, k):\n        return int(text) if numeric[k] else text\n\n    out = []\n    for line in lines[i:]:\n        tokens = line.split()\n        if not tokens:\n            continue\n\n        # Parse from the end, so that columns named like keywords still work.\n        end = len(tokens)\n        order = None\n        descending = False\n        if end >= 5 and tokens[end - 4] == 'order' and tokens[end - 1] == 'desc' and tokens[end - 3] in column and tokens[end - 2] == column:\n            pass\n        if end >= 5 and tokens[end - 1] == 'desc' and tokens[end - 3] == 'order':\n            order = column[tokens[end - 2]]\n            descending = True\n            end -= 3\n        elif end >= 4 and tokens[end - 2] == 'order':\n            order = column[tokens[end - 1]]\n            end -= 2\n\n        condition = None\n        if end >= 6 and tokens[end - 4] == 'where' and tokens[end - 2] in ('=', '<', '>'):\n            k = column[tokens[end - 3]]\n            condition = (k, tokens[end - 2], value(tokens[end - 1], k))\n            end -= 4\n\n        selected = [column[name] for name in tokens[1:end]]\n\n        result = rows\n        if condition:\n            k, op, target = condition\n            if op == '=':\n                result = [r for r in result if value(r[k], k) == target]\n            elif op == '<':\n                result = [r for r in result if value(r[k], k) < target]\n            else:\n                result = [r for r in result if value(r[k], k) > target]\n\n        if order is not None:\n            # sorted() keeps ties in table order, also with reverse=True.\n            result = sorted(result, key=lambda r: value(r[order], order), reverse=descending)\n\n        for r in result:\n            out.append(' '.join(r[k] for k in selected))\n        out.append('---')\n\n    if out:\n        print('\\n'.join(out))\n\n\nmain()\n",
+    "output_tokens": 867,
+    "thinking_tokens": 0,
+    "cost": 0.010457000000000001
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().split('\\n')\n    lines = [line.rstrip('\\r') for line in lines]\n\n    i = 0\n    while i < len(lines) and not lines[i].strip():\n        i += 1\n    if i == len(lines):\n        return\n\n    names = lines[i].split()\n    i += 1\n    rows = []\n    while i < len(lines) and lines[i].strip():\n        rows.append(lines[i].split())\n        i += 1\n\n    column = {name: k for k, name in enumerate(names)}\n    # With no rows the column types are unknown, so values are left as text.\n    numeric = [bool(rows) and all(row[k].isdecimal() for row in rows)\n               for k in range(len(names))]\n\n    def value(text, k):\n        return int(text) if numeric[k] else text\n\n    out = []\n    for line in lines[i:]:\n        tokens = line.split()\n        if not tokens:\n            continue\n\n        # Parse from the end, so that columns named like keywords still work.\n        end = len(tokens)\n        order = None\n        descending = False\n        if end >= 5 and tokens[end - 1] == 'desc' and tokens[end - 3] == 'order':\n            order = column[tokens[end - 2]]\n            descending = True\n            end -= 3\n        elif end >= 4 and tokens[end - 2] == 'order':\n            order = column[tokens[end - 1]]\n            end -= 2\n\n        condition = None\n        if end >= 6 and tokens[end - 4] == 'where' and tokens[end - 2] in ('=', '<', '>'):\n            k = column[tokens[end - 3]]\n            condition = (k, tokens[end - 2], value(tokens[end - 1], k))\n            end -= 4\n\n        selected = [column[name] for name in tokens[1:end]]\n\n        result = rows\n        if condition:\n            k, op, target = condition\n            if op == '=':\n                result = [r for r in result if value(r[k], k) == target]\n            elif op == '<':\n                result = [r for r in result if value(r[k], k) < target]\n            else:\n                result = [r for r in result if value(r[k], k) > target]\n\n        if order is not None:\n            # sorted() keeps ties in table order, also with reverse=True.\n            result = sorted(result, key=lambda r: value(r[order], order), reverse=descending)\n\n        for r in result:\n            out.append(' '.join(r[k] for k in selected))\n        # The expected output shows the word \"nothing\" for an empty result.\n        if not result:\n            out.append('nothing')\n        out.append('---')\n\n    if out:\n        print('\\n'.join(out))\n\n\nmain()\n",
+    "output_tokens": 1233,
+    "thinking_tokens": 366,
+    "cost": 0.020234000000000002
+   }
+  ]
+ },
+ {
+  "task": "change-library",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The copies is a new Map of Text to Number.\n\nThe queues is a new Map of Text to List of Text.\n\nThe program lends a Text called title to a Text called person:\n    If the value of title in copies is 0:\n        queues starts title at a new List of Text.\n        queue is the value of title in queues.\n        queue gains person.\n        The program prints person followed by \" waits for \" followed by title.\n        The work ends.\n    The value of title in copies shrinks by 1.\n    The program prints person followed by \" borrows \" followed by title.\n\nThe program accepts a Text called title from a Text called person:\n    The program prints person followed by \" returns \" followed by title.\n    The value of title in copies grows by 1.\n    If queues is containing title:\n        queue is the value of title in queues.\n        If queue is not empty:\n            next-person is the item of queue at 1.\n            The program reverses queue.\n            size is the length of queue.\n            queue shrinks to size minus 1.\n            The program reverses queue.\n            The program lends title to next-person.\n\nThe program counts a Text called title:\n    If queues is containing title:\n        The program prints the length of (the value of title in queues).\n    Otherwise:\n        The program prints 0.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        command is the item of words at 1.\n        title is the item of words at 2.\n        If command is \"add\":\n            The value of title in copies becomes the number of the item of words at 3.\n        Otherwise, if command is \"borrow\":\n            The program lends title to the item of words at 3.\n        Otherwise, if command is \"queue\":\n            The program counts title.\n        Otherwise:\n            The program accepts title from the item of words at 3.\n",
+    "output_tokens": 1123,
+    "thinking_tokens": 569,
+    "cost": 0.0136083
+   }
+  ]
+ },
+ {
+  "task": "change-library",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom collections import deque\n\ncopies = {}\nqueues = {}\n\n\ndef lend(title, person):\n    if copies[title] == 0:\n        print(person, \"waits for\", title)\n        queues.setdefault(title, deque()).append(person)\n        return\n    copies[title] -= 1\n    print(person, \"borrows\", title)\n\n\ndef accept(title, person):\n    print(person, \"returns\", title)\n    copies[title] += 1\n    if queues.get(title):\n        lend(title, queues[title].popleft())\n\n\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    command, title = words[0], words[1]\n    if command == \"add\":\n        copies[title] = int(words[2])\n    elif command == \"borrow\":\n        lend(title, words[2])\n    elif command == \"queue\":\n        print(len(queues.get(title, ())))\n    else:\n        accept(title, words[2])\n",
+    "output_tokens": 295,
+    "thinking_tokens": 0,
+    "cost": 0.004752600000000001
+   }
+  ]
+ },
+ {
+  "task": "change-calculator",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Reader has a List of Text called words, a Number called spot, and a Map of Text to Number called memory.\n\nA Reader called reader is finished:\n    The answer is the spot of reader is greater than the length of the words of reader.\n\nA Reader called reader is accepting a Text called word:\n    If reader is finished:\n        The answer is false.\n    If the item of the words of reader at the spot of reader is not word:\n        The answer is false.\n    The spot of reader grows by 1.\n    The answer is true.\n\nThe factor of a Reader called reader is a Number:\n    If reader is accepting \"(\":\n        inner is the sum of reader.\n        The spot of reader grows by 1.\n        The answer is inner.\n    word is the item of the words of reader at the spot of reader.\n    The spot of reader grows by 1.\n    If word is numeric:\n        The answer is the number of word.\n    If the memory of reader is containing word:\n        The answer is the value of word in the memory of reader.\n    The answer is 0.\n\nThe product of a Reader called reader is a Number:\n    result is the factor of reader.\n    While reader is accepting \"*\":\n        result becomes result times the factor of reader.\n    The answer is result.\n\nThe sum of a Reader called reader is a Number:\n    result is the product of reader.\n    While true:\n        If reader is accepting \"+\":\n            result grows by the product of reader.\n        Otherwise, if reader is accepting \"-\":\n            result shrinks by the product of reader.\n        Otherwise:\n            The answer is result.\n    The answer is result.\n\nThe program runs:\n    memory is a new Map of Text to Number.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        reader is a new Reader with words words, spot 1, and memory memory.\n        If (the length of words) is greater than 1 and (the item of words at 2) is \"=\":\n            The spot of reader becomes 3.\n            name is the item of words at 1.\n            The value of name in memory becomes the sum of reader.\n        Otherwise:\n            The program prints the sum of reader.\n",
+    "output_tokens": 1300,
+    "thinking_tokens": 630,
+    "cost": 0.015389
+   }
+  ]
+ },
+ {
+  "task": "change-calculator",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Reader:\n    def __init__(self, words, values):\n        self.words = words\n        self.values = values\n        self.spot = 0\n\n    def finished(self):\n        return self.spot >= len(self.words)\n\n    def accept(self, word):\n        if self.finished() or self.words[self.spot] != word:\n            return False\n        self.spot += 1\n        return True\n\n    def factor(self):\n        if self.accept(\"(\"):\n            result = self.sum()\n            self.accept(\")\")\n            return result\n        word = self.words[self.spot]\n        self.spot += 1\n        if word.isalpha():\n            return self.values.get(word, 0)\n        return int(word)\n\n    def product(self):\n        result = self.factor()\n        while self.accept(\"*\"):\n            result *= self.factor()\n        return result\n\n    def sum(self):\n        result = self.product()\n        while True:\n            if self.accept(\"+\"):\n                result += self.product()\n            elif self.accept(\"-\"):\n                result -= self.product()\n            else:\n                return result\n\n\nvalues = {}\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    if len(words) > 1 and words[1] == \"=\":\n        values[words[0]] = Reader(words[2:], values).sum()\n    else:\n        print(Reader(words, values).sum())\n",
+    "output_tokens": 564,
+    "thinking_tokens": 141,
+    "cost": 0.0074448
+   }
+  ]
+ },
+ {
+  "task": "change-rover",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Rover has a Number called x, a Number called y, a Number called x-step, a Number called y-step and a Number called bumps.\n\nA World has a Number called width, a Number called height and a Map of Text to Number called walls.\n\nA Rover called rover turns left:\n    old is the x-step of rover.\n    The x-step of rover becomes 0 minus the y-step of rover.\n    The y-step of rover becomes old.\n\nA Rover called rover advances in a World called world:\n    width is the width of world.\n    height is the height of world.\n    ahead-x is (the x of rover plus the x-step of rover plus width) modulo width.\n    ahead-y is (the y of rover plus the y-step of rover plus height) modulo height.\n    key is ahead-x followed by \" \" followed by ahead-y.\n    If the walls of world is containing key:\n        The bumps of rover grows by 1.\n    Otherwise:\n        The x of rover becomes ahead-x.\n        The y of rover becomes ahead-y.\n\nA Rover called rover obeys a Text called commands in a World called world:\n    For each i from 1 to the length of commands:\n        command is the slice of commands from i to i.\n        If command is \"F\":\n            rover advances in world.\n        Otherwise, if command is \"L\":\n            rover turns left.\n        Otherwise, if command is \"R\":\n            For each turn from 1 to 3:\n                rover turns left.\n\nThe program runs:\n    size is the pieces of (the line of the program) by \" \".\n    world is a new World with width the number of the item of size at 1, height the number of the item of size at 2, and walls a new Map of Text to Number.\n    commands is \"\".\n    While the program is not exhausted:\n        line is the line of the program.\n        If line is starting with \"wall \":\n            words is the pieces of line by \" \".\n            key is the number of the item of words at 2 followed by \" \" followed by the number of the item of words at 3.\n            The value of key in the walls of world becomes 1.\n        Otherwise:\n            commands becomes line.\n    rover is a new Rover with x 0, y 0, x-step 0, y-step 1, and bumps 0.\n    rover obeys commands in world.\n    The program prints the x of rover followed by \" \" followed by the y of rover followed by \" \" followed by the bumps of rover.\n",
+    "output_tokens": 1427,
+    "thinking_tokens": 683,
+    "cost": 0.0166553
+   }
+  ]
+ },
+ {
+  "task": "change-rover",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Rover:\n    def __init__(self, width, height, walls):\n        self.width = width\n        self.height = height\n        self.walls = walls\n        self.bumps = 0\n        self.x = 0\n        self.y = 0\n        self.x_step = 0\n        self.y_step = 1\n\n    def turn_left(self):\n        self.x_step, self.y_step = -self.y_step, self.x_step\n\n    def advance(self):\n        x = (self.x + self.x_step) % self.width\n        y = (self.y + self.y_step) % self.height\n        if (x, y) in self.walls:\n            self.bumps += 1\n        else:\n            self.x, self.y = x, y\n\n    def obey(self, commands):\n        for command in commands:\n            if command == \"F\":\n                self.advance()\n            elif command == \"L\":\n                self.turn_left()\n            else:\n                for _ in range(3):\n                    self.turn_left()\n\n\nsize, *wall_lines, commands = sys.stdin.read().splitlines()\nwidth, height = map(int, size.split())\nwalls = set()\nfor line in wall_lines:\n    _, x, y = line.split()\n    walls.add((int(x), int(y)))\n\nrover = Rover(width, height, walls)\nrover.obey(commands.strip())\nprint(rover.x, rover.y, rover.bumps)\n",
+    "output_tokens": 716,
+    "thinking_tokens": 284,
+    "cost": 0.008969
+   }
+  ]
+ },
+ {
+  "task": "change-report",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The program runs:\n    totals is a new Map of Text to Number.\n    breakdown is a new Map of Text to Map of Text to Number.\n    overall is 0.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        region is the item of words at 1.\n        product is the item of words at 2.\n        amount is the number of the item of words at 3.\n        totals starts region at 0.\n        The value of region in totals grows by amount.\n        breakdown starts region at a new Map of Text to Number.\n        sales is the value of region in breakdown.\n        sales starts product at 0.\n        The value of product in sales grows by amount.\n        overall grows by amount.\n    regions is the keys of totals.\n    The program sorts regions.\n    For each region in regions:\n        subtotal is the value of region in totals.\n        share is 0.\n        If overall is not 0:\n            share becomes subtotal times 100 divided by overall.\n        The program prints region followed by \" \" followed by subtotal followed by \" \" followed by share followed by \"%\".\n        sales is the value of region in breakdown.\n        products is the keys of sales.\n        The program sorts products.\n        The program sorts products by falling value in sales.\n        For each product in products:\n            The program prints \"  \" followed by product followed by \" \" followed by the value of product in sales.\n    The program prints \"all \" followed by overall.\n",
+    "output_tokens": 1050,
+    "thinking_tokens": 603,
+    "cost": 0.0128571
+   }
+  ]
+ },
+ {
+  "task": "change-report",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ntotals = {}\nfor line in sys.stdin.read().splitlines():\n    region, product, amount = line.split(\" \")\n    products = totals.setdefault(region, {})\n    products[product] = products.get(product, 0) + int(amount)\n\ngrand_total = sum(sum(products.values()) for products in totals.values())\n\nfor region in sorted(totals):\n    products = totals[region]\n    region_total = sum(products.values())\n    share = region_total * 100 // grand_total if grand_total else 0\n    print(f\"{region} {region_total} {share}%\")\n    for product, amount in sorted(products.items(), key=lambda item: (-item[1], item[0])):\n        print(f\"  {product} {amount}\")\n\nprint(\"all\", grand_total)\n",
+    "output_tokens": 322,
+    "thinking_tokens": 73,
+    "cost": 0.005006200000000001
+   }
+  ]
+ },
+ {
+  "task": "fix-rooms",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Booking has a Text called room, a Number called start and a Number called finish.\n\nA Booking called booking is blocking a Booking called other:\n    If the room of booking is not the room of other:\n        The answer is false.\n    The answer is the start of other is less than the finish of booking and the finish of other is greater than the start of booking.\n\nThe program runs:\n    bookings is a new List of Booking.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        wish is a new Booking with room the item of words at 1, start the number of the item of words at 2, finish the number of the item of words at 3.\n        free is true.\n        For each booking in bookings:\n            If booking is blocking wish:\n                free becomes false.\n        If free:\n            bookings gains wish.\n            The program prints \"booked\".\n        Otherwise:\n            The program prints \"taken\".\n",
+    "output_tokens": 437,
+    "thinking_tokens": 155,
+    "cost": 0.006732999999999999
+   }
+  ]
+ },
+ {
+  "task": "fix-rooms",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Booking:\n    def __init__(self, room, start, finish):\n        self.room = room\n        self.start = start\n        self.finish = finish\n\n    def is_blocking(self, other):\n        if self.room != other.room:\n            return False\n        return other.start < self.finish and self.start < other.finish\n\n\nbookings = []\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    wish = Booking(words[0], int(words[1]), int(words[2]))\n    free = True\n    for booking in bookings:\n        if booking.is_blocking(wish):\n            free = False\n    if free:\n        bookings.append(wish)\n        print(\"booked\")\n    else:\n        print(\"taken\")\n",
+    "output_tokens": 296,
+    "thinking_tokens": 63,
+    "cost": 0.0047638
+   }
+  ]
+ },
+ {
+  "task": "fix-ranking",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "A Player has a Text called name and a Number called score.\n\nThe program runs:\n    players is a new List of Player.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        players gains a new Player with name the item of words at 1, score the number of the item of words at 2.\n    The program sorts players by name.\n    The program sorts players by falling score.\n    place is 0.\n    seen is 0.\n    last is -1.\n    For each player in players:\n        seen grows by 1.\n        If place is 0 or the score of player is not last:\n            place becomes seen.\n            last becomes the score of player.\n        The program prints place followed by \" \" followed by the name of player followed by \" \" followed by the score of player.\n",
+    "output_tokens": 375,
+    "thinking_tokens": 142,
+    "cost": 0.0061145
+   }
+  ]
+ },
+ {
+  "task": "fix-ranking",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\nclass Player:\n    def __init__(self, name, score):\n        self.name = name\n        self.score = score\n\n\nplayers = []\nfor line in sys.stdin.read().splitlines():\n    words = line.split(\" \")\n    players.append(Player(words[0], int(words[1])))\nplayers.sort(key=lambda player: player.name)\nplayers.sort(key=lambda player: player.score, reverse=True)\nplace = 0\nlast = -1\nfor position, player in enumerate(players, start=1):\n    if player.score != last:\n        place = position\n        last = player.score\n    print(place, player.name, player.score)\n",
+    "output_tokens": 215,
+    "thinking_tokens": 18,
+    "cost": 0.0039391
+   }
+  ]
+ },
+ {
+  "task": "fix-history",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The copy of a List of Text called words is a List of Text:\n    result is a new List of Text.\n    For each word in words:\n        result gains word.\n    The answer is result.\n\nThe program runs:\n    words is a new List of Text.\n    saved is a new List of Text.\n    For each line in the lines of the input of the program:\n        parts is the pieces of line by \" \".\n        command is the item of parts at 1.\n        If command is \"add\":\n            words gains the item of parts at 2.\n        Otherwise, if command is \"save\":\n            saved becomes the copy of words.\n        Otherwise, if command is \"restore\":\n            words becomes the copy of saved.\n        Otherwise, if words is empty:\n            The program prints \"empty\".\n        Otherwise:\n            The program prints the joining of words with \" \".\n",
+    "output_tokens": 360,
+    "thinking_tokens": 105,
+    "cost": 0.0059674
+   }
+  ]
+ },
+ {
+  "task": "fix-history",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef copy(words):\n    result = []\n    for word in words:\n        result.append(word)\n    return result\n\n\nwords = []\nsaved = []\nfor line in sys.stdin.read().splitlines():\n    parts = line.split(\" \")\n    command = parts[0]\n    if command == \"add\":\n        words.append(parts[1])\n    elif command == \"save\":\n        saved = copy(words)\n    elif command == \"restore\":\n        words = copy(saved)\n    elif not words:\n        print(\"empty\")\n    else:\n        print(\" \".join(words))\n",
+    "output_tokens": 253,
+    "thinking_tokens": 77,
+    "cost": 0.0043243
+   }
+  ]
+ },
+ {
+  "task": "fix-streak",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "The streak of a List of Number called days is a Number:\n    best is 0.\n    length is 0.\n    last is -1.\n    For each day in days:\n        If day is last plus 1 and length is greater than 0:\n            length grows by 1.\n        Otherwise, if day is not last:\n            best becomes the maximum of best and length.\n            length becomes 1.\n        last becomes day.\n    The answer is the maximum of best and length.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        days is the number of each word in the pieces of line by \" \".\n        The program sorts days.\n        The program prints the streak of days.\n",
+    "output_tokens": 388,
+    "thinking_tokens": 184,
+    "cost": 0.0062255999999999995
+   }
+  ]
+ },
+ {
+  "task": "fix-streak",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef streak(days):\n    best = 0\n    length = 0\n    last = -1\n    for day in days:\n        if day == last + 1 and length > 0:\n            length += 1\n        elif day != last:\n            best = max(best, length)\n            length = 1\n        last = day\n    return max(best, length)\n\n\nfor line in sys.stdin.read().splitlines():\n    days = [int(word) for word in line.split(\" \")]\n    days.sort()\n    print(streak(days))\n",
+    "output_tokens": 282,
+    "thinking_tokens": 126,
+    "cost": 0.0046038
+   }
+  ]
+ }
+]

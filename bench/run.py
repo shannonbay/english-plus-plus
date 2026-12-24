@@ -149,6 +149,7 @@ def main():
     options.add_argument("--languages", default="epp,python")
     options.add_argument("--guide", type=Path, default=ROOT / "docs/LANGUAGE.md", help="the guide to English++")
     options.add_argument("--hard", action="store_true", help="the tasks in hard.py")
+    options.add_argument("--save", help="a name for the results of a run with --only")
     o = options.parse_args()
     languages = o.languages.split(",")
     guide = o.guide.read_text(encoding="utf8")
@@ -160,10 +161,10 @@ def main():
         results = list(pool.map(attempt, jobs))
     text = summary(results, f"Model: {o.model}, guide: {o.guide.name}", languages)
     print("\n" + text)
-    if not o.only:
+    if o.save or not o.only:
         folder = ROOT / "bench/results"
         folder.mkdir(exist_ok=True)
-        name = f"{o.model}-{o.guide.stem}{'-hard' * o.hard}-{time.strftime('%Y%m%d-%H%M%S')}"
+        name = f"{o.model}-{o.guide.stem}{'-hard' * o.hard}{'-' + o.save if o.save else ''}-{time.strftime('%Y%m%d-%H%M%S')}"
         (folder / f"{name}.json").write_text(json.dumps(results, indent=1), encoding="utf8")
         (folder / f"{name}.md").write_text(text + "\n", encoding="utf8")
         print(f"\nSaved in bench/results/{name}.json")

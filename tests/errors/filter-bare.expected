@@ -1,2 +1,2 @@
 tests/errors/filter-bare.epp:3: error: 'that are' chooses items of a list, but this is a Number
-  hint: put parentheses around the list, for example: (the lines of the input of the program) that are not empty
+  hint: put parentheses around the list, for example: (the pages of the title of book) that are not empty

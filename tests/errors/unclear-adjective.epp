@@ -1,0 +1,5 @@
+The program runs:
+    empty is a new List of Number.
+    names is a new List of Number.
+    If names is empty:
+        The program prints "none".

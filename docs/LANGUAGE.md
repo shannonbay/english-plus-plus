@@ -44,7 +44,7 @@ An Expense called expense is larger than a Number called amount:
 | A verb (acts, no answer) | `An Account called payee receives a Number called amount from an Account called payer:` |
 | A verb of the program | `The program greets a Text called name:` |
 | A noun (answers with a value) | `The distance of a Point called start to a Point called finish is a Number:` |
-| An adjective (answers with a Truth) | `A Number called n is prime:`, `A Text called word is an operator:` or `A Shape called shape is wider than a Shape called other:` |
+| An adjective (answers with a Truth) | `A Number called n is prime:` or `A Shape called shape is wider than a Shape called other:` |
 | A global value | `The limit is 10.` |
 | Another file | `The program uses "shapes.epp".` |
 
@@ -131,7 +131,7 @@ sum is the total of the score of each player in players.
 all is the value of each name in ages.       Note: every value of a map
 ```
 
-`that` belongs to the nearest phrase that begins with `the`, so `the badges of player that are long` is about the badges. Parentheses show another list: `(the lines of the input of the program) that are not empty`. A comparison here takes one simple value: `that are less than (limit minus 1)`.
+`that` belongs to the nearest phrase that begins with `the`, so `the badges of player that are long` is about the badges. A comparison here takes one simple value: `that are less than (limit minus 1)`.
 
 New values: `a new Map of Text to Number`, `a new List of Number`, `a new List of Number with 1, 2, 3`, `a new Point with x 1 and y 2`. A new thing needs all of its parts.
 

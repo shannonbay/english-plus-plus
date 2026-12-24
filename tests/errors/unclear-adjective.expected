@@ -1,0 +1,2 @@
+tests/errors/unclear-adjective.epp:4: error: 'empty' is both a value and an adjective here
+  hint: to compare with the value, write 'is (empty)'; to use the adjective, give the value another name

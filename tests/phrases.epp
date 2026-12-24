@@ -59,3 +59,8 @@ The program runs:
     The program prints the total of a new List of Number.
     The program prints the maximum of 1 and 2.
     The program prints the slice of "abc" from -5 to 2.
+    The program prints the length of the arguments of the program that are not empty.
+    For each line in the lines of the input of the program that are not empty:
+        The program prints line.
+        words is the pieces of line by " " that are not empty.
+        The program prints the length of words.

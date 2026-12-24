@@ -51,6 +51,14 @@ The program runs:
     The program prints "x" is not an operator.
     The program prints "-" is operator.
     The program prints 9 is a perfect square.
+    operator is "+".
+    If operator is an operator:
+        The program prints "clear".
+    empty is a new List of Number.
+    The program prints the length of empty.
+    numeric is operator is numeric.
+    The program prints numeric.
+    The program prints false is (numeric).
     signs is a new List of Text with "+", "a", "-".
     The program prints the length of the signs that are not an operator.
     The program prints the length of the numbers that are between 2 and 3.
