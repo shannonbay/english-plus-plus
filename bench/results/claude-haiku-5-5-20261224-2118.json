@@ -1,0 +1,1258 @@
+[
+ {
+  "task": "word-count",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Counts the words read from standard input and prints each word with its count, most frequent first, ties in alphabetical order.\n\nA Count has a Text called word and a Number called amount.\n\nA Count called top is preferred over a Count called bottom:\n    left is the word of top.\n    right is the word of bottom.\n    tie is the amount of top is the amount of bottom.\n    alphabetic is the order of left and right is less than 0.\n    The answer is (the amount of top is greater than the amount of bottom) or (tie and alphabetic).\n\nThe program runs:\n    input is the input of the program.\n    lines is the lines of input.\n    counts is a new List of Count.\n    For each line in lines:\n        parts is the pieces of line by \" \".\n        For each part in parts:\n            If part is not empty:\n                found is 0.\n                For each i from 1 to the length of counts:\n                    current is the item of counts at i.\n                    If the word of current is part:\n                        found becomes i.\n                If found is 0:\n                    counts gains a new Count with word part, amount 1.\n                Otherwise:\n                    entry is the item of counts at found.\n                    The amount of entry becomes the amount of entry plus 1.\n    n is the length of counts.\n    For each i from 1 to n:\n        For each j from 1 to (n minus i):\n            earlier is the item of counts at j.\n            later is the item of counts at (j plus 1).\n            If later is preferred over earlier:\n                The item of counts at j becomes later.\n                The item of counts at (j plus 1) becomes earlier.\n    For each entry in counts:\n        The program prints the word of entry followed by \" \" followed by the amount of entry.\n",
+    "output_tokens": 5740,
+    "thinking_tokens": 5201,
+    "cost": 0.0035134000000000003
+   }
+  ]
+ },
+ {
+  "task": "word-count",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom collections import Counter\n\ndef main():\n    words = sys.stdin.read().split()\n    counts = Counter(words)\n    for word, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):\n        print(f\"{word} {count}\")\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 112,
+    "thinking_tokens": 0,
+    "cost": 0.00021999999999999998
+   }
+  ]
+ },
+ {
+  "task": "roman",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads numbers from standard input and prints each as a Roman numeral.\n\nThe program runs:\n    line is the line of the program.\n    While not the program is exhausted:\n        number is the number of line.\n        The program prints the roman of number.\n        line becomes the line of the program.\n\nThe roman of a Number called n is a Text:\n    values is a new List of Number with 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1.\n    symbols is a new List of Text with \"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\".\n    remaining is n.\n    result is \"\".\n    For each i from 1 to 13:\n        While remaining is at least the item of values at i:\n            result becomes result followed by the item of symbols at i.\n            remaining becomes remaining minus the item of values at i.\n    The answer is result.\n",
+    "output_tokens": 2209,
+    "thinking_tokens": 1902,
+    "cost": 0.0017403
+   }
+  ]
+ },
+ {
+  "task": "roman",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef to_roman(n):\n    values = [\n        (1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"),\n        (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"),\n        (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\"),\n    ]\n    parts = []\n    for value, symbol in values:\n        count, n = divmod(n, value)\n        parts.append(symbol * count)\n    return \"\".join(parts)\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        text = line.strip()\n        if not text:\n            continue\n        out.append(to_roman(int(text)))\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 331,
+    "thinking_tokens": 45,
+    "cost": 0.0003219
+   }
+  ]
+ },
+ {
+  "task": "brackets",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads lines and prints yes if their brackets are balanced and nested correctly, otherwise no.\n\nThe program runs:\n    line is the line of the program.\n    While not the program is exhausted:\n        bad is 0.\n        stack is a new List of Text.\n        For each i from 1 to (the length of line):\n            c is the slice of line from i to i.\n            If c is \"(\" or c is \"[\" or c is \"{\":\n                stack gains c.\n            Otherwise, if c is \")\" or c is \"]\" or c is \"}\":\n                If the length of stack is 0:\n                    bad becomes 1.\n                    The loop ends.\n                k is the position of c in \")]}\".\n                expected is the slice of \"([{\" from k to k.\n                top is the item of stack at (the length of stack).\n                If top is not expected:\n                    bad becomes 1.\n                    The loop ends.\n                stack shrinks to (the length of stack minus 1).\n        If the length of stack is greater than 0:\n            bad becomes 1.\n        If bad is 0:\n            The program prints \"yes\".\n        Otherwise:\n            The program prints \"no\".\n        line becomes the line of the program.\n",
+    "output_tokens": 3618,
+    "thinking_tokens": 3242,
+    "cost": 0.0019818
+   }
+  ]
+ },
+ {
+  "task": "brackets",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\nPAIRS = {')': '(', ']': '[', '}': '{'}\nOPENERS = set(PAIRS.values())\n\ndef balanced(line):\n    stack = []\n    for ch in line:\n        if ch in OPENERS:\n            stack.append(ch)\n        elif ch in PAIRS:\n            if not stack or stack.pop() != PAIRS[ch]:\n                return False\n    return not stack\n\nfor line in sys.stdin:\n    line = line.rstrip('\\r\\n')\n    print('yes' if balanced(line) else 'no')\n",
+    "output_tokens": 190,
+    "thinking_tokens": 0,
+    "cost": 0.00025580000000000004
+   }
+  ]
+ },
+ {
+  "task": "run-length",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Run-length encodes each line of standard input, writing the letter and the length of each run.\n\nThe program runs:\n    current is the line of the program.\n    While the program is not exhausted:\n        output is \"\".\n        i is 1.\n        While i is at most the length of current:\n            ch is the slice of current from i to i.\n            run is 1.\n            j is i plus 1.\n            While j is at most the length of current and the slice of current from j to j is ch:\n                run becomes run plus 1.\n                j becomes j plus 1.\n            output becomes output followed by ch followed by the text of run.\n            i becomes j.\n        The program prints output.\n        current becomes the line of the program.\n",
+    "output_tokens": 2516,
+    "thinking_tokens": 2299,
+    "cost": 0.0018951999999999999
+   }
+  ]
+ },
+ {
+  "task": "run-length",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef compress(line):\n    if not line:\n        return \"\"\n    out = []\n    i = 0\n    n = len(line)\n    while i < n:\n        j = i\n        while j < n and line[j] == line[i]:\n            j += 1\n        out.append(f\"{line[i]}{j - i}\")\n        i = j\n    return \"\".join(out)\n\ndef main():\n    for raw in sys.stdin:\n        line = raw.rstrip(\"\\r\\n\")\n        print(compress(line))\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 175,
+    "thinking_tokens": 0,
+    "cost": 0.0002453
+   }
+  ]
+ },
+ {
+  "task": "caesar",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:5: error: expected ':' but found 'is'\n  hint: a condition ends with a colon\n",
+    "code": "Note: Caesar-shifts the letters of each line after the first by the shift on the first line.\n\nThe program runs:\n    shift is the number of the line of the program.\n    While the program is exhausted is not true:\n        line is the line of the program.\n        If the program is exhausted is true:\n            The loop ends.\n        result is \"\".\n        For each i from 1 to the length of line:\n            ch is the character of (the byte of line at i) ... \n    The program exits with 0.\n",
+    "output_tokens": 151,
+    "thinking_tokens": 0,
+    "cost": 0.0002517
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Caesar-shifts the letters of each line after the first by the shift on the first line.\n\nThe program runs:\n    first is the line of the program.\n    shift is the number of first.\n    wrap is (shift modulo 26 plus 26) modulo 26.\n    current is the line of the program.\n    While not the program is exhausted:\n        result is \"\".\n        size is the length of current.\n        For each i from 1 to size:\n            n is the byte of current at i.\n            piece is the slice of current from i to i.\n            If n is at least 65 and n is at most 90:\n                offset is (n minus 65 plus wrap) modulo 26.\n                result becomes result followed by the character of (65 plus offset).\n            Otherwise, if n is at least 97 and n is at most 122:\n                offset is (n minus 97 plus wrap) modulo 26.\n                result becomes result followed by the character of (97 plus offset).\n            Otherwise:\n                result becomes result followed by piece.\n        The program prints result.\n        current becomes the line of the program.\n",
+    "output_tokens": 4430,
+    "thinking_tokens": 4094,
+    "cost": 0.0024326
+   }
+  ]
+ },
+ {
+  "task": "caesar",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef shift_text(text, shift):\n    result = []\n    for ch in text:\n        if 'a' <= ch <= 'z':\n            result.append(chr((ord(ch) - ord('a') + shift) % 26 + ord('a')))\n        elif 'A' <= ch <= 'Z':\n            result.append(chr((ord(ch) - ord('A') + shift) % 26 + ord('A')))\n        else:\n            result.append(ch)\n    return ''.join(result)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    if not lines:\n        return\n    shift = int(lines[0].strip())\n    out_lines = [shift_text(line, shift) for line in lines[1:]]\n    if out_lines:\n        sys.stdout.write('\\n'.join(out_lines) + '\\n')\n\n\nif __name__ == '__main__':\n    main()\n",
+    "output_tokens": 389,
+    "thinking_tokens": 96,
+    "cost": 0.0003587
+   }
+  ]
+ },
+ {
+  "task": "gcd-lcm",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads pairs of numbers and prints their greatest common divisor and least common multiple.\n\nThe divisor of a Number called m and a Number called n is a Number:\n    x is m.\n    y is n.\n    While y is greater than 0:\n        r is x modulo y.\n        x becomes y.\n        y becomes r.\n    The answer is x.\n\nThe program runs:\n    While the program is not exhausted:\n        row is the line of the program.\n        If the program is exhausted:\n            The loop ends.\n        If row is empty:\n            The loop continues.\n        parts is the pieces of row by \" \".\n        m is the number of the item of parts at 1.\n        n is the number of the item of parts at 2.\n        g is the divisor of m and n.\n        multiple is (m divided by g) times n.\n        The program prints g followed by \" \" followed by multiple.\n",
+    "output_tokens": 2971,
+    "thinking_tokens": 2697,
+    "cost": 0.0016553
+   }
+  ]
+ },
+ {
+  "task": "gcd-lcm",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom math import gcd\n\ndef main():\n    for line in sys.stdin:\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        a, b = int(parts[0]), int(parts[1])\n        g = gcd(a, b)\n        l = a // g * b if g else 0\n        sys.stdout.write(f\"{g} {l}\\n\")\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 199,
+    "thinking_tokens": 56,
+    "cost": 0.0002575
+   }
+  ]
+ },
+ {
+  "task": "factors",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the prime factors of each number read from standard input.\n\nThe program runs:\n    content is the input of the program.\n    For each row in the lines of content:\n        If not row is empty:\n            n is the number of row.\n            parts is a new List of Text.\n            rest is n.\n            candidate is 2.\n            While candidate times candidate is at most rest:\n                If rest is divisible by candidate:\n                    parts gains the text of candidate.\n                    rest becomes rest divided by candidate.\n                Otherwise:\n                    candidate becomes candidate plus 1.\n            If rest is greater than 1:\n                parts gains the text of rest.\n            The program prints n followed by \" = \" followed by the joining of parts with \" x \".\n",
+    "output_tokens": 2558,
+    "thinking_tokens": 2321,
+    "cost": 0.0014546
+   }
+  ]
+ },
+ {
+  "task": "factors",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef factorize(n):\n    factors = []\n    d = 2\n    while d * d <= n:\n        while n % d == 0:\n            factors.append(d)\n            n //= d\n        d += 1 if d == 2 else 2\n    if n > 1:\n        factors.append(n)\n    return factors\n\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        line = line.strip()\n        if not line:\n            continue\n        n = int(line)\n        factors = factorize(n)\n        out.append(f\"{n} = \" + \" x \".join(str(f) for f in factors))\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 293,
+    "thinking_tokens": 57,
+    "cost": 0.0003099
+   }
+  ]
+ },
+ {
+  "task": "transpose",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads a matrix of space-separated values from standard input and prints its transpose.\n\nThe program runs:\n    source is the input of the program.\n    cells is a new List of Text.\n    rows is 0.\n    cols is 0.\n    For each line in the lines of source:\n        If the length of line is at least 1:\n            parts is the pieces of line by \" \".\n            If rows is 0:\n                cols becomes the length of parts.\n            For each part in parts:\n                cells gains part.\n            rows becomes rows plus 1.\n    For each j from 1 to cols:\n        outRow is a new List of Text.\n        pos is j.\n        For each i from 1 to rows:\n            outRow gains the item of cells at pos.\n            pos becomes pos plus cols.\n        The program prints the joining of outRow with \" \".\n",
+    "output_tokens": 2412,
+    "thinking_tokens": 2148,
+    "cost": 0.0013754
+   }
+  ]
+ },
+ {
+  "task": "transpose",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef main():\n    rows = [line.split() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not rows:\n        return\n    for col in zip(*rows):\n        print(\" \".join(col))\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 185,
+    "thinking_tokens": 88,
+    "cost": 0.00024970000000000005
+   }
+  ]
+ },
+ {
+  "task": "increasing",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads lines of space-separated numbers and prints the length of the longest strictly increasing subsequence of each line.\n\nThe program runs:\n    current is the line of the program.\n    While not (the program is exhausted):\n        pieces is the pieces of current by \" \".\n        numbers is a new List of Number.\n        For each piece in pieces:\n            numbers gains the number of piece.\n        n is the length of numbers.\n        lengths is a new List of Number.\n        For each i from 1 to n:\n            lengths gains 1.\n        For each i from 1 to n:\n            For each j from 1 to (i minus 1):\n                If the item of numbers at j is less than the item of numbers at i:\n                    candidate is the item of lengths at j plus 1.\n                    If candidate is greater than the item of lengths at i:\n                        The item of lengths at i becomes candidate.\n        best is 0.\n        For each value in lengths:\n            If value is greater than best:\n                best becomes value.\n        The program prints best.\n        current becomes the line of the program.\n",
+    "output_tokens": 2768,
+    "thinking_tokens": 2430,
+    "cost": 0.0015555999999999999
+   }
+  ]
+ },
+ {
+  "task": "increasing",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom bisect import bisect_left\n\n\ndef lis_length(nums):\n    tails = []\n    for x in nums:\n        i = bisect_left(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)\n\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        nums = [float(p) if '.' in p or 'e' in p.lower() else int(p) for p in parts]\n        out.append(str(lis_length(nums)))\n    sys.stdout.write(\"\\n\".join(out) + (\"\\n\" if out else \"\"))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 242,
+    "thinking_tokens": 0,
+    "cost": 0.00028000000000000003
+   }
+  ]
+ },
+ {
+  "task": "edit-distance",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "crash",
+    "feedback": "Input:\nkitten sitting\nabc abc\n\nExpected output:\n3\n0\n\nThe program failed with exit code 1:\nRuntime error at program.epp, line 8: position 2 does not exist, because the length is 1\n",
+    "code": "Note: Prints the Levenshtein distance between the two words on each input line.\n\nThe program runs:\n    While not the program is exhausted:\n        entry is the line of the program.\n        parts is the pieces of entry by \" \".\n        first is the item of parts at 1.\n        second is the item of parts at 2.\n        The program prints the distance of first to second.\n\nThe distance of a Text called first to a Text called second is a Number:\n    n is the length of first.\n    m is the length of second.\n    previous is a new List of Number.\n    For each j from 0 to m:\n        previous gains j.\n    For each i from 1 to n:\n        ca is the slice of first from i to i.\n        current is a new List of Number with i.\n        For each j from 1 to m:\n            cb is the slice of second from j to j.\n            cost is 1.\n            If ca is cb:\n                cost becomes 0.\n            diagonal is the item of previous at j.\n            above is the item of previous at (j plus 1).\n            left is the item of current at j.\n            diagonal becomes diagonal plus cost.\n            above becomes above plus 1.\n            left becomes left plus 1.\n            best is the minimum of diagonal and above.\n            best becomes the minimum of best and left.\n            current gains best.\n        previous becomes current.\n    last is m plus 1.\n    The answer is the item of previous at last.\n",
+    "output_tokens": 3614,
+    "thinking_tokens": 3178,
+    "cost": 0.0019792
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the Levenshtein distance between the two words on each input line.\n\nThe program runs:\n    While not the program is exhausted:\n        entry is the line of the program.\n        If entry is not empty:\n            parts is the pieces of entry by \" \".\n            first is the item of parts at 1.\n            second is the item of parts at 2.\n            The program prints the distance of first to second.\n\nThe distance of a Text called first to a Text called second is a Number:\n    n is the length of first.\n    m is the length of second.\n    previous is a new List of Number.\n    For each j from 0 to m:\n        previous gains j.\n    For each i from 1 to n:\n        ca is the slice of first from i to i.\n        current is a new List of Number with i.\n        For each j from 1 to m:\n            cb is the slice of second from j to j.\n            cost is 1.\n            If ca is cb:\n                cost becomes 0.\n            diagonal is the item of previous at j.\n            above is the item of previous at (j plus 1).\n            left is the item of current at j.\n            diagonal becomes diagonal plus cost.\n            above becomes above plus 1.\n            left becomes left plus 1.\n            best is the minimum of diagonal and above.\n            best becomes the minimum of best and left.\n            current gains best.\n        previous becomes current.\n    last is m plus 1.\n    The answer is the item of previous at last.\n",
+    "output_tokens": 1594,
+    "thinking_tokens": 1148,
+    "cost": 0.0010743999999999999
+   }
+  ]
+ },
+ {
+  "task": "edit-distance",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef levenshtein(a, b):\n    if len(a) < len(b):\n        a, b = b, a\n    previous = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        current = [i]\n        for j, cb in enumerate(b, 1):\n            cost = 0 if ca == cb else 1\n            current.append(min(previous[j] + 1,\n                               current[j - 1] + 1,\n                               previous[j - 1] + cost))\n        previous = current\n    return previous[-1]\n\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        words = line.split()\n        if len(words) < 2:\n            continue\n        out.append(str(levenshtein(words[0], words[1])))\n    sys.stdout.write(\"\\n\".join(out) + (\"\\n\" if out else \"\"))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 294,
+    "thinking_tokens": 0,
+    "cost": 0.000307
+   }
+  ]
+ },
+ {
+  "task": "rpn",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates reverse Polish notation, one expression per line.\n\nThe program runs:\n    finished is 0.\n    While finished is 0:\n        line is the line of the program.\n        If the program is exhausted:\n            finished becomes 1.\n        Otherwise:\n            The program prints the evaluation of line.\n\nThe evaluation of a Text called line is a Text:\n    stack is a new List of Number.\n    tokens is the pieces of line by \" \".\n    failed is 0.\n    For each token in tokens:\n        If failed is 0:\n            If token is numeric:\n                stack gains the number of token.\n            Otherwise, if token is \"+\" or token is \"-\" or token is \"*\" or token is \"/\":\n                count is the length of stack.\n                If count is less than 2:\n                    failed becomes 1.\n                Otherwise:\n                    right is the item of stack at count.\n                    stack shrinks to count minus 1.\n                    count becomes count minus 1.\n                    left is the item of stack at count.\n                    stack shrinks to count minus 1.\n                    If token is \"+\":\n                        stack gains left plus right.\n                    Otherwise, if token is \"-\":\n                        stack gains left minus right.\n                    Otherwise, if token is \"*\":\n                        stack gains left times right.\n                    Otherwise:\n                        If right is 0:\n                            failed becomes 1.\n                        Otherwise:\n                            stack gains left divided by right.\n            Otherwise:\n                failed becomes 1.\n    If the length of stack is not 1:\n        failed becomes 1.\n    If failed is 1:\n        The answer is \"error\".\n    Otherwise:\n        result is the item of stack at 1.\n        The answer is the text of result.\n",
+    "output_tokens": 4881,
+    "thinking_tokens": 4326,
+    "cost": 0.0026237
+   }
+  ]
+ },
+ {
+  "task": "rpn",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef evaluate(line):\n    stack = []\n    for tok in line.split():\n        if tok in ('+', '-', '*', '/'):\n            if len(stack) < 2:\n                return None\n            b = stack.pop()\n            a = stack.pop()\n            if tok == '+':\n                stack.append(a + b)\n            elif tok == '-':\n                stack.append(a - b)\n            elif tok == '*':\n                stack.append(a * b)\n            else:\n                if b == 0:\n                    return None\n                stack.append(a // b)\n        else:\n            try:\n                stack.append(int(tok))\n            except ValueError:\n                return None\n    if len(stack) != 1:\n        return None\n    return stack[0]\n\n\ndef main():\n    out = []\n    for line in sys.stdin.read().splitlines():\n        result = evaluate(line)\n        out.append('error' if result is None else str(result))\n    if out:\n        sys.stdout.write('\\n'.join(out) + '\\n')\n\n\nif __name__ == '__main__':\n    main()\n",
+    "output_tokens": 943,
+    "thinking_tokens": 605,
+    "cost": 0.0006425000000000001
+   }
+  ]
+ },
+ {
+  "task": "maze",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Breadth-first search over the grid read from standard input.\n\nThe program runs:\n    rows is the lines of the input of the program.\n    height is the length of rows.\n    first is the item of rows at 1.\n    width is the length of first.\n    cells is a new List of Text.\n    For each row in rows:\n        If row is not empty:\n            For each column from 1 to width:\n                cells gains the slice of row from column to column.\n    n is the length of cells.\n    start is 0.\n    finish is 0.\n    For each p from 1 to n:\n        If the item of cells at p is \"S\":\n            start becomes p.\n        If the item of cells at p is \"E\":\n            finish becomes p.\n    dist is a new List of Number.\n    For each p from 1 to n:\n        dist gains 0.\n    The item of dist at start becomes 1.\n    queue is a new List of Number with start.\n    head is 1.\n    While head is at most the length of queue:\n        p is the item of queue at head.\n        head becomes head plus 1.\n        d is the item of dist at p.\n        r is (p minus 1) divided by width.\n        c is (p minus 1) modulo width.\n        For each direction from 1 to 4:\n            q is 0.\n            If direction is 1 and r is greater than 0:\n                q becomes p minus width.\n            If direction is 2 and r is less than height minus 1:\n                q becomes p plus width.\n            If direction is 3 and c is greater than 0:\n                q becomes p minus 1.\n            If direction is 4 and c is less than width minus 1:\n                q becomes p plus 1.\n            If q is greater than 0:\n                If the item of cells at q is not \"#\":\n                    If the item of dist at q is 0:\n                        The item of dist at q becomes d plus 1.\n                        queue gains q.\n    steps is the item of dist at finish.\n    If steps is 0:\n        The program prints \"no path\".\n    Otherwise:\n        The program prints steps minus 1.\n",
+    "output_tokens": 5134,
+    "thinking_tokens": 4499,
+    "cost": 0.002741
+   }
+  ]
+ },
+ {
+  "task": "maze",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom collections import deque\n\n\ndef main():\n    grid = [line.strip() for line in sys.stdin if line.strip() != \"\"]\n\n    start = end = None\n    for r, row in enumerate(grid):\n        for c, ch in enumerate(row):\n            if ch == \"S\":\n                start = (r, c)\n            elif ch == \"E\":\n                end = (r, c)\n\n    if start is None or end is None:\n        print(\"no path\")\n        return\n\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        r, c = queue.popleft()\n        if (r, c) == end:\n            print(dist[(r, c)])\n            return\n        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < len(grid) and 0 <= nc < len(grid[nr]):\n                if grid[nr][nc] != \"#\" and (nr, nc) not in dist:\n                    dist[(nr, nc)] = dist[(r, c)] + 1\n                    queue.append((nr, nc))\n\n    print(\"no path\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 694,
+    "thinking_tokens": 301,
+    "cost": 0.0005086
+   }
+  ]
+ },
+ {
+  "task": "bank",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Keeps accounts in two parallel lists, names and balances.\n\nThe index of a Text called name in a List of Text called names is a Number:\n    found is 0.\n    counter is 1.\n    For each entry in names:\n        If entry is name:\n            found becomes counter.\n        counter becomes counter plus 1.\n    The answer is found.\n\nThe program runs:\n    names is a new List of Text.\n    balances is a new List of Number.\n    For each line in the lines of (the input of the program):\n        parts is the pieces of line by \" \".\n        command is the item of parts at 1.\n        If command is \"open\":\n            name is the item of parts at 2.\n            existing is the index of name in names.\n            If existing is greater than 0:\n                The program prints name followed by \" already exists\".\n            Otherwise:\n                names gains name.\n                balances gains 0.\n        Otherwise, if command is \"deposit\":\n            name is the item of parts at 2.\n            amount is the number of (the item of parts at 3).\n            slot is the index of name in names.\n            balance is the item of balances at slot.\n            The item of balances at slot becomes balance plus amount.\n        Otherwise, if command is \"transfer\":\n            source is the item of parts at 2.\n            target is the item of parts at 3.\n            amount is the number of (the item of parts at 4).\n            source-slot is the index of source in names.\n            target-slot is the index of target in names.\n            available is the item of balances at source-slot.\n            If amount is greater than available:\n                The program prints source followed by \" has insufficient funds\".\n            Otherwise:\n                The item of balances at source-slot becomes available minus amount.\n                receiving is the item of balances at target-slot.\n                The item of balances at target-slot becomes receiving plus amount.\n    total-accounts is the length of names.\n    For each slot from 1 to total-accounts:\n        The program prints the item of names at slot followed by \": \" followed by the item of balances at slot.\n",
+    "output_tokens": 6242,
+    "thinking_tokens": 5614,
+    "cost": 0.0033232
+   }
+  ]
+ },
+ {
+  "task": "bank",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    balances = {}   # name -> balance\n    order = []      # account names in opening order\n\n    for raw in sys.stdin:\n        parts = raw.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n\n        if cmd == 'open' and len(parts) == 2:\n            name = parts[1]\n            if name in balances:\n                print(f\"{name} already exists\")\n            else:\n                balances[name] = 0\n                order.append(name)\n\n        elif cmd == 'deposit' and len(parts) == 3:\n            name = parts[1]\n            amount = int(parts[2])\n            if name not in balances:\n                print(f\"{name} does not exist\")\n            else:\n                balances[name] += amount\n\n        elif cmd == 'transfer' and len(parts) == 4:\n            src, dst = parts[1], parts[2]\n            amount = int(parts[3])\n            if src not in balances:\n                print(f\"{src} does not exist\")\n            elif dst not in balances:\n                print(f\"{dst} does not exist\")\n            elif balances[src] < amount:\n                print(f\"{src} has insufficient funds\")\n            else:\n                balances[src] -= amount\n                balances[dst] += amount\n\n    for name in order:\n        print(f\"{name}: {balances[name]}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 697,
+    "thinking_tokens": 257,
+    "cost": 0.0005381
+   }
+  ]
+ },
+ {
+  "task": "life",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Conway's Game of Life. Reads a generation count, then a grid of # and . cells, and prints the grid after that many generations.\n\nThe program runs:\n    line is the line of the program.\n    generations is the number of line.\n    rest is the lines of the input of the program.\n    grid is a new List of Text.\n    For each row in rest:\n        If row is not empty:\n            grid gains row.\n    For each i from 1 to generations:\n        grid becomes the generation of grid.\n    For each row in grid:\n        The program prints row.\n\nThe cell of a List of Text called grid at a Number called row and a Number called column is a Number:\n    If row is less than 1 or row is greater than the length of grid:\n        The answer is 0.\n    line is the item of grid at row.\n    If column is less than 1 or column is greater than the length of line:\n        The answer is 0.\n    If the byte of line at column is 35:\n        The answer is 1.\n    The answer is 0.\n\nThe neighbors of a List of Text called grid at a Number called row and a Number called column is a Number:\n    count is 0.\n    For each di from 0 to 2:\n        For each dj from 0 to 2:\n            If di is not 1 or dj is not 1:\n                count becomes count plus the cell of grid at (row plus di minus 1) and (column plus dj minus 1).\n    The answer is count.\n\nThe generation of a List of Text called grid is a List of Text:\n    result is a new List of Text.\n    For each r from 1 to the length of grid:\n        line is the item of grid at r.\n        newLine is \"\".\n        For each c from 1 to the length of line:\n            n is the neighbors of grid at r and c.\n            alive is the cell of grid at r and c.\n            If (alive is 1 and (n is 2 or n is 3)) or (alive is 0 and n is 3):\n                newLine becomes newLine followed by \"#\".\n            Otherwise:\n                newLine becomes newLine followed by \".\".\n        result gains newLine.\n    The answer is result.\n",
+    "output_tokens": 4449,
+    "thinking_tokens": 3800,
+    "cost": 0.0024037
+   }
+  ]
+ },
+ {
+  "task": "life",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef step(grid, rows, cols):\n    new = []\n    for r in range(rows):\n        new_row = []\n        for c in range(cols):\n            n = 0\n            for dr in (-1, 0, 1):\n                for dc in (-1, 0, 1):\n                    if dr == 0 and dc == 0:\n                        continue\n                    rr, cc = r + dr, c + dc\n                    if 0 <= rr < rows and 0 <= cc < cols and grid[rr][cc]:\n                        n += 1\n            alive = grid[r][c]\n            new_row.append(n == 3 or (alive and n == 2))\n        new.append(new_row)\n    return new\n\n\ndef main():\n    lines = sys.stdin.read().split(\"\\n\")\n    # Strip carriage returns and skip leading blank lines\n    lines = [l.rstrip(\"\\r\") for l in lines]\n    idx = 0\n    while idx < len(lines) and lines[idx].strip() == \"\":\n        idx += 1\n    if idx >= len(lines):\n        return\n    generations = int(lines[idx].strip())\n    idx += 1\n    grid_lines = [l.strip() for l in lines[idx:] if l.strip() != \"\"]\n    if not grid_lines:\n        return\n\n    rows = len(grid_lines)\n    cols = len(grid_lines[0])\n    grid = [[ch == \"#\" for ch in line] for line in grid_lines]\n\n    for _ in range(generations):\n        grid = step(grid, rows, cols)\n\n    out = []\n    for row in grid:\n        out.append(\"\".join(\"#\" if cell else \".\" for cell in row))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 571,
+    "thinking_tokens": 0,
+    "cost": 0.0004527
+   }
+  ]
+ },
+ {
+  "task": "anagrams",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:3: error: expected 'is' but found 'letters'\n  hint: outside definitions, write: The limit is 10.\n",
+    "code": "Note: Prints groups of anagrams from the words in the input, one group per line.\n\nThe sorted letters of a Text called word is a Text:\n    letters is a new List of Text.\n    For each i from 1 to the length of word:\n        letter is the slice of word from i to i.\n        letters gains letter.\n        j is the length of letters.\n        While j is greater than 1:\n            before is the item of letters at (j minus 1).\n            If the order of before and letter is greater than 0:\n                The item of letters at (j minus 1) becomes letter.\n                The item of letters at j becomes before.\n                j becomes j minus 1.\n            Otherwise:\n                The loop ends.\n    The answer is the joining of letters with \"\".\n\nThe program runs:\n    keys is a new List of Text.\n    groups is a new List of Text.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        For each word in words:\n            If word is not empty:\n                key is the sorted letters of word.\n                found is 0.\n                For each i from 1 to the length of keys:\n                    If the item of keys at i is key:\n                        found becomes i.\n                If found is 0:\n                    keys gains key.\n                    groups gains word.\n                Otherwise:\n                    The item of groups at found becomes the item of groups at found followed by \" \" followed by word.\n    For each group in groups:\n        The program prints group.\n",
+    "output_tokens": 3319,
+    "thinking_tokens": 2869,
+    "cost": 0.0018380999999999998
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints groups of anagrams from the words in the input, one group per line.\n\nThe sorted-letters of a Text called word is a Text:\n    letters is a new List of Text.\n    For each i from 1 to the length of word:\n        letter is the slice of word from i to i.\n        letters gains letter.\n        j is the length of letters.\n        While j is greater than 1:\n            before is the item of letters at (j minus 1).\n            If the order of before and letter is greater than 0:\n                The item of letters at (j minus 1) becomes letter.\n                The item of letters at j becomes before.\n                j becomes j minus 1.\n            Otherwise:\n                The loop ends.\n    The answer is the joining of letters with \"\".\n\nThe program runs:\n    keys is a new List of Text.\n    groups is a new List of Text.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        For each word in words:\n            If word is not empty:\n                key is the sorted-letters of word.\n                found is 0.\n                For each i from 1 to the length of keys:\n                    If the item of keys at i is key:\n                        found becomes i.\n                If found is 0:\n                    keys gains key.\n                    groups gains word.\n                Otherwise:\n                    The item of groups at found becomes the item of groups at found followed by \" \" followed by word.\n    For each group in groups:\n        The program prints group.\n",
+    "output_tokens": 1461,
+    "thinking_tokens": 1009,
+    "cost": 0.0010115
+   }
+  ]
+ },
+ {
+  "task": "anagrams",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    words = sys.stdin.read().split()\n    groups = {}\n    for word in words:\n        key = \"\".join(sorted(word))\n        groups.setdefault(key, []).append(word)\n    out = [\" \".join(group) for group in groups.values()]\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 246,
+    "thinking_tokens": 106,
+    "cost": 0.00028940000000000004
+   }
+  ]
+ },
+ {
+  "task": "intervals",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Merges overlapping or touching intervals read from standard input, one \"start end\" pair per line.\n\nAn Interval has a Number called low and a Number called high.\n\nThe program runs:\n    intervals is a new List of Interval.\n    While the program is not exhausted:\n        line is the line of the program.\n        If line is not empty:\n            parts is the pieces of line by \" \".\n            intervals gains a new Interval with low the number of the item of parts at 1, high the number of the item of parts at 2.\n\n    count is the length of intervals.\n    For each pass from 1 to count:\n        For each i from 1 to count minus 1:\n            j is i plus 1.\n            first is the item of intervals at i.\n            second is the item of intervals at j.\n            If the low of first is greater than the low of second:\n                The item of intervals at i becomes second.\n                The item of intervals at j becomes first.\n\n    merged is a new List of Interval.\n    For each interval in intervals:\n        If merged is empty:\n            merged gains interval.\n        Otherwise:\n            n is the length of merged.\n            top is the item of merged at n.\n            If the low of interval is at most the high of top:\n                If the high of interval is greater than the high of top:\n                    The high of top becomes the high of interval.\n            Otherwise:\n                merged gains interval.\n\n    For each result in merged:\n        The program prints the low of result followed by \" \" followed by the high of result.\n",
+    "output_tokens": 3779,
+    "thinking_tokens": 3326,
+    "cost": 0.0020647
+   }
+  ]
+ },
+ {
+  "task": "intervals",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef parse_number(text):\n    try:\n        return int(text)\n    except ValueError:\n        return float(text)\n\n\ndef main():\n    intervals = []\n    for line in sys.stdin:\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        start = parse_number(parts[0])\n        end = parse_number(parts[1])\n        intervals.append((start, end))\n\n    intervals.sort()\n\n    merged = []\n    for start, end in intervals:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n\n    for start, end in merged:\n        print(f\"{start} {end}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 420,
+    "thinking_tokens": 163,
+    "cost": 0.00037260000000000006
+   }
+  ]
+ },
+ {
+  "task": "bases",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Converts a non-negative number from one base (2 to 16) to another, one per line.\n\nThe program runs:\n    digits is \"0123456789abcdef\".\n    text is the input of the program.\n    lines is the lines of text.\n    For each row in lines:\n        If row is empty:\n            The loop continues.\n        parts is the pieces of row by \" \".\n        word is the item of parts at 1.\n        source is the number of the item of parts at 2.\n        target is the number of the item of parts at 3.\n        value is 0.\n        For each i from 1 to the length of word:\n            c is the slice of word from i to i.\n            d is (the position of c in digits) minus 1.\n            value becomes value times source plus d.\n        result is \"\".\n        If value is 0:\n            result becomes \"0\".\n        Otherwise:\n            While value is greater than 0:\n                remainder is value modulo target.\n                result becomes the slice of digits from (remainder plus 1) to (remainder plus 1) followed by result.\n                value becomes value divided by target.\n        The program prints result.\n",
+    "output_tokens": 2778,
+    "thinking_tokens": 2438,
+    "cost": 0.0015654
+   }
+  ]
+ },
+ {
+  "task": "bases",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\nDIGITS = \"0123456789abcdefghijklmnopqrstuvwxyz\"\n\ndef to_base(n, base):\n    if n == 0:\n        return \"0\"\n    out = []\n    while n > 0:\n        n, r = divmod(n, base)\n        out.append(DIGITS[r])\n    return \"\".join(reversed(out))\n\ndef main():\n    out_lines = []\n    for line in sys.stdin:\n        parts = line.split()\n        if len(parts) < 3:\n            continue\n        number, src, dst = parts[0].lower(), int(parts[1]), int(parts[2])\n        value = int(number, src)\n        out_lines.append(to_base(value, dst))\n    if out_lines:\n        sys.stdout.write(\"\\n\".join(out_lines) + \"\\n\")\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 508,
+    "thinking_tokens": 228,
+    "cost": 0.0004186
+   }
+  ]
+ },
+ {
+  "task": "expressions",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates one arithmetic expression per line of standard input and prints each value.\n\nA Scanner has a Text called source and a Number called cursor.\n\nThe peek of a Scanner called s is a Number:\n    chars is the source of s.\n    place is the cursor of s.\n    If place is greater than the length of chars:\n        The answer is 0.\n    The answer is the byte of chars at place.\n\nA Scanner called s advances:\n    The cursor of s becomes the cursor of s plus 1.\n\nA Scanner called s skips:\n    While the peek of s is 32 or the peek of s is 9 or the peek of s is 13:\n        s advances.\n\nThe factor of a Scanner called s is a Number:\n    s skips.\n    If the peek of s is 40:\n        s advances.\n        inner is the expression of s.\n        s skips.\n        s advances.\n        The answer is inner.\n    digit is the peek of s.\n    value is 0.\n    While digit is at least 48 and digit is at most 57:\n        value becomes value times 10 plus digit minus 48.\n        s advances.\n        digit becomes the peek of s.\n    The answer is value.\n\nThe term of a Scanner called s is a Number:\n    s skips.\n    value is the factor of s.\n    s skips.\n    op is the peek of s.\n    While op is 42:\n        s advances.\n        right is the factor of s.\n        value becomes value times right.\n        s skips.\n        op becomes the peek of s.\n    The answer is value.\n\nThe expression of a Scanner called s is a Number:\n    s skips.\n    value is the term of s.\n    s skips.\n    op is the peek of s.\n    While op is 43 or op is 45:\n        s advances.\n        right is the term of s.\n        If op is 43:\n            value becomes value plus right.\n        Otherwise:\n            value becomes value minus right.\n        s skips.\n        op becomes the peek of s.\n    The answer is value.\n\nThe program runs:\n    all is the input of the program.\n    For each row in the lines of all:\n        s is a new Scanner with source row and cursor 1.\n        s skips.\n        If the peek of s is not 0:\n            value is the expression of s.\n            The program prints value.\n",
+    "output_tokens": 8487,
+    "thinking_tokens": 7782,
+    "cost": 0.004424699999999999
+   }
+  ]
+ },
+ {
+  "task": "expressions",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport decimal\nfrom fractions import Fraction\n\n\ndef tokenize(s):\n    tokens = []\n    i = 0\n    n = len(s)\n    while i < n:\n        c = s[i]\n        if c.isspace():\n            i += 1\n        elif c.isdigit() or c == '.':\n            j = i\n            while j < n and (s[j].isdigit() or s[j] == '.'):\n                j += 1\n            tokens.append(Fraction(s[i:j]))\n            i = j\n        elif c in '+-*()':\n            tokens.append(c)\n            i += 1\n        else:\n            raise ValueError(\"unexpected character: %r\" % c)\n    return tokens\n\n\nclass Parser:\n    def __init__(self, tokens):\n        self.tokens = tokens\n        self.pos = 0\n\n    def peek(self):\n        return self.tokens[self.pos] if self.pos < len(self.tokens) else None\n\n    def advance(self):\n        tok = self.peek()\n        self.pos += 1\n        return tok\n\n    # expr: term (('+' | '-') term)*   -- left-grouped\n    def parse_expr(self):\n        value = self.parse_term()\n        while self.peek() in ('+', '-'):\n            op = self.advance()\n            rhs = self.parse_term()\n            value = value + rhs if op == '+' else value - rhs\n        return value\n\n    # term: factor ('*' factor)*   -- left-grouped\n    def parse_term(self):\n        value = self.parse_factor()\n        while self.peek() == '*':\n            self.advance()\n            value = value * self.parse_factor()\n        return value\n\n    # factor: NUMBER | '(' expr ')'\n    def parse_factor(self):\n        tok = self.peek()\n        if isinstance(tok, Fraction):\n            self.advance()\n            return tok\n        if tok == '(':\n            self.advance()\n            value = self.parse_expr()\n            if self.advance() != ')':\n                raise ValueError(\"expected ')'\")\n            return value\n        raise ValueError(\"unexpected token: %r\" % (tok,))\n\n    def parse_all(self):\n        value = self.parse_expr()\n        if self.pos != len(self.tokens):\n            raise ValueError(\"trailing tokens\")\n        return value\n\n\ndef format_value(v):\n    if v.denominator == 1:\n        return str(v.numerator)\n    # Products of terminating decimals always terminate, so this is exact.\n    with decimal.localcontext() as ctx:\n        ctx.prec = 400\n        d = decimal.Decimal(v.numerator) / decimal.Decimal(v.denominator)\n        return format(d.normalize(), 'f')\n\n\ndef main():\n    for line in sys.stdin:\n        line = line.strip()\n        if not line:\n            continue\n        try:\n            result = Parser(tokenize(line)).parse_all()\n            print(format_value(result))\n        except (ValueError, ZeroDivisionError, decimal.DecimalException) as e:\n            print(\"error: %s\" % e)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 1932,
+    "thinking_tokens": 932,
+    "cost": 0.0011348
+   }
+  ]
+ },
+ {
+  "task": "invoice",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads lines such as \"coffee,2,450\" and prints each cost in dollars, then the total.\n\nThe program runs:\n    total is 0.\n    While the program is not exhausted:\n        line is the line of the program.\n        If the program is exhausted:\n            The loop ends.\n        If line is not \"\":\n            parts is the pieces of line by \",\".\n            quantity is the number of the item of parts at 2.\n            price is the number of the item of parts at 3.\n            cents is quantity times price.\n            total becomes total plus cents.\n            The program prints the item of parts at 1 followed by \": \" followed by the money of cents.\n    The program prints \"Total: \" followed by the money of total.\n\nThe money of a Number called cents is a Text:\n    dollars is cents divided by 100.\n    rest is cents modulo 100.\n    If rest is less than 10:\n        The answer is the text of dollars followed by \".0\" followed by the text of rest.\n    Otherwise:\n        The answer is the text of dollars followed by \".\" followed by the text of rest.\n",
+    "output_tokens": 1854,
+    "thinking_tokens": 1516,
+    "cost": 0.0011092
+   }
+  ]
+ },
+ {
+  "task": "invoice",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef fmt(cents):\n    return f\"{cents // 100}.{cents % 100:02d}\"\n\n\ndef main():\n    total = 0\n    for line in sys.stdin:\n        line = line.strip()\n        if not line:\n            continue\n        name, qty, price = (part.strip() for part in line.rsplit(',', 2))\n        cost = int(qty) * int(price)\n        total += cost\n        print(f\"{name}: {fmt(cost)}\")\n    print(f\"Total: {fmt(total)}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 739,
+    "thinking_tokens": 550,
+    "cost": 0.0005396999999999999
+   }
+  ]
+ },
+ {
+  "task": "queens",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line holding a number N, prints the number of ways to place N queens on an N by N board so that no two attack each other.\n\nThe program runs:\n    For each line in (the lines of (the input of the program)):\n        If not line is empty:\n            n is the number of line.\n            placed is a new List of Number.\n            The program prints the completions of placed for n.\n\nA Number called column is safe in a List of Number called placed:\n    ok is 1.\n    row is (the length of placed) plus 1.\n    For each i from 1 to (the length of placed):\n        q is the item of placed at i.\n        gap is row minus i.\n        distance is the maximum of (q minus column) and (column minus q).\n        If q is column:\n            ok becomes 0.\n        If distance is gap:\n            ok becomes 0.\n    The answer is ok is 1.\n\nThe completions of a List of Number called placed for a Number called size is a Number:\n    total is 0.\n    saved is the length of placed.\n    If the length of placed is size:\n        total becomes 1.\n    Otherwise:\n        For each column from 1 to size:\n            If column is safe in placed:\n                placed gains column.\n                total becomes total plus the completions of placed for size.\n                placed shrinks to saved.\n    The answer is total.\n",
+    "output_tokens": 5775,
+    "thinking_tokens": 5368,
+    "cost": 0.0030571
+   }
+  ]
+ },
+ {
+  "task": "queens",
+  "language": "python",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef count_queens(n):\n    def solve(row, cols, diag1, diag2):\n        if row == n:\n            return 1\n        total = 0\n        for c in range(n):\n            if c in cols or (row + c) in diag1 or (row - c) in diag2:\n                continue\n            cols.add(c)\n            diag1.add(row + c)\n            diag2.add(row - c)\n            total += solve(row + 1, cols, diag1, diag2)\n            cols.remove(c)\n            diag1.remove(row + c)\n            diag2.remove(row - c)\n        return total\n\n    return solve(0, set(), set(), set())\n\nfor line in sys.stdin:\n    line = line.strip()\n    if not line:\n        continue\n    n = int(line)\n    print(count_queens(n))\n",
+    "output_tokens": 259,
+    "thinking_tokens": 0,
+    "cost": 0.00028690000000000003
+   }
+  ]
+ },
+ {
+  "task": "word-count",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:3: error: 'times' cannot name a value\n  hint: this word is part of the grammar, so choose another\n",
+    "code": "Note: Counts the words read from standard input and prints them, highest count first, then alphabetically.\n\nA Count has a Text called word and a Number called times.\n\nA Count called first is higher than a Count called second:\n    The answer is (the times of first is greater than the times of second) or ((the times of first is the times of second) and ((the order of (the word of first) and (the word of second)) is less than 0)).\n\nThe program runs:\n    counts is a new List of Count.\n    everything is the input of the program.\n    For each line in the lines of everything:\n        For each word in the pieces of line by \" \":\n            If not word is empty:\n                seen is 0.\n                For each entry in counts:\n                    If the word of entry is word:\n                        The times of entry becomes the times of entry plus 1.\n                        seen becomes 1.\n                If seen is 0:\n                    counts gains a new Count with word word, times 1.\n    For each pass from 1 to (the length of counts):\n        For each i from 1 to (the length of counts minus 1):\n            If the item of counts at (i plus 1) is higher than the item of counts at i:\n                current is the item of counts at i.\n                The item of counts at i becomes the item of counts at (i plus 1).\n                The item of counts at (i plus 1) becomes current.\n    For each entry in counts:\n        The program prints the word of entry followed by \" \" followed by the times of entry.\n",
+    "output_tokens": 5147,
+    "thinking_tokens": 4702,
+    "cost": 0.0026921399999999996
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Counts the words read from standard input and prints them, highest count first, then alphabetically.\n\nA Count has a Text called word and a Number called occurrences.\n\nA Count called left is higher than a Count called right:\n    The answer is (the occurrences of left is greater than the occurrences of right) or ((the occurrences of left is the occurrences of right) and ((the order of (the word of left) and (the word of right)) is less than 0)).\n\nThe program runs:\n    counts is a new List of Count.\n    everything is the input of the program.\n    For each line in the lines of everything:\n        For each word in the pieces of line by \" \":\n            If not word is empty:\n                seen is 0.\n                For each entry in counts:\n                    If the word of entry is word:\n                        The occurrences of entry becomes the occurrences of entry plus 1.\n                        seen becomes 1.\n                If seen is 0:\n                    counts gains a new Count with word word, occurrences 1.\n    For each round from 1 to (the length of counts):\n        For each i from 1 to (the length of counts minus 1):\n            If the item of counts at (i plus 1) is higher than the item of counts at i:\n                current is the item of counts at i.\n                The item of counts at i becomes the item of counts at (i plus 1).\n                The item of counts at (i plus 1) becomes current.\n    For each entry in counts:\n        The program prints the word of entry followed by \" \" followed by the occurrences of entry.\n",
+    "output_tokens": 1765,
+    "thinking_tokens": 1294,
+    "cost": 0.0011599
+   }
+  ]
+ },
+ {
+  "task": "word-count",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom collections import Counter\n\ndef main():\n    words = sys.stdin.read().split()\n    counts = Counter(words)\n    for word, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):\n        print(f\"{word} {count}\")\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 112,
+    "thinking_tokens": 0,
+    "cost": 0.00021999999999999998
+   }
+  ]
+ },
+ {
+  "task": "roman",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:3: error: expected 'is' but found 'numeral'\n  hint: outside definitions, write: The limit is 10.\n",
+    "code": "Note: Reads numbers from standard input, one per line, and prints each as a Roman numeral.\n\nThe roman numeral of a Number called n is a Text:\n    values is a new List of Number with 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1.\n    symbols is a new List of Text with \"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\".\n    result is \"\".\n    rest is n.\n    For each i from 1 to 13:\n        While rest is at least the item of values at i:\n            result becomes result followed by the item of symbols at i.\n            rest becomes rest minus the item of values at i.\n    The answer is result.\n\nThe program runs:\n    entry is the line of the program.\n    While not the program is exhausted:\n        The program prints the roman numeral of (the number of entry).\n        entry becomes the line of the program.\n",
+    "output_tokens": 2053,
+    "thinking_tokens": 1741,
+    "cost": 0.00114476
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads numbers from standard input, one per line, and prints each as a Roman numeral.\n\nThe roman-numeral of a Number called n is a Text:\n    values is a new List of Number with 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1.\n    symbols is a new List of Text with \"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\".\n    result is \"\".\n    rest is n.\n    For each i from 1 to 13:\n        While rest is at least the item of values at i:\n            result becomes result followed by the item of symbols at i.\n            rest becomes rest minus the item of values at i.\n    The answer is result.\n\nThe program runs:\n    entry is the line of the program.\n    While not the program is exhausted:\n        The program prints the roman-numeral of (the number of entry).\n        entry becomes the line of the program.\n",
+    "output_tokens": 1122,
+    "thinking_tokens": 808,
+    "cost": 0.0008054000000000001
+   }
+  ]
+ },
+ {
+  "task": "roman",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\nVALUES = [\n    (1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"),\n    (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"),\n    (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\"),\n]\n\ndef to_roman(n):\n    parts = []\n    for value, symbol in VALUES:\n        while n >= value:\n            parts.append(symbol)\n            n -= value\n    return \"\".join(parts)\n\ndef main():\n    for line in sys.stdin:\n        text = line.strip()\n        if not text:\n            continue\n        print(to_roman(int(text)))\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 252,
+    "thinking_tokens": 0,
+    "cost": 0.00028260000000000004
+   }
+  ]
+ },
+ {
+  "task": "brackets",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints yes or no for each line of standard input, depending on whether its brackets are balanced and correctly nested.\n\nThe program runs:\n    For each row in the lines of the input of the program:\n        stack is a new List of Number.\n        ok is true.\n        For each i from 1 to the length of row:\n            code is the byte of row at i.\n            If code is 40:\n                stack gains 41.\n            Otherwise, if code is 91:\n                stack gains 93.\n            Otherwise, if code is 123:\n                stack gains 125.\n            Otherwise, if code is 41 or code is 93 or code is 125:\n                If the length of stack is 0:\n                    ok becomes false.\n                Otherwise:\n                    top is the item of stack at (the length of stack).\n                    If top is not code:\n                        ok becomes false.\n                    stack shrinks to (the length of stack minus 1).\n        If the length of stack is greater than 0:\n            ok becomes false.\n        If ok:\n            The program prints \"yes\".\n        Otherwise:\n            The program prints \"no\".\n",
+    "output_tokens": 2415,
+    "thinking_tokens": 2069,
+    "cost": 0.0013259699999999999
+   }
+  ]
+ },
+ {
+  "task": "brackets",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\nPAIRS = {')': '(', ']': '[', '}': '{'}\nOPENERS = set(PAIRS.values())\n\ndef balanced(line):\n    stack = []\n    for ch in line:\n        if ch in OPENERS:\n            stack.append(ch)\n        elif ch in PAIRS:\n            if not stack or stack[-1] != PAIRS[ch]:\n                return False\n            stack.pop()\n    return not stack\n\nfor line in sys.stdin:\n    line = line.rstrip('\\r\\n')\n    print('yes' if balanced(line) else 'no')\n",
+    "output_tokens": 198,
+    "thinking_tokens": 0,
+    "cost": 0.0002598
+   }
+  ]
+ },
+ {
+  "task": "run-length",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Run-length encodes each line of standard input.\n\nThe program runs:\n    row is the line of the program.\n    While not the program is exhausted:\n        result is \"\".\n        n is the length of row.\n        i is 1.\n        While i is at most n:\n            letter is the slice of row from i to i.\n            j is i plus 1.\n            run is 1.\n            While j is at most n and (the slice of row from j to j) is letter:\n                run becomes run plus 1.\n                j becomes j plus 1.\n            result becomes result followed by letter followed by the text of run.\n            i becomes j.\n        The program prints result.\n        row becomes the line of the program.\n",
+    "output_tokens": 2584,
+    "thinking_tokens": 2374,
+    "cost": 0.00141053
+   }
+  ]
+ },
+ {
+  "task": "run-length",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef compress(line):\n    if not line:\n        return \"\"\n    parts = []\n    i = 0\n    n = len(line)\n    while i < n:\n        j = i\n        while j < n and line[j] == line[i]:\n            j += 1\n        parts.append(f\"{line[i]}{j - i}\")\n        i = j\n    return \"\".join(parts)\n\nfor raw in sys.stdin:\n    line = raw.rstrip(\"\\r\\n\")\n    print(compress(line))\n",
+    "output_tokens": 157,
+    "thinking_tokens": 0,
+    "cost": 0.0002363
+   }
+  ]
+ },
+ {
+  "task": "caesar",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads a shift on the first line, then prints each remaining line with its letters moved by that shift.\n\nThe program runs:\n    current is the line of the program.\n    shift is the number of current.\n    current becomes the line of the program.\n    While not the program is exhausted:\n        The program prints the shifted of current by shift.\n        current becomes the line of the program.\n\nThe shifted of a Text called source by a Number called amount is a Text:\n    offset is ((amount modulo 26) plus 26) modulo 26.\n    result is \"\".\n    n is the length of source.\n    For each i from 1 to n:\n        code is the byte of source at i.\n        If code is at least 65 and code is at most 90:\n            result becomes result followed by the character of ((code minus 65 plus offset) modulo 26 plus 65).\n        Otherwise, if code is at least 97 and code is at most 122:\n            result becomes result followed by the character of ((code minus 97 plus offset) modulo 26 plus 97).\n        Otherwise:\n            result becomes result followed by the slice of source from i to i.\n    The answer is result.\n",
+    "output_tokens": 4029,
+    "thinking_tokens": 3672,
+    "cost": 0.0021333299999999997
+   }
+  ]
+ },
+ {
+  "task": "caesar",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef shift_char(c, shift):\n    if 'a' <= c <= 'z':\n        return chr((ord(c) - ord('a') + shift) % 26 + ord('a'))\n    if 'A' <= c <= 'Z':\n        return chr((ord(c) - ord('A') + shift) % 26 + ord('A'))\n    return c\n\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    if not data or data[0].strip() == '':\n        return\n    shift = int(data[0].strip())\n    out_lines = []\n    for line in data[1:]:\n        if line.endswith('\\r'):\n            line = line[:-1]\n        out_lines.append(''.join(shift_char(c, shift) for c in line))\n    # Drop the trailing empty element produced by a final newline\n    if out_lines and out_lines[-1] == '' and data[-1] == '':\n        out_lines.pop()\n    sys.stdout.write('\\n'.join(out_lines) + ('\\n' if out_lines else ''))\n\n\nif __name__ == '__main__':\n    main()\n",
+    "output_tokens": 359,
+    "thinking_tokens": 0,
+    "cost": 0.0003437
+   }
+  ]
+ },
+ {
+  "task": "gcd-lcm",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads pairs of positive numbers, one pair per line, and prints their greatest common divisor and least common multiple.\n\nThe program runs:\n    line is the line of the program.\n    While the program is not exhausted:\n        If line is not empty:\n            parts is the pieces of line by \" \".\n            first is the number of the item of parts at 1.\n            second is the number of the item of parts at 2.\n            divisor is the greatest-common-divisor of first and second.\n            multiple is the least-common-multiple of first and second.\n            The program prints divisor followed by \" \" followed by multiple.\n        line becomes the line of the program.\n\nThe greatest-common-divisor of a Number called x and a Number called y is a Number:\n    left is x.\n    right is y.\n    While right is not 0:\n        remainder is left modulo right.\n        left becomes right.\n        right becomes remainder.\n    The answer is left.\n\nThe least-common-multiple of a Number called x and a Number called y is a Number:\n    product is x times y.\n    divisor is the greatest-common-divisor of x and y.\n    The answer is product divided by divisor.\n",
+    "output_tokens": 3198,
+    "thinking_tokens": 2839,
+    "cost": 0.0017173199999999998
+   }
+  ]
+ },
+ {
+  "task": "gcd-lcm",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom math import gcd\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        a, b = int(parts[0]), int(parts[1])\n        g = gcd(a, b)\n        l = a // g * b\n        out.append(f\"{g} {l}\")\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 164,
+    "thinking_tokens": 0,
+    "cost": 0.00023960000000000002
+   }
+  ]
+ },
+ {
+  "task": "factors",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the prime factors of each number read from standard input.\n\nThe program runs:\n    line is the line of the program.\n    While not the program is exhausted:\n        value is the number of line.\n        remaining is value.\n        factors is a new List of Number.\n        d is 2.\n        While d times d is at most remaining:\n            While remaining is divisible by d:\n                factors gains d.\n                remaining becomes remaining divided by d.\n            d becomes d plus 1.\n        If remaining is greater than 1:\n            factors gains remaining.\n        texts is a new List of Text.\n        For each factor in factors:\n            texts gains the text of factor.\n        The program prints the text of value followed by \" = \" followed by the joining of texts with \" x \".\n        line becomes the line of the program.\n",
+    "output_tokens": 2408,
+    "thinking_tokens": 2157,
+    "cost": 0.0013227999999999998
+   }
+  ]
+ },
+ {
+  "task": "factors",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef factorize(n):\n    factors = []\n    d = 2\n    while d * d <= n:\n        while n % d == 0:\n            factors.append(d)\n            n //= d\n        d += 1 if d == 2 else 2\n    if n > 1:\n        factors.append(n)\n    return factors\n\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        line = line.strip()\n        if not line:\n            continue\n        n = int(line)\n        factors = factorize(n)\n        out.append(f\"{n} = \" + \" x \".join(str(f) for f in factors))\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 236,
+    "thinking_tokens": 0,
+    "cost": 0.0002812
+   }
+  ]
+ },
+ {
+  "task": "transpose",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the transpose of a matrix of space-separated values read from standard input.\n\nThe program runs:\n    raw is the input of the program.\n    lines is the lines of raw.\n    rows is a new List of Text.\n    For each line in lines:\n        If line is not empty:\n            rows gains line.\n    If rows is empty:\n        The program exits with 0.\n    top is the item of rows at 1.\n    parts is the pieces of top by \" \".\n    width is the length of parts.\n    count is the length of rows.\n    For each c from 1 to width:\n        out is \"\".\n        For each r from 1 to count:\n            cells is the pieces of (the item of rows at r) by \" \".\n            If r is greater than 1:\n                out becomes out followed by \" \".\n            out becomes out followed by the item of cells at c.\n        The program prints out.\n",
+    "output_tokens": 2921,
+    "thinking_tokens": 2651,
+    "cost": 0.0015785999999999999
+   }
+  ]
+ },
+ {
+  "task": "transpose",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    rows = []\n    for line in sys.stdin:\n        line = line.rstrip(\"\\r\\n\")\n        if line.strip() == \"\":\n            continue\n        rows.append(line.split(\" \"))\n\n    if not rows:\n        return\n\n    out = []\n    for col in zip(*rows):\n        out.append(\" \".join(col))\n\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 291,
+    "thinking_tokens": 135,
+    "cost": 0.00030270000000000004
+   }
+  ]
+ },
+ {
+  "task": "increasing",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads lines of space-separated numbers from standard input and prints the length of the longest strictly increasing subsequence of each line.\n\nThe program runs:\n    line is the line of the program.\n    While not the program is exhausted:\n        parts is the pieces of line by \" \".\n        nums is a new List of Number.\n        For each part in parts:\n            If part is not empty:\n                nums gains the number of part.\n        lengths is a new List of Number.\n        longest is 0.\n        n is the length of nums.\n        If n is at least 1:\n            For each i from 1 to n:\n                best is 1.\n                For each j from 1 to i minus 1:\n                    If the item of nums at j is less than the item of nums at i:\n                        candidate is the item of lengths at j plus 1.\n                        If candidate is greater than best:\n                            best becomes candidate.\n                lengths gains best.\n                If best is greater than longest:\n                    longest becomes best.\n        The program prints longest.\n        line becomes the line of the program.\n",
+    "output_tokens": 2785,
+    "thinking_tokens": 2459,
+    "cost": 0.0015106999999999998
+   }
+  ]
+ },
+ {
+  "task": "increasing",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom bisect import bisect_left\n\n\ndef lis_length(nums):\n    tails = []\n    for x in nums:\n        i = bisect_left(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)\n\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        parts = line.split()\n        if not parts:\n            continue\n        nums = [float(p) if '.' in p or 'e' in p.lower() else int(p) for p in parts]\n        out.append(str(lis_length(nums)))\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 240,
+    "thinking_tokens": 0,
+    "cost": 0.0002792
+   }
+  ]
+ },
+ {
+  "task": "edit-distance",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the Levenshtein distance of the two words on each input line.\n\nThe distance of a Text called first to a Text called second is a Number:\n    first-length is the length of first.\n    second-length is the length of second.\n    previous is a new List of Number.\n    For each j from 0 to second-length:\n        previous gains j.\n    For each i from 1 to first-length:\n        current is a new List of Number.\n        current gains i.\n        For each j from 1 to second-length:\n            cost is 1.\n            If the byte of first at i is the byte of second at j:\n                cost becomes 0.\n            diagonal is the item of previous at j.\n            above is the item of previous at (j plus 1).\n            left is the item of current at j.\n            best is the minimum of (diagonal plus cost) and (above plus 1).\n            best becomes the minimum of best and (left plus 1).\n            current gains best.\n        previous becomes current.\n    The answer is the item of previous at (second-length plus 1).\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        parts is the pieces of line by \" \".\n        If the length of parts is at least 2:\n            The program prints the distance of the item of parts at 1 to the item of parts at 2.\n",
+    "output_tokens": 3557,
+    "thinking_tokens": 3160,
+    "cost": 0.0018967399999999998
+   }
+  ]
+ },
+ {
+  "task": "edit-distance",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef levenshtein(a, b):\n    if len(a) < len(b):\n        a, b = b, a\n    previous = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        current = [i]\n        for j, cb in enumerate(b, 1):\n            cost = 0 if ca == cb else 1\n            current.append(min(previous[j] + 1,\n                               current[j - 1] + 1,\n                               previous[j - 1] + cost))\n        previous = current\n    return previous[-1]\n\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        out.append(str(levenshtein(parts[0], parts[1])))\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 296,
+    "thinking_tokens": 0,
+    "cost": 0.0003084
+   }
+  ]
+ },
+ {
+  "task": "rpn",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates each line of standard input as a reverse Polish notation expression and prints the result or \"error\".\n\nThe program runs:\n    line is the line of the program.\n    While the program is not exhausted:\n        The program prints the evaluation of line.\n        line becomes the line of the program.\n\nThe evaluation of a Text called line is a Text:\n    stack is a new List of Number.\n    bad is 0.\n    tokens is the pieces of line by \" \".\n    For each token in tokens:\n        If bad is 0:\n            If token is \"+\" or token is \"-\" or token is \"*\" or token is \"/\":\n                If the length of stack is less than 2:\n                    bad becomes 1.\n                Otherwise:\n                    count is the length of stack.\n                    right is the item of stack at count.\n                    left is the item of stack at (count minus 1).\n                    stack shrinks to (count minus 2).\n                    result is 0.\n                    If token is \"+\":\n                        result becomes left plus right.\n                    If token is \"-\":\n                        result becomes left minus right.\n                    If token is \"*\":\n                        result becomes left times right.\n                    If token is \"/\":\n                        If right is 0:\n                            bad becomes 1.\n                        Otherwise:\n                            result becomes left divided by right.\n                    stack gains result.\n            Otherwise:\n                stack gains the number of token.\n    output is \"error\".\n    If bad is 0 and the length of stack is 1:\n        output becomes the text of (the item of stack at 1).\n    The answer is output.\n",
+    "output_tokens": 4146,
+    "thinking_tokens": 3659,
+    "cost": 0.0021915800000000003
+   }
+  ]
+ },
+ {
+  "task": "rpn",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef evaluate(line):\n    stack = []\n    for tok in line.split():\n        if tok in (\"+\", \"-\", \"*\", \"/\"):\n            if len(stack) < 2:\n                return \"error\"\n            b = stack.pop()\n            a = stack.pop()\n            if tok == \"+\":\n                stack.append(a + b)\n            elif tok == \"-\":\n                stack.append(a - b)\n            elif tok == \"*\":\n                stack.append(a * b)\n            else:\n                if b == 0:\n                    return \"error\"\n                stack.append(a // b)\n        else:\n            try:\n                stack.append(int(tok))\n            except ValueError:\n                return \"error\"\n    if len(stack) != 1:\n        return \"error\"\n    return str(stack[0])\n\n\ndef main():\n    data = sys.stdin.read()\n    out = []\n    for line in data.splitlines():\n        out.append(evaluate(line))\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 745,
+    "thinking_tokens": 407,
+    "cost": 0.0005437
+   }
+  ]
+ },
+ {
+  "task": "maze",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the fewest steps from S to E on a grid of # (wall) and . (open), or \"no path\".\n\nThe program runs:\n    lines is the lines of the input of the program.\n    grid is a new List of Text.\n    For each line in lines:\n        If line is not empty:\n            grid gains line.\n    height is the length of grid.\n    width is the length of the item of grid at 1.\n    cells is a new List of Text.\n    For each row in grid:\n        For each c from 1 to width:\n            cells gains the slice of row from c to c.\n    total is height times width.\n    dist is a new List of Number.\n    For each i from 1 to total:\n        dist gains 0 minus 1.\n    start is 0.\n    finish is 0.\n    For each i from 1 to total:\n        If the item of cells at i is \"S\":\n            start becomes i.\n        If the item of cells at i is \"E\":\n            finish becomes i.\n    If start is 0 or finish is 0:\n        The program prints \"no path\".\n    Otherwise:\n        The item of dist at start becomes 0.\n        queue is a new List of Number.\n        queue gains start.\n        head is 1.\n        While head is at most the length of queue:\n            current is the item of queue at head.\n            head becomes head plus 1.\n            idx is current minus 1.\n            r is idx divided by width.\n            c is idx modulo width.\n            For each d from 1 to 4:\n                nr is r.\n                nc is c.\n                If d is 1:\n                    nr becomes r minus 1.\n                Otherwise, if d is 2:\n                    nr becomes r plus 1.\n                Otherwise, if d is 3:\n                    nc becomes c minus 1.\n                Otherwise:\n                    nc becomes c plus 1.\n                If nr is at least 0 and nr is less than height and nc is at least 0 and nc is less than width:\n                    ni is nr times width plus nc plus 1.\n                    If the item of cells at ni is not \"#\" and the item of dist at ni is less than 0:\n                        The item of dist at ni becomes the item of dist at current plus 1.\n                        queue gains ni.\n        If the item of dist at finish is less than 0:\n            The program prints \"no path\".\n        Otherwise:\n            The program prints the item of dist at finish.\n",
+    "output_tokens": 5230,
+    "thinking_tokens": 4492,
+    "cost": 0.00273352
+   }
+  ]
+ },
+ {
+  "task": "maze",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nfrom collections import deque\n\n\ndef main():\n    grid = [line.strip() for line in sys.stdin]\n    grid = [row for row in grid if row]\n\n    start = end = None\n    for r, row in enumerate(grid):\n        for c, ch in enumerate(row):\n            if ch == 'S':\n                start = (r, c)\n            elif ch == 'E':\n                end = (r, c)\n\n    if start is None or end is None:\n        print(\"no path\")\n        return\n\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        r, c = queue.popleft()\n        if (r, c) == end:\n            print(dist[(r, c)])\n            return\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if (0 <= nr < len(grid) and 0 <= nc < len(grid[nr])\n                    and (nr, nc) not in dist and grid[nr][nc] != '#'):\n                dist[(nr, nc)] = dist[(r, c)] + 1\n                queue.append((nr, nc))\n\n    print(\"no path\")\n\n\nmain()\n",
+    "output_tokens": 1091,
+    "thinking_tokens": 705,
+    "cost": 0.0007071
+   }
+  ]
+ },
+ {
+  "task": "bank",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Keeps accounts in opening order and applies each command to them.\n\nThe slot of a Text called name in a List of Text called names is a Number:\n    found is 0.\n    index is 1.\n    While index is at most the length of names:\n        If the item of names at index is name:\n            found becomes index.\n        index becomes index plus 1.\n    The answer is found.\n\nThe program runs:\n    lines is the lines of (the input of the program).\n    names is a new List of Text.\n    balances is a new List of Number.\n    For each line in lines:\n        parts is the pieces of line by \" \".\n        command is the item of parts at 1.\n        If command is \"open\":\n            name is the item of parts at 2.\n            If the slot of name in names is greater than 0:\n                The program prints name followed by \" already exists\".\n            Otherwise:\n                names gains name.\n                balances gains 0.\n        Otherwise, if command is \"deposit\":\n            name is the item of parts at 2.\n            amount is the number of the item of parts at 3.\n            slot is the slot of name in names.\n            balance is the item of balances at slot.\n            The item of balances at slot becomes balance plus amount.\n        Otherwise, if command is \"transfer\":\n            sender is the item of parts at 2.\n            recipient is the item of parts at 3.\n            amount is the number of the item of parts at 4.\n            source is the slot of sender in names.\n            target is the slot of recipient in names.\n            available is the item of balances at source.\n            If amount is greater than available:\n                The program prints sender followed by \" has insufficient funds\".\n            Otherwise:\n                The item of balances at source becomes available minus amount.\n                balance is the item of balances at target.\n                The item of balances at target becomes balance plus amount.\n    index is 1.\n    While index is at most the length of names:\n        name is the item of names at index.\n        balance is the item of balances at index.\n        The program prints name followed by \": \" followed by balance.\n        index becomes index plus 1.\n",
+    "output_tokens": 3830,
+    "thinking_tokens": 3197,
+    "cost": 0.00203492
+   }
+  ]
+ },
+ {
+  "task": "bank",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    balances = {}  # insertion-ordered: preserves opening order\n\n    for raw in sys.stdin:\n        parts = raw.split()\n        if not parts:\n            continue\n\n        cmd = parts[0]\n\n        if cmd == \"open\" and len(parts) == 2:\n            name = parts[1]\n            if name in balances:\n                print(f\"{name} already exists\")\n            else:\n                balances[name] = 0\n\n        elif cmd == \"deposit\" and len(parts) == 3:\n            name = parts[1]\n            amount = int(parts[2])\n            if name not in balances:\n                print(f\"{name} does not exist\")\n            else:\n                balances[name] += amount\n\n        elif cmd == \"transfer\" and len(parts) == 4:\n            src, dst = parts[1], parts[2]\n            amount = int(parts[3])\n            if src not in balances:\n                print(f\"{src} does not exist\")\n            elif dst not in balances:\n                print(f\"{dst} does not exist\")\n            elif amount > balances[src]:\n                print(f\"{src} has insufficient funds\")\n            else:\n                balances[src] -= amount\n                balances[dst] += amount\n\n    for name, balance in balances.items():\n        print(f\"{name}: {balance}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 745,
+    "thinking_tokens": 317,
+    "cost": 0.0005623
+   }
+  ]
+ },
+ {
+  "task": "life",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Conway's Game of Life. Reads a generation count and a grid from the input, then prints the grid after those generations.\n\nThe state of a List of Text called board at a Number called row and a Number called column is a Number:\n    result is 0.\n    height is the length of board.\n    If row is at least 1 and row is at most height:\n        current is the item of board at row.\n        width is the length of current.\n        If column is at least 1 and column is at most width:\n            If the byte of current at column is 35:\n                result becomes 1.\n    The answer is result.\n\nThe live-neighbors of a List of Text called board at a Number called row and a Number called column is a Number:\n    total is 0.\n    For each dr from 0 to 2:\n        For each dc from 0 to 2:\n            If dr is not 1 or dc is not 1:\n                r is row plus dr minus 1.\n                c is column plus dc minus 1.\n                neighbor is the state of board at r and c.\n                total becomes total plus neighbor.\n    The answer is total.\n\nThe program runs:\n    text is the input of the program.\n    input-lines is the lines of text.\n    count is the length of input-lines.\n    first is the item of input-lines at 1.\n    generations is the number of first.\n    grid is a new List of Text.\n    For each i from 2 to count:\n        row is the item of input-lines at i.\n        If row is not empty:\n            grid gains row.\n    height is the length of grid.\n    For each turn from 1 to generations:\n        upcoming is a new List of Text.\n        For each r from 1 to height:\n            current is the item of grid at r.\n            width is the length of current.\n            built is \"\".\n            For each c from 1 to width:\n                alive is the state of grid at r and c.\n                neighbors is the live-neighbors of grid at r and c.\n                fate is 0.\n                If neighbors is 3:\n                    fate becomes 1.\n                Otherwise, if neighbors is 2:\n                    fate becomes alive.\n                If fate is 1:\n                    built becomes built followed by \"#\".\n                Otherwise:\n                    built becomes built followed by \".\".\n            upcoming gains built.\n        grid becomes upcoming.\n    For each row in grid:\n        The program prints row.\n",
+    "output_tokens": 7302,
+    "thinking_tokens": 6587,
+    "cost": 0.0037697900000000003
+   }
+  ]
+ },
+ {
+  "task": "life",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef step(grid, rows, cols):\n    new = []\n    for r in range(rows):\n        row = []\n        for c in range(cols):\n            n = 0\n            for dr in (-1, 0, 1):\n                for dc in (-1, 0, 1):\n                    if dr == 0 and dc == 0:\n                        continue\n                    rr, cc = r + dr, c + dc\n                    if 0 <= rr < rows and 0 <= cc < cols and grid[rr][cc]:\n                        n += 1\n            alive = grid[r][c]\n            row.append(n == 3 or (alive and n == 2))\n        new.append(row)\n    return new\n\n\ndef main():\n    lines = sys.stdin.read().split(\"\\n\")\n    # Strip trailing carriage returns and find the generation count\n    lines = [line.rstrip(\"\\r\") for line in lines]\n    idx = 0\n    while idx < len(lines) and lines[idx].strip() == \"\":\n        idx += 1\n    if idx >= len(lines):\n        return\n    generations = int(lines[idx].strip())\n    idx += 1\n    grid_lines = [line.strip() for line in lines[idx:] if line.strip() != \"\"]\n\n    if not grid_lines:\n        return\n\n    rows = len(grid_lines)\n    cols = len(grid_lines[0])\n    grid = [[ch == \"#\" for ch in line] for line in grid_lines]\n\n    for _ in range(generations):\n        grid = step(grid, rows, cols)\n\n    out = []\n    for row in grid:\n        out.append(\"\".join(\"#\" if cell else \".\" for cell in row))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 565,
+    "thinking_tokens": 0,
+    "cost": 0.00044970000000000003
+   }
+  ]
+ },
+ {
+  "task": "anagrams",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints each group of anagrams from the input, one group per line.\n\nThe program runs:\n    source is the input of the program.\n    words is a new List of Text.\n    For each line in the lines of source:\n        For each piece in the pieces of line by \" \":\n            If the length of piece is at least 1:\n                words gains piece.\n    keys is a new List of Text.\n    For each word in words:\n        keys gains the signature of word.\n    total is the length of words.\n    For each i from 1 to total:\n        key is the item of keys at i.\n        earlier is false.\n        prior is i minus 1.\n        For each j from 1 to prior:\n            If the item of keys at j is key:\n                earlier becomes true.\n        If earlier is false:\n            output is the item of words at i.\n            after is i plus 1.\n            For each j from after to total:\n                If the item of keys at j is key:\n                    output becomes output followed by \" \" followed by the item of words at j.\n            The program prints output.\n\nThe signature of a Text called word is a Text:\n    Note: Counts each letter a to z, so anagrams get the same signature.\n    result is \"\".\n    For each code from 97 to 122:\n        count is 0.\n        For each i from 1 to (the length of word):\n            If the byte of word at i is code:\n                count becomes count plus 1.\n        result becomes result followed by (the text of count) followed by \",\".\n    The answer is result.\n",
+    "output_tokens": 3241,
+    "thinking_tokens": 2793,
+    "cost": 0.0017390399999999999
+   }
+  ]
+ },
+ {
+  "task": "anagrams",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef main():\n    groups = {}\n    for word in sys.stdin.read().split():\n        key = \"\".join(sorted(word))\n        groups.setdefault(key, []).append(word)\n    out = [\" \".join(words) for words in groups.values()]\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 234,
+    "thinking_tokens": 100,
+    "cost": 0.00028340000000000006
+   }
+  ]
+ },
+ {
+  "task": "intervals",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:17: error: expected 'new' but found 'is'\n  hint: to create a value, write for example: a new List of Number\n",
+    "code": "Note: Merges overlapping or touching intervals read from standard input.\n\nA Span has a Number called start and a Number called finish.\n\nThe program runs:\n    content is the input of the program.\n    rows is the lines of content.\n    spans is a new List of Span.\n    For each row in rows:\n        If not row is empty:\n            parts is the pieces of row by \" \".\n            spans gains a new Span with start the number of the item of parts at 1, finish the number of the item of parts at 2.\n    count is the length of spans.\n    For each i from 1 to count minus 1:\n        For each j from 1 to count minus i:\n            k is j plus 1.\n            a is the item of spans at j.\n            b is the item of spans at k.\n            If the start of a is greater than the start of b:\n                The item of spans at j becomes b.\n                The item of spans at k becomes a.\n    merged is a new List of Span.\n    If not spans is empty:\n        current is the item of spans at 1.\n        For each span in spans:\n            If the start of span is at most the finish of current:\n                high is the finish of span.\n                If high is greater than the finish of current:\n                    The finish of current becomes high.\n            Otherwise:\n                merged gains current.\n                current becomes span.\n        merged gains current.\n    For each m in merged:\n        The program prints the start of m followed by \" \" followed by the finish of m.\n",
+    "output_tokens": 4199,
+    "thinking_tokens": 3762,
+    "cost": 0.00221827
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Merges overlapping or touching intervals read from standard input.\n\nA Span has a Number called start and a Number called finish.\n\nThe program runs:\n    content is the input of the program.\n    rows is the lines of content.\n    spans is a new List of Span.\n    For each row in rows:\n        If not row is empty:\n            parts is the pieces of row by \" \".\n            spans gains a new Span with start the number of the item of parts at 1, finish the number of the item of parts at 2.\n    count is the length of spans.\n    For each i from 1 to count minus 1:\n        For each j from 1 to count minus i:\n            k is j plus 1.\n            left is the item of spans at j.\n            right is the item of spans at k.\n            If the start of left is greater than the start of right:\n                The item of spans at j becomes right.\n                The item of spans at k becomes left.\n    merged is a new List of Span.\n    If not spans is empty:\n        current is the item of spans at 1.\n        For each span in spans:\n            If the start of span is at most the finish of current:\n                high is the finish of span.\n                If high is greater than the finish of current:\n                    The finish of current becomes high.\n            Otherwise:\n                merged gains current.\n                current becomes span.\n        merged gains current.\n    For each m in merged:\n        The program prints the start of m followed by \" \" followed by the finish of m.\n",
+    "output_tokens": 1349,
+    "thinking_tokens": 912,
+    "cost": 0.0009496999999999999
+   }
+  ]
+ },
+ {
+  "task": "intervals",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef parse_number(token):\n    try:\n        return int(token)\n    except ValueError:\n        return float(token)\n\n\ndef main():\n    intervals = []\n    for line in sys.stdin:\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        start = parse_number(parts[0])\n        end = parse_number(parts[1])\n        intervals.append((start, end))\n\n    intervals.sort()\n\n    merged = []\n    for start, end in intervals:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n\n    if merged:\n        print(\"\\n\".join(f\"{s} {e}\" for s, e in merged))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 696,
+    "thinking_tokens": 430,
+    "cost": 0.0005108000000000001
+   }
+  ]
+ },
+ {
+  "task": "bases",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Converts each input line \"number from-base to-base\" into the target base.\n\nThe digits is \"0123456789abcdef\".\n\nThe program runs:\n    line is the line of the program.\n    While the program is not exhausted:\n        parts is the pieces of line by \" \".\n        word is the item of parts at 1.\n        second is the item of parts at 2.\n        third is the item of parts at 3.\n        base is the number of second.\n        goal is the number of third.\n        value is 0.\n        For each i from 1 to the length of word:\n            ch is the slice of word from i to i.\n            position is the position of ch in digits.\n            digit is position minus 1.\n            value becomes value times base plus digit.\n        If value is 0:\n            The program prints \"0\".\n        Otherwise:\n            result is \"\".\n            While value is greater than 0:\n                remainder is value modulo goal.\n                place is remainder plus 1.\n                symbol is the slice of digits from place to place.\n                result becomes symbol followed by result.\n                value becomes value divided by goal.\n            The program prints result.\n        line becomes the line of the program.\n",
+    "output_tokens": 2499,
+    "thinking_tokens": 2148,
+    "cost": 0.0013683499999999997
+   }
+  ]
+ },
+ {
+  "task": "bases",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\nDIGITS = \"0123456789abcdef\"\n\ndef to_base(n, base):\n    if n == 0:\n        return \"0\"\n    out = []\n    while n > 0:\n        n, r = divmod(n, base)\n        out.append(DIGITS[r])\n    return \"\".join(reversed(out))\n\ndef main():\n    out = []\n    for line in sys.stdin:\n        parts = line.split()\n        if len(parts) < 3:\n            continue\n        number, src, dst = parts[0].lower(), int(parts[1]), int(parts[2])\n        value = int(number, src)\n        out.append(to_base(value, dst))\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 373,
+    "thinking_tokens": 120,
+    "cost": 0.0003507
+   }
+  ]
+ },
+ {
+  "task": "expressions",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:24: error: expected ':' but found 'spaces'\n  hint: a definition ends with a colon, and its body is indented below it\n",
+    "code": "Note: Evaluates one arithmetic expression per line of standard input.\n\nA Scanner has a Text called source and a Number called cursor.\n\nThe program runs:\n    all is the input of the program.\n    For each line in the lines of all:\n        s is a new Scanner with source line and cursor 1.\n        s skips spaces.\n        If s is not finished:\n            The program prints the expression of s.\n\nA Scanner called s is finished:\n    The answer is the cursor of s is greater than the length of (the source of s).\n\nThe current of a Scanner called s is a Number:\n    result is 0.\n    If s is finished:\n        result becomes 0.\n    Otherwise:\n        result becomes the byte of (the source of s) at (the cursor of s).\n    The answer is result.\n\nA Scanner called s skips spaces:\n    While s is not finished and (the current of s is 32 or the current of s is 9 or the current of s is 13):\n        The cursor of s becomes the cursor of s plus 1.\n\nThe factor of a Scanner called s is a Number:\n    s skips spaces.\n    result is 0.\n    If the current of s is 40:\n        The cursor of s becomes the cursor of s plus 1.\n        result becomes the expression of s.\n        s skips spaces.\n        The cursor of s becomes the cursor of s plus 1.\n    Otherwise:\n        While the current of s is at least 48 and the current of s is at most 57:\n            result becomes result times 10 plus (the current of s minus 48).\n            The cursor of s becomes the cursor of s plus 1.\n    s skips spaces.\n    The answer is result.\n\nThe term of a Scanner called s is a Number:\n    value is the factor of s.\n    While the current of s is 42:\n        The cursor of s becomes the cursor of s plus 1.\n        right is the factor of s.\n        value becomes value times right.\n    The answer is value.\n\nThe expression of a Scanner called s is a Number:\n    value is the term of s.\n    While the current of s is 43 or the current of s is 45:\n        op is the current of s.\n        The cursor of s becomes the cursor of s plus 1.\n        right is the term of s.\n        If op is 43:\n            value becomes value plus right.\n        Otherwise:\n            value becomes value minus right.\n    The answer is value.\n",
+    "output_tokens": 8115,
+    "thinking_tokens": 7375,
+    "cost": 0.00417657
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates one arithmetic expression per line of standard input.\n\nA Scanner has a Text called source and a Number called cursor.\n\nThe program runs:\n    all is the input of the program.\n    For each line in the lines of all:\n        s is a new Scanner with source line and cursor 1.\n        s skips.\n        If s is not finished:\n            The program prints the expression of s.\n\nA Scanner called s is finished:\n    The answer is the cursor of s is greater than the length of (the source of s).\n\nThe current of a Scanner called s is a Number:\n    result is 0.\n    If s is finished:\n        result becomes 0.\n    Otherwise:\n        result becomes the byte of (the source of s) at (the cursor of s).\n    The answer is result.\n\nA Scanner called s skips:\n    While s is not finished and (the current of s is 32 or the current of s is 9 or the current of s is 13):\n        The cursor of s becomes the cursor of s plus 1.\n\nThe factor of a Scanner called s is a Number:\n    s skips.\n    result is 0.\n    If the current of s is 40:\n        The cursor of s becomes the cursor of s plus 1.\n        result becomes the expression of s.\n        s skips.\n        The cursor of s becomes the cursor of s plus 1.\n    Otherwise:\n        While the current of s is at least 48 and the current of s is at most 57:\n            result becomes result times 10 plus (the current of s minus 48).\n            The cursor of s becomes the cursor of s plus 1.\n    s skips.\n    The answer is result.\n\nThe term of a Scanner called s is a Number:\n    value is the factor of s.\n    While the current of s is 42:\n        The cursor of s becomes the cursor of s plus 1.\n        right is the factor of s.\n        value becomes value times right.\n    The answer is value.\n\nThe expression of a Scanner called s is a Number:\n    value is the term of s.\n    While the current of s is 43 or the current of s is 45:\n        op is the current of s.\n        The cursor of s becomes the cursor of s plus 1.\n        right is the term of s.\n        If op is 43:\n            value becomes value plus right.\n        Otherwise:\n            value becomes value minus right.\n    The answer is value.\n",
+    "output_tokens": 1567,
+    "thinking_tokens": 842,
+    "cost": 0.0011257
+   }
+  ]
+ },
+ {
+  "task": "expressions",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\nimport re\nfrom fractions import Fraction\n\nTOKEN_RE = re.compile(r'\\d+\\.?\\d*|\\.\\d+|[()+\\-*]')\n\n\nclass Parser:\n    def __init__(self, tokens):\n        self.tokens = tokens\n        self.pos = 0\n\n    def peek(self):\n        if self.pos < len(self.tokens):\n            return self.tokens[self.pos]\n        return None\n\n    def next(self):\n        tok = self.peek()\n        self.pos += 1\n        return tok\n\n    # expr := term (('+' | '-') term)*\n    def parse_expr(self):\n        value = self.parse_term()\n        while self.peek() in ('+', '-'):\n            op = self.next()\n            right = self.parse_term()\n            if op == '+':\n                value = value + right\n            else:\n                value = value - right\n        return value\n\n    # term := factor ('*' factor)*\n    def parse_term(self):\n        value = self.parse_factor()\n        while self.peek() == '*':\n            self.next()\n            right = self.parse_factor()\n            value = value * right\n        return value\n\n    # factor := number | '(' expr ')'\n    def parse_factor(self):\n        tok = self.next()\n        if tok == '(':\n            value = self.parse_expr()\n            if self.next() != ')':\n                raise ValueError(\"expected ')'\")\n            return value\n        if tok is None or tok in ('+', '-', '*', ')'):\n            raise ValueError(\"unexpected token: %r\" % tok)\n        return Fraction(tok)\n\n\ndef evaluate(line):\n    tokens = TOKEN_RE.findall(line)\n    parser = Parser(tokens)\n    value = parser.parse_expr()\n    if parser.peek() is not None:\n        raise ValueError(\"unexpected trailing token: %r\" % parser.peek())\n    return value\n\n\ndef format_value(value):\n    if value.denominator == 1:\n        return str(value.numerator)\n    return str(float(value))\n\n\ndef main():\n    for line in sys.stdin:\n        if not line.strip():\n            continue\n        print(format_value(evaluate(line)))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 1572,
+    "thinking_tokens": 866,
+    "cost": 0.0009548
+   }
+  ]
+ },
+ {
+  "task": "invoice",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints each line's cost in dollars and the total. Input lines look like \"name,quantity,unit price in cents\".\n\nThe money of a Number called cents is a Text:\n    dollars is cents divided by 100.\n    remainder is cents modulo 100.\n    padding is \"\".\n    If remainder is less than 10:\n        padding becomes \"0\".\n    The answer is the text of dollars followed by \".\" followed by padding followed by the text of remainder.\n\nThe program runs:\n    lines is the lines of the input of the program.\n    total is 0.\n    For each line in lines:\n        If line is not empty:\n            parts is the pieces of line by \",\".\n            name is the item of parts at 1.\n            quantity is the number of the item of parts at 2.\n            unit is the number of the item of parts at 3.\n            cost is quantity times unit.\n            total becomes total plus cost.\n            The program prints name followed by \": \" followed by the money of cost.\n    The program prints \"Total: \" followed by the money of total.\n",
+    "output_tokens": 2036,
+    "thinking_tokens": 1713,
+    "cost": 0.0011371299999999999
+   }
+  ]
+ },
+ {
+  "task": "invoice",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\n\ndef format_cents(cents):\n    sign = \"-\" if cents < 0 else \"\"\n    cents = abs(cents)\n    return f\"{sign}{cents // 100}.{cents % 100:02d}\"\n\n\ndef main():\n    total = 0\n    for raw in sys.stdin:\n        line = raw.strip()\n        if not line:\n            continue\n        name, qty, price = (field.strip() for field in line.split(\",\"))\n        cost = int(qty) * int(price)\n        total += cost\n        print(f\"{name}: {format_cents(cost)}\")\n    print(f\"Total: {format_cents(total)}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 342,
+    "thinking_tokens": 121,
+    "cost": 0.00034060000000000004
+   }
+  ]
+ },
+ {
+  "task": "queens",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Counts the ways to place N queens on an N by N board, for each N in the input.\n\nThe program runs:\n    entry is the line of the program.\n    While not the program is exhausted:\n        n is the number of entry.\n        start is a new List of Number.\n        The program prints the solutions of n with start.\n        entry becomes the line of the program.\n\nThe solutions of a Number called size with a List of Number called placed is a Number:\n    row is the length of placed plus 1.\n    total is 0.\n    If row is greater than size:\n        total becomes 1.\n    Otherwise:\n        For each column from 1 to size:\n            ok is true.\n            For each i from 1 to the length of placed:\n                q is the item of placed at i.\n                gap is row minus i.\n                If column is q or column is q plus gap or column is q minus gap:\n                    ok becomes false.\n            If ok:\n                extended is a new List of Number.\n                For each p in placed:\n                    extended gains p.\n                extended gains column.\n                total becomes total plus the solutions of size with extended.\n    The answer is total.\n",
+    "output_tokens": 3728,
+    "thinking_tokens": 3382,
+    "cost": 0.0019825
+   }
+  ]
+ },
+ {
+  "task": "queens",
+  "language": "python",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "import sys\n\ndef count_n_queens(n):\n    if n <= 0:\n        return 0\n    count = 0\n    cols = set()\n    diag1 = set()\n    diag2 = set()\n\n    def place(row):\n        nonlocal count\n        if row == n:\n            count += 1\n            return\n        for c in range(n):\n            if c in cols or (row - c) in diag1 or (row + c) in diag2:\n                continue\n            cols.add(c)\n            diag1.add(row - c)\n            diag2.add(row + c)\n            place(row + 1)\n            cols.remove(c)\n            diag1.remove(row - c)\n            diag2.remove(row + c)\n\n    place(0)\n    return count\n\ndef main():\n    for line in sys.stdin:\n        line = line.strip()\n        if not line:\n            continue\n        n = int(line)\n        print(count_n_queens(n))\n\nif __name__ == \"__main__\":\n    main()\n",
+    "output_tokens": 299,
+    "thinking_tokens": 0,
+    "cost": 0.00030690000000000003
+   }
+  ]
+ }
+]

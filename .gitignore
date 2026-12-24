@@ -1,3 +1,4 @@
 build/
 bootstrap/target/
 *.exe
+__pycache__/
