@@ -1,0 +1,2 @@
+tests/errors/grow-loop-value.epp:3: error: a loop value cannot be changed
+  hint: copy it to another name first

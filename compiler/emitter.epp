@@ -177,13 +177,18 @@ An Emitter called emitter calls a Number called index with a Number called count
     If count is greater than 0:
         emitter emits "48 81 C4" for count times 8.
 
+Note: The place of a definition, or 0. The runtime uses its own, and a program prefers the program's.
 The index of an Emitter called emitter for a Text called key is a Number:
+    parser is the parser of emitter.
     index is 0.
-    For each function in the functions of the parser of emitter:
+    found is 0.
+    For each function in the functions of parser:
         index becomes index plus 1.
         If the key of function is key:
-            The answer is index.
-    The answer is 0.
+            If the inside-runtime of parser:
+                The answer is index.
+            found becomes index.
+    The answer is found.
 
 An Emitter called emitter calls a Text called name for a Number called count:
     emitter calls the runtime-index of emitter for name with count.
@@ -377,10 +382,7 @@ An Emitter called emitter visits a Node called node:
     slots is the slots of emitter.
     source is the item of parts at 1.
     type is the outcome of source by emitter.
-    If the key-type of type is not "":
-        type becomes "List of " followed by the key-type of type.
-        emitter pushes.
-        emitter calls "raw-keys" for 1.
+    type becomes the listed of type by emitter.
     If the element of type is "":
         The program fails with the complaint of the parser of emitter at (the token of source) for ("'For each' needs a list, but this is a " followed by type) with "to count, write: For each i from 1 to 10:".
     list is the slot of emitter.
@@ -393,6 +395,42 @@ An Emitter called emitter visits a Node called node:
     emitter leaves mark.
     The locals of emitter shrinks to names.
     The slots of emitter becomes slots.
+
+Note: Turns a map in rax into a list of its keys, and answers with the type of what is there now.
+The listed of a Text called type by an Emitter called emitter is a Text:
+    If the key-type of type is "":
+        The answer is type.
+    emitter pushes.
+    emitter calls "raw-keys" for 1.
+    The answer is "List of " followed by the key-type of type.
+
+Note: Makes a list with what a noun phrase gives for each item, and answers with its type.
+The collection of a Node called node by an Emitter called emitter is a Text:
+    parts is the children of node.
+    names is the length of the locals of emitter.
+    slots is the slots of emitter.
+    source is the item of parts at 1.
+    type is the listed of (the outcome of source by emitter) by emitter.
+    If the element of type is "":
+        The program fails with the complaint of the parser of emitter at (the token of source) for ("'each' needs a list, but this is a " followed by type) with "write for example: the name of each player in players".
+    list is the slot of emitter.
+    emitter keeps list.
+    emitter loads 0.
+    emitter pushes.
+    emitter calls "raw-list" for 1.
+    result is the slot of emitter.
+    emitter keeps result.
+    walk is the walk of emitter over list for (the text of node) as (the element of type).
+    emitter emits "48 8B 85" for result.
+    emitter pushes.
+    made is the outcome of (the item of parts at 2) by emitter.
+    emitter pushes.
+    emitter calls "raw-gains" for 2.
+    emitter finishes walk.
+    emitter emits "48 8B 85" for result.
+    The locals of emitter shrinks to names.
+    The slots of emitter becomes slots.
+    The answer is "List of " followed by made.
 
 Note: A loop over the list in a slot, with a name for each item.
 A Walk has a Number called index, a Number called value, a Number called top, and a Number called finish.
@@ -601,9 +639,13 @@ The field of a Parser called parser for a Text called name in a Text called owne
 An Emitter called emitter acts on a Node called node:
     parts is the children of node.
     types is a new List of Text.
+    growing is (the text of node is "grows" or the text of node is "shrinks") and the joining of (the preps of node) with " " is "by" and the length of parts is 2.
     For each part in parts:
         types gains the outcome of part by emitter.
         emitter pushes.
+        If growing and the item of types at 1 is "Number":
+            emitter adjusts node.
+            The work ends.
     item is the element of the item of types at 1.
     preps is the joining of the preps of node with " ".
     If item is not "" and the length of types is 2:
@@ -632,6 +674,32 @@ An Emitter called emitter acts on a Node called node:
         emitter calls "raw-reverses" for 2.
         The work ends.
     result is the resolution of node as "verb" with types by emitter.
+
+Note: The rest of 'count grows by 1.', when the old value has been pushed.
+An Emitter called emitter adjusts a Node called node:
+    target is the item of the children of node at 1.
+    amount is the item of the children of node at 2.
+    If the kind of target is not "variable" and the kind of target is not "noun":
+        The program fails with the complaint of the parser of emitter at (the token of node) for "this cannot be changed" with "change a name, a part of a thing, or an item of a list".
+    names is the length of the locals of emitter.
+    slots is the slots of emitter.
+    emitter wants amount as "Number" for "the change".
+    emitter emits "48 89 C1 58".
+    If the text of node is "grows":
+        emitter emits "48 01 C8".
+    Otherwise:
+        emitter emits "48 29 C8".
+    emitter emits "71 0D".
+    emitter traps the token of node with "raw-overflows".
+    offset is the slot of emitter.
+    emitter keeps offset.
+    emitter introduces "raw-grown" as "Number" at offset with true.
+    change is the node of "assign" for "" at (the token of node).
+    The children of change gains target.
+    The children of change gains the node of "variable" for "raw-grown" at (the token of node).
+    emitter assigns change.
+    The locals of emitter shrinks to names.
+    The slots of emitter becomes slots.
 
 Note: Calls the definition that fits the types of the pushed values.
 The resolution of a Node called node as a Text called kind with a List of Text called types by an Emitter called emitter is a Text:
@@ -780,6 +848,8 @@ The outcome of a Node called node by an Emitter called emitter is a Text:
     If kind is "list":
         emitter lists node.
         The answer is the text of node.
+    If kind is "collect":
+        The answer is the collection of node by emitter.
     If kind is "filter":
         The answer is the choice of node by emitter.
     If kind is "map":

@@ -1,0 +1,2 @@
+tests/errors/each-without-in.epp:3: error: expected 'in' but found 'x'
+  hint: say where the items are, for example: the name of each player in players

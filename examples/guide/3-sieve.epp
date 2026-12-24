@@ -11,7 +11,7 @@ The primes of a Number called limit is a List of Number:
             multiple is i times i.
             While multiple is at most limit:
                 The item of crossed at multiple becomes true.
-                multiple becomes multiple plus i.
+                multiple grows by i.
     The answer is result.
 
 The program runs:

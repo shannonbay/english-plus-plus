@@ -1,0 +1,2 @@
+tests/errors/grow-text.epp:3: error: nothing defines: Text grows by Number
+  hint: define it: A Text called text grows:

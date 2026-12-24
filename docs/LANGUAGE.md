@@ -19,16 +19,10 @@ The program runs:
     For each expense in expenses:
         If expense is larger than limit:
             The program prints the label of expense followed by " is over the limit".
-    The program prints "Total: " followed by the total of expenses.
+    The program prints "Total: " followed by the total of the cents of each expense in expenses.
 
 An Expense called expense is larger than a Number called amount:
     The answer is the cents of expense is greater than amount.
-
-The total of a List of Expense called expenses is a Number:
-    sum is 0.
-    For each expense in expenses:
-        sum becomes sum plus the cents of expense.
-    The answer is sum.
 ```
 
 ## Rules of form
@@ -58,13 +52,16 @@ The total of a List of Expense called expenses is a Number:
 - Verbs, nouns and adjectives may have several words: `The roman numeral of a Number called n is a Text:`, `A Scanner called scanner skips spaces:`. Do not use articles or prepositions inside such a name.
 - The name of a value, a part or a global is always one word. Join words with a hyphen: `unit-price`.
 - One word can have several definitions with different types or prepositions. The types must match exactly.
+- Your own definition is used instead of a built-in one for the same types.
 - A global value cannot depend on your own nouns or adjectives.
 
 ## Sentences
 
 ```
 total is 0.                                  Note: introduces a name
-total becomes total plus 1.                  Note: changes it
+total becomes total times 2.                 Note: changes it
+total grows by 1.                            Note: adds to a Number
+The value of name in ages shrinks by 5.      Note: subtracts, here from a value in a map
 The x of point becomes 5.
 The item of numbers at 1 becomes 9.
 payee receives 10 from payer.                Note: uses a verb
@@ -124,6 +121,15 @@ For each word in the words that are not empty:
 low is the scores that are greater than 0 and are less than 10.
 ```
 
+To take a part of each item, or any other noun of it, write `of each`. The result is again a new list:
+
+```
+names is the name of each player in players.
+best is the name of each player in players that are victorious.
+sum is the total of the score of each player in players.
+all is the value of each name in ages.       Note: every value of a map
+```
+
 `that` belongs to the nearest phrase that begins with `the`, so `the badges of player that are long` is about the badges. A comparison here takes one simple value: `that are less than (limit minus 1)`.
 
 New values: `a new Map of Text to Number`, `a new List of Number`, `a new List of Number with 1, 2, 3`, `a new Point with x 1 and y 2`. A new thing needs all of its parts.
@@ -161,6 +167,7 @@ Text escapes: `\n \r \t \" \\`.
 | `text is starting with part`, `text is ending with part`, `text is matching part at n` | Truth |
 | `the order of first and second` | Number: -1, 0 or 1, for texts |
 | `the minimum of x and y`, `the maximum of x and y` | Number |
+| `the total of numbers` | Number |
 | `n is divisible by d` | Truth |
 | `the arguments of the program` | List of Text |
 | `the line of the program`, `the input of the program` | Text: the next line, or everything |
@@ -191,8 +198,8 @@ The program runs:
         value is the number of the line of the program.
         If count is 0 or value is greater than largest:
             largest becomes value.
-        count becomes count plus 1.
-        sum becomes sum plus value.
+        count grows by 1.
+        sum grows by value.
     The program prints "count " followed by count.
     The program prints "sum " followed by sum.
     The program prints "largest " followed by largest.
@@ -233,7 +240,7 @@ The primes of a Number called limit is a List of Number:
             multiple is i times i.
             While multiple is at most limit:
                 The item of crossed at multiple becomes true.
-                multiple becomes multiple plus i.
+                multiple grows by i.
     The answer is result.
 
 The program runs:
@@ -257,7 +264,7 @@ A Book called book leaves:
     If book is not available:
         The program prints "no copies of " followed by the title of book.
         The work ends.
-    The lent of book becomes the lent of book plus 1.
+    The lent of book grows by 1.
 
 The program runs:
     books is a new Map of Text to Book.
@@ -273,7 +280,7 @@ The program runs:
             (the value of title in books) leaves.
         Otherwise:
             book is the value of title in books.
-            The lent of book becomes the lent of book minus 1.
+            The lent of book shrinks by 1.
     shelf is a new List of Book.
     For each title in books:
         shelf gains the value of title in books.
@@ -353,8 +360,8 @@ A Robot called robot turns left:
     The y-step of robot becomes old.
 
 A Robot called robot moves a Number called distance:
-    The x of robot becomes the x of robot plus the x-step of robot times distance.
-    The y of robot becomes the y of robot plus the y-step of robot times distance.
+    The x of robot grows by the x-step of robot times distance.
+    The y of robot grows by the y-step of robot times distance.
 
 A Robot called robot obeys a Text called letter:
     If letter is "L":

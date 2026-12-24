@@ -701,6 +701,12 @@ The maximum of a Number called first and a Number called second is a Number:
         The answer is first.
     The answer is second.
 
+The total of a List of Number called numbers is a Number:
+    result is 0.
+    For each number in numbers:
+        result becomes result plus number.
+    The answer is result.
+
 A Number called value is divisible by a Number called divisor:
     The answer is value modulo divisor is 0.
 

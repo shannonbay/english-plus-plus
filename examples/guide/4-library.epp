@@ -10,7 +10,7 @@ A Book called book leaves:
     If book is not available:
         The program prints "no copies of " followed by the title of book.
         The work ends.
-    The lent of book becomes the lent of book plus 1.
+    The lent of book grows by 1.
 
 The program runs:
     books is a new Map of Text to Book.
@@ -26,7 +26,7 @@ The program runs:
             (the value of title in books) leaves.
         Otherwise:
             book is the value of title in books.
-            The lent of book becomes the lent of book minus 1.
+            The lent of book shrinks by 1.
     shelf is a new List of Book.
     For each title in books:
         shelf gains the value of title in books.

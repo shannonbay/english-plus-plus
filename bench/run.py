@@ -156,7 +156,7 @@ def main():
     if not o.only:
         folder = ROOT / "bench/results"
         folder.mkdir(exist_ok=True)
-        name = f"{o.model}-{time.strftime('%Y%m%d-%H%M')}"
+        name = f"{o.model}-{o.guide.stem}-{time.strftime('%Y%m%d-%H%M%S')}"
         (folder / f"{name}.json").write_text(json.dumps(results, indent=1), encoding="utf8")
         (folder / f"{name}.md").write_text(text + "\n", encoding="utf8")
         print(f"\nSaved in bench/results/{name}.json")

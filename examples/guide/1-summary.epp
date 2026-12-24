@@ -8,8 +8,8 @@ The program runs:
         value is the number of the line of the program.
         If count is 0 or value is greater than largest:
             largest becomes value.
-        count becomes count plus 1.
-        sum becomes sum plus value.
+        count grows by 1.
+        sum grows by value.
     The program prints "count " followed by count.
     The program prints "sum " followed by sum.
     The program prints "largest " followed by largest.

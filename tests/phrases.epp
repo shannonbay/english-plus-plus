@@ -1,0 +1,61 @@
+Note: Growing and shrinking, taking a part of each item, and totals.
+
+A Player has a Text called name and a Number called score.
+
+A Player called player is victorious:
+    The answer is the score of player is at least 50.
+
+A Plant has a Number called height.
+
+A Plant called plant grows by a Number called amount:
+    The height of plant grows by amount times 10.
+
+The distance of a Player called player from a Number called goal is a Number:
+    The answer is the score of player minus goal.
+
+The counter is 1.
+
+Note: This replaces a noun of the runtime, but only for this program's own sentences.
+The maximum of a Number called x and a Number called y is a Number:
+    The answer is 1000.
+
+The program runs:
+    count is 5.
+    count grows by 1.
+    count grows by count times 2.
+    count shrinks by 3.
+    The program prints count.
+    counter grows by 9.
+    The program prints counter.
+    numbers is a new List of Number with 1, 2, 3.
+    The item of numbers at 2 grows by 40.
+    numbers shrinks to 2.
+    The program prints the total of numbers.
+    ages is a new Map of Text to Number.
+    ages starts "ann" at 30.
+    ages starts "bob" at 20.
+    The value of "ann" in ages grows by 1.
+    The program prints the total of the value of each name in ages.
+    plant is a new Plant with height 1.
+    plant grows by 2.
+    The program prints the height of plant.
+
+    players is a new List of Player.
+    players gains a new Player with name "ann", score 80.
+    players gains a new Player with name "bob", score 20.
+    players gains a new Player with name "cyd", score 50.
+    The program prints the joining of (the name of each player in players) with ",".
+    The program prints the joining of (the name of each player in players that are victorious) with ",".
+    The program prints the joining of (the name of each player in the players that are not victorious) with ",".
+    The program prints the total of the score of each player in players.
+    The program prints the total of the distance of each player in players from 10.
+    For each player in players:
+        The program prints the length of the name of each player in players plus the score of player.
+    wanted is a new List of Text with "bob", "bob".
+    The program prints the total of the value of each name in wanted in ages.
+    letters is the length of each word in the pieces of "a bb ccc" by " ".
+    The program prints the total of letters.
+    The program prints the joining of (the text of each letter in letters) with "+".
+    The program prints the total of a new List of Number.
+    The program prints the maximum of 1 and 2.
+    The program prints the slice of "abc" from -5 to 2.

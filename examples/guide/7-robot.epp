@@ -8,8 +8,8 @@ A Robot called robot turns left:
     The y-step of robot becomes old.
 
 A Robot called robot moves a Number called distance:
-    The x of robot becomes the x of robot plus the x-step of robot times distance.
-    The y of robot becomes the y of robot plus the y-step of robot times distance.
+    The x of robot grows by the x-step of robot times distance.
+    The y of robot grows by the y-step of robot times distance.
 
 A Robot called robot obeys a Text called letter:
     If letter is "L":

@@ -382,6 +382,11 @@ The linked of a Parser called parser onto a List of Parameter called parameters 
 The key of a Text called kind for a Text called name with a List of Text called preps to a List of Text called types is a Text:
     The answer is kind followed by " " followed by name followed by " " followed by the joining of preps with " " followed by ":" followed by the joining of types with ",".
 
+A Function called function is replaceable by a Function called newer in a Parser called parser:
+    old-file is the file of the item of the tokens of parser at (the token of function).
+    new-file is the file of the item of the tokens of parser at (the token of newer).
+    The answer is old-file is runtime-name and new-file is not runtime-name.
+
 A Parser called parser defines a Function called function:
     parser requires ":" with "a definition ends with a colon, and its body is indented below it".
     seen is a new List of Parameter.
@@ -392,7 +397,8 @@ A Parser called parser defines a Function called function:
         The types of function gains the type of parameter.
     The key of function becomes the key of (the kind of function) for (the name of function) with (the preps of function) to (the types of function).
     For each other in the functions of parser:
-        If the key of other is the key of function:
+        Note: A program may replace what the runtime defines.
+        If the key of other is the key of function and other is not replaceable by function in parser:
             old is the item of the tokens of parser at (the token of other).
             The program fails with the complaint of parser at (the token of function) for ("this " followed by the kind of function followed by " is already defined for these types") with ("the other definition of '" followed by the name of function followed by "' is in " followed by the file of old followed by ", line " followed by the line of old).
     The body of function becomes the spot of parser.
@@ -760,6 +766,8 @@ The simple value of a Parser called parser is a Node:
         If parser is not knowing ("noun " followed by word followed by " "):
             The program fails with the complaint of parser at token for ("nothing defines the noun '" followed by word followed by "'") with ("define it: The " followed by word followed by " of a Text called text is a Number:").
         result is the node of "noun" for word at token.
+        If the peek of parser is saying "each" and (the peek of parser over 1) is continuing names:
+            The answer is the collection of parser with result.
         The children of result gains the argument of parser.
         result completes from parser.
         The answer is result.
@@ -767,6 +775,25 @@ The simple value of a Parser called parser is a Node:
     If the peek of parser is saying "of":
         The program fails with the complaint of parser at token for "a noun phrase needs an article" with ("write 'the " followed by name followed by " of ...'").
     The answer is the node of "variable" for name at token.
+
+Note: The rest of 'the name of each player in players'. The first child is the list, and the
+Note: second is the noun phrase applied to a hidden name for each item. The word after 'each'
+Note: is only there for the reader.
+The collection of a Parser called parser with a Node called noun is a Node:
+    token is the spot of parser.
+    parser advances.
+    word is the fresh-name of parser for "each item".
+    parser expects "in" with "say where the items are, for example: the name of each player in players".
+    source is the primary of parser.
+    hidden is "raw-item-" followed by token.
+    The children of noun gains the node of "variable" for hidden at token.
+    If the text of noun is "value" and the peek of parser is not saying "in":
+        Note: 'the value of each name in ages' means every value of a map.
+        The preps of noun gains "in".
+        The children of noun gains source.
+    Otherwise:
+        noun completes from parser.
+    The answer is the pairing of source and noun as "collect" for hidden at token.
 
 The creation of a Parser called parser at a Number called token is a Node:
     type is the type-name of parser.
