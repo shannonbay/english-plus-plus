@@ -2,7 +2,7 @@
 
 The first input is shown to the model as an example. The others are hidden.
 Every task needs only whole numbers, text and lists, because English++ has
-nothing else yet. That favours English++, and the README says so.
+nothing for fractions yet. That favours English++, and the README says so.
 """
 
 import math

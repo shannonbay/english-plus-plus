@@ -113,6 +113,197 @@ A Number called list raw-shrinks to a Number called size at a Text called place:
         The program fails with "Runtime error at " followed by place followed by ": a list of length " followed by the raw-word of list followed by " cannot shrink to " followed by size.
     The raw-word of list becomes size.
 
+Note: ---- Maps ----
+
+Note: A Map in memory is the address of its list of keys, of its list of values, and of its slots,
+Note: then the number of slots, and 1 if its keys are text. Keys stay in the order they were added.
+Note: A slot holds a position in the list of keys, or 0.
+
+The raw-map of a Truth called textual is a Number:
+    map is the raw-memory of 40.
+    The raw-word of map becomes the raw-list of 0.
+    The raw-word of (map plus 8) becomes the raw-list of 0.
+    If textual:
+        The raw-word of (map plus 32) becomes 1.
+    map raw-indexes 15.
+    The answer is map.
+
+The raw-entry of a Number called list at a Number called index is a Number:
+    The answer is the raw-word of (the raw-word of (list plus 16) plus index times 8 minus 8).
+
+The raw-hash of a Text called text is a Number:
+    total is the length of text.
+    For each i from 1 to the length of text:
+        total becomes (total times 31 plus the byte of text at i) modulo 1000000007.
+    The answer is total.
+
+Note: The address of the slot that holds a key, or of the free slot where it belongs.
+The raw-slot of a Number called key in a Number called map is a Number:
+    keys is the raw-word of map.
+    slots is the raw-word of (map plus 16).
+    count is the raw-word of (map plus 24).
+    textual is the raw-word of (map plus 32) is 1.
+    hash is key modulo 1000000007.
+    If textual:
+        hash becomes the raw-hash of the raw-text of key.
+    spot is hash modulo count.
+    If spot is less than 0:
+        spot becomes 0 minus spot.
+    While true:
+        slot is slots plus spot times 8.
+        index is the raw-word of slot.
+        If index is 0:
+            The answer is slot.
+        other is the raw-entry of keys at index.
+        If other is key:
+            The answer is slot.
+        If textual and the raw-text of other is the raw-text of key:
+            The answer is slot.
+        spot becomes spot plus 1.
+        If spot is count:
+            spot becomes 0.
+    The answer is 0.
+
+Note: Fills the slots again, from the list of keys.
+A Number called map raw-indexes a Number called count:
+    If count is the raw-word of (map plus 24):
+        For each i from 0 to count minus 1:
+            The raw-word of (the raw-word of (map plus 16) plus i times 8) becomes 0.
+    Otherwise:
+        The raw-word of (map plus 16) becomes the raw-memory of (count times 8).
+        The raw-word of (map plus 24) becomes count.
+    keys is the raw-word of map.
+    For each i from 1 to the raw-word of keys:
+        The raw-word of (the raw-slot of (the raw-entry of keys at i) in map) becomes i.
+
+A Number called key raw-enters a Number called map with a Number called value:
+    slot is the raw-slot of key in map.
+    index is the raw-word of slot.
+    keys is the raw-word of map.
+    values is the raw-word of (map plus 8).
+    If index is greater than 0:
+        The raw-word of (the raw-word of (values plus 16) plus index times 8 minus 8) becomes value.
+        The work ends.
+    keys raw-gains key.
+    values raw-gains value.
+    size is the raw-word of keys.
+    The raw-word of slot becomes size.
+    count is the raw-word of (map plus 24).
+    If size times 2 is greater than count:
+        map raw-indexes count times 2 plus 1.
+
+The raw-holding of a Number called map for a Number called key is a Truth:
+    The answer is the raw-word of (the raw-slot of key in map) is greater than 0.
+
+A Number called map raw-starts a Number called key at a Number called value:
+    If not (the raw-holding of map for key):
+        key raw-enters map with value.
+
+The raw-fetch of a Number called key in a Number called map at a Text called place is a Number:
+    index is the raw-word of (the raw-slot of key in map).
+    If index is 0:
+        name is the text of key.
+        If the raw-word of (map plus 32) is 1:
+            name becomes "\"" followed by the raw-text of key followed by "\"".
+        The program fails with "Runtime error at " followed by place followed by ": the map has no value for " followed by name.
+    The answer is the raw-entry of (the raw-word of (map plus 8)) at index.
+
+A Number called map raw-loses a Number called key:
+    index is the raw-word of (the raw-slot of key in map).
+    If index is 0:
+        The work ends.
+    size is the raw-word of the raw-word of map.
+    For each part from 0 to 1:
+        list is the raw-word of (map plus part times 8).
+        items is the raw-word of (list plus 16).
+        For each i from index to size minus 1:
+            The raw-word of (items plus i times 8 minus 8) becomes the raw-word of (items plus i times 8).
+        The raw-word of list becomes size minus 1.
+    map raw-indexes the raw-word of (map plus 24).
+
+Note: A copy, so that a loop over the keys may change the map.
+The raw-keys of a Number called map is a Number:
+    keys is the raw-word of map.
+    size is the raw-word of keys.
+    result is the raw-list of size.
+    (the raw-word of (result plus 16)) raw-copies size times 8 from the raw-word of (keys plus 16).
+    The raw-word of result becomes size.
+    The answer is result.
+
+Note: ---- Searching and sorting ----
+
+The raw-presence of a Number called list for a Number called item with a Truth called textual is a Truth:
+    For each i from 1 to the raw-word of list:
+        other is the raw-entry of list at i.
+        If other is item:
+            The answer is true.
+        If textual and the raw-text of other is the raw-text of item:
+            The answer is true.
+    The answer is false.
+
+A Text called text is containing a Text called part:
+    The answer is the position of part in text is greater than 0.
+
+The program raw-reverses a Number called list:
+    size is the raw-word of list.
+    items is the raw-word of (list plus 16).
+    For each i from 1 to size divided by 2:
+        low is items plus i times 8 minus 8.
+        high is items plus (size minus i) times 8.
+        kept is the raw-word of low.
+        The raw-word of low becomes the raw-word of high.
+        The raw-word of high becomes kept.
+
+Note: Must the first rank come before the second?
+The raw-precedence of a Number called first over a Number called second with a Truth called textual under a Truth called falling is a Truth:
+    left is first.
+    right is second.
+    If textual:
+        left becomes the order of (the raw-text of first) and (the raw-text of second).
+        right becomes 0.
+    If falling:
+        The answer is left is greater than right.
+    The answer is left is less than right.
+
+Note: A merge sort that keeps the order of equal ranks.
+A Number called list raw-sorts a Number called ranks with a Truth called textual under a Truth called falling:
+    size is the raw-word of list.
+    items is the raw-word of (list plus 16).
+    keys is the raw-word of (ranks plus 16).
+    new-items is the raw-memory of (size times 8).
+    new-keys is the raw-memory of (size times 8).
+    width is 1.
+    While width is less than size:
+        start is 0.
+        While start is less than size:
+            middle is the minimum of (start plus width) and size.
+            finish is the minimum of (middle plus width) and size.
+            left is start.
+            right is middle.
+            For each spot from start to finish minus 1:
+                source is left.
+                If left is middle:
+                    source becomes right.
+                Otherwise, if right is less than finish:
+                    If the raw-precedence of (the raw-word of (keys plus right times 8)) over (the raw-word of (keys plus left times 8)) with textual under falling:
+                        source becomes right.
+                If source is right and right is less than finish:
+                    right becomes right plus 1.
+                Otherwise:
+                    left becomes left plus 1.
+                The raw-word of (new-items plus spot times 8) becomes the raw-word of (items plus source times 8).
+                The raw-word of (new-keys plus spot times 8) becomes the raw-word of (keys plus source times 8).
+            start becomes finish.
+        kept is items.
+        items becomes new-items.
+        new-items becomes kept.
+        kept becomes keys.
+        keys becomes new-keys.
+        new-keys becomes kept.
+        width becomes width times 2.
+    If items is not the raw-word of (list plus 16):
+        (the raw-word of (list plus 16)) raw-copies size times 8 from items.
+
 Note: ---- Text ----
 
 A Text called text is empty:

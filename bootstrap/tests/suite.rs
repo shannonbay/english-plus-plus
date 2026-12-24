@@ -76,13 +76,34 @@ fn compiles_itself() {
 
 #[test]
 fn programs_print_what_is_expected() {
-    for (source, name, code) in [("tests/basics.epp", "basics", 7), ("tests/words.epp", "words", 0), ("examples/tour.epp", "tour", 0), ("examples/hello.epp", "hello", 0)] {
+    for (source, name, code) in [("tests/basics.epp", "basics", 7), ("tests/words.epp", "words", 0), ("tests/maps.epp", "maps", 0), ("examples/tour.epp", "tour", 0), ("examples/hello.epp", "hello", 0)] {
         let program = compile(source, name).unwrap();
         let out = run(&program, &["x", "y z", ""], "first\r\nabc\ndef");
         let expected = std::fs::read_to_string(root().join(format!("tests/{}.expected", name))).unwrap();
         assert_eq!(String::from_utf8_lossy(&out.stdout), expected.replace("\r\n", "\n"), "{}", source);
         assert_eq!(out.status.code(), Some(code), "{}", source);
     }
+}
+
+#[test]
+fn the_guide_shows_programs_that_work() {
+    let read = |path: String| std::fs::read_to_string(root().join(path)).unwrap().replace("\r\n", "\n");
+    let guide = read("docs/LANGUAGE.md".into());
+    let mut count = 0;
+    for file in std::fs::read_dir(root().join("examples/guide")).unwrap() {
+        let path = file.unwrap().path();
+        if path.extension().map_or(true, |e| e != "epp") {
+            continue;
+        }
+        let name = path.file_stem().unwrap().to_str().unwrap();
+        let source = format!("examples/guide/{}.epp", name);
+        assert!(guide.contains(&read(source.clone())), "docs/LANGUAGE.md must show {} as it is", source);
+        let program = compile(&source, &format!("guide-{}", name)).unwrap();
+        let out = run(&program, &[], &read(format!("tests/guide/{}.in", name)));
+        assert_eq!(String::from_utf8_lossy(&out.stdout), read(format!("tests/guide/{}.expected", name)), "{}", source);
+        count += 1;
+    }
+    assert!(count > 0);
 }
 
 #[test]

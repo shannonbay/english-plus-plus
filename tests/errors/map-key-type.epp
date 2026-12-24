@@ -1,0 +1,3 @@
+The program runs:
+    x is a new Map of Truth to Number.
+Note: expect: a Truth cannot be the key of a map

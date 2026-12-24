@@ -95,6 +95,7 @@ impl Parser {
             signatures: [
                 "noun item at ", "noun byte at ", "noun length ", "noun embedding ", "noun raw-word ",
                 "noun raw-byte ", "noun raw-address ", "noun raw-text ", "adjective empty ",
+                "noun value in ", "noun keys ", "adjective containing * ",
             ]
             .map(String::from)
             .to_vec(),
@@ -225,6 +226,16 @@ impl Parser {
         if s == "List" {
             self.expect("of", "say what the list holds, for example List of Number");
             return format!("List of {}", self.typ());
+        }
+        if s == "Map" {
+            let hint = "say what the map connects, for example Map of Text to Number";
+            self.expect("of", hint);
+            let key = self.typ();
+            if key != "Text" && key != "Number" {
+                self.error(self.pos - 1, &format!("a {} cannot be the key of a map", key), "keys are Text or Number");
+            }
+            self.expect("to", hint);
+            return format!("Map of {} to {}", key, self.typ());
         }
         self.mentions.push((s.clone(), self.pos - 1));
         s
@@ -358,7 +369,7 @@ impl Parser {
     }
 
     fn thing(&mut self, name: String, token: usize) {
-        if ["Number", "Text", "Truth", "Program", "List"].contains(&name.as_str()) || self.things.iter().any(|t| t.name == name) {
+        if ["Number", "Text", "Truth", "Program", "List", "Map"].contains(&name.as_str()) || self.things.iter().any(|t| t.name == name) {
             self.error(token, &format!("the type '{}' already exists", name), "choose another name");
         }
         let mut fields: Vec<Param> = vec![];
@@ -582,6 +593,9 @@ impl Parser {
             self.error(self.pos - 1, "the name of a value must be one word", &format!("join the words with a hyphen: {}-{}", subject.name(), verb.string()));
         }
         let name = self.longest_name("verb", verb.string());
+        if subject.kind == "program" && name == "sorts" {
+            return self.sorting(token);
+        }
         let mut kids = vec![subject];
         let mut preps = vec![];
         if !self.preposition() && !self.peek().is_mark(".") {
@@ -594,6 +608,41 @@ impl Parser {
         }
         self.period();
         Node { kind: "act", text: name.into_bytes(), preps, token, kids }
+    }
+
+    /// The rest of 'The program sorts players by falling score.' The second child
+    /// is the noun phrase to compare, applied to a hidden name for each item.
+    fn sorting(&mut self, token: usize) -> Node {
+        let leaf = |kind, text: &str| Node { kind, text: text.into(), token, ..Default::default() };
+        let mut result = leaf("sort", "rising");
+        let list = self.expression();
+        let mut key = leaf("variable", "raw-item");
+        if self.accept("by") {
+            if (self.peek().is("falling") || self.peek().is("rising")) && self.continues_name(1) {
+                result.text = self.peek().text.clone();
+                self.pos += 1;
+            }
+            let mut count = 0;
+            while self.continues_name(count) {
+                count += 1;
+            }
+            if count == 0 {
+                self.error(self.pos, &format!("expected a noun but found {}", self.peek().show()), "for example: The program sorts players by falling score.");
+            }
+            let start = self.pos;
+            let name = self.join_words(count);
+            if !self.signed(&format!("noun {} ", name)) {
+                self.error(start, &format!("nothing defines the noun '{}'", name), "sort by a part of a thing or by a noun, for example: The program sorts words by length.");
+            }
+            let mut noun = leaf("noun", &name);
+            noun.token = start;
+            noun.kids.push(key);
+            self.arguments(&mut noun);
+            key = noun;
+        }
+        self.period();
+        result.kids = vec![list, key];
+        result
     }
 
     pub fn expression(&mut self) -> Node {
@@ -817,6 +866,10 @@ impl Parser {
                     }
                 }
             }
+            return node;
+        }
+        if typ.starts_with("Map of ") {
+            node.kind = "map";
             return node;
         }
         let fields = match self.things.iter().find(|t| t.name == typ) {

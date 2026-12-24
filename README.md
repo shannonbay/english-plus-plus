@@ -45,7 +45,6 @@ While both compilers exist, a change to the language has to be made in both.
 
 - Whole numbers only
 - No garbage collection: memory is reclaimed when the program ends
-- No maps, only lists
 - The compiler stops at the first mistake
 - Little optimization
 - Very deep recursion (past the 256 MB stack) ends the program without a message

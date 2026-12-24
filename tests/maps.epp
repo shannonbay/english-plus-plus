@@ -1,0 +1,77 @@
+Note: Maps, searching in lists and text, and sorting.
+
+A Player has a Text called name, a Number called score, and a Text called last-name.
+
+The ages is a new Map of Text to Number.
+
+The distance of a Player called player from a Number called goal is a Number:
+    The answer is the maximum of (goal minus the score of player) and (the score of player minus goal).
+
+The names of a List of Player called players is a Text:
+    result is a new List of Text.
+    For each player in players:
+        result gains the name of player.
+    The answer is the joining of result with " ".
+
+The program runs:
+    The program prints ages is empty.
+    The value of "ann" in ages becomes 30.
+    The value of "bob" in ages becomes 20.
+    The value of "ann" in ages becomes the value of "ann" in ages plus 1.
+    ages starts "ann" at 5.
+    ages starts "cyd" at 5.
+    The program prints the length of ages.
+    For each name in ages:
+        The program prints name followed by " " followed by the value of name in ages.
+    ages loses "bob".
+    ages loses "nobody".
+    The program prints ages is containing "bob".
+    The program prints ages is not containing "cyd".
+    The program prints the joining of (the keys of ages) with ",".
+
+    groups is a new Map of Number to List of Text.
+    For each word in the pieces of "a bb cc d eee ff" by " ":
+        groups starts the length of word at a new List of Text.
+        The value of (the length of word) in groups gains word.
+    For each size in groups:
+        The program prints size followed by ":" followed by the joining of (the value of size in groups) with "+".
+    nested is a new Map of Text to Map of Text to Number.
+    nested starts "x" at a new Map of Text to Number.
+    The value of "y" in (the value of "x" in nested) becomes 7.
+    The program prints the value of "y" in (the value of "x" in nested).
+    The program prints groups is containing -3.
+
+    numbers is a new List of Number with 3, -1, 9223372036854775807, -9223372036854775808, 0.
+    The program sorts numbers.
+    The program prints the item of numbers at 1.
+    The program reverses numbers.
+    The program prints the item of numbers at 1.
+    The program prints numbers is containing 0.
+    The program prints numbers is containing 1.
+    words is a new List of Text with "pear", "fig", "apple", "kiwi".
+    The program prints words is containing ("fi" followed by "g").
+    The program sorts words.
+    The program prints the joining of words with " ".
+    The program sorts words by length.
+    The program prints the joining of words with " ".
+    The program sorts words by falling length.
+    The program prints the joining of words with " ".
+    people is the keys of ages.
+    The program sorts people by falling value in ages.
+    The program prints the joining of people with " ".
+
+    players is a new List of Player.
+    players gains a new Player with name "p", score 5, last-name "z".
+    players gains a new Player with name "q", score 9, last-name "y".
+    players gains a new Player with name "r", score 5, last-name "x".
+    The program sorts players by falling score.
+    The program prints the names of players.
+    The program sorts players by last name.
+    The program prints the names of players.
+    The program sorts players by distance from 6.
+    The program prints the names of players.
+    none is a new List of Number.
+    The program sorts none.
+    The program reverses none.
+    The program prints none is empty.
+    The program prints "concatenate" is containing "cat".

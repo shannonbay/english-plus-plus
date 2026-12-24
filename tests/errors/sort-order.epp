@@ -1,0 +1,4 @@
+The program runs:
+    x is a new List of Truth with true.
+    The program sorts x.
+Note: expect: a Truth has no order

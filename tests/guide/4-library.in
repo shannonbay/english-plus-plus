@@ -1,0 +1,10 @@
+add dune 1
+add it 1
+add emma 3
+borrow emma
+borrow emma
+borrow dune
+borrow dune
+borrow solaris
+borrow it
+return it

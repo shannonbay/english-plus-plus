@@ -52,6 +52,11 @@ fn element(typ: &str) -> Option<&str> {
     typ.strip_prefix("List of ")
 }
 
+/// The types of the keys and values of a map.
+fn map_types(typ: &str) -> Option<(&str, &str)> {
+    typ.strip_prefix("Map of ")?.split_once(" to ")
+}
+
 fn simple(n: &Node) -> bool {
     n.kind == "number" || n.kind == "variable"
 }
@@ -224,6 +229,10 @@ impl Emitter {
     fn runtime(&self, name: &str) -> usize {
         self.parser.functions.iter().position(|f| f.name == name).expect("runtime function")
     }
+    fn call_runtime(&mut self, name: &str, arguments: usize) {
+        let f = self.runtime(name);
+        self.call(f, arguments);
+    }
     fn literal(&mut self, text: &[u8]) {
         let known = self.known_literals.iter().find(|(t, _)| t == text).map(|k| k.1);
         let offset = known.unwrap_or_else(|| {
@@ -356,7 +365,12 @@ impl Emitter {
             }
             "each" => {
                 let (names, slots) = (self.locals.len(), self.slots);
-                let typ = self.expression(&n.kids[0]);
+                let mut typ = self.expression(&n.kids[0]);
+                if let Some((key, _)) = map_types(&typ) {
+                    typ = format!("List of {}", key);
+                    self.push();
+                    self.call_runtime("raw-keys", 1);
+                }
                 let item = match element(&typ) {
                     Some(t) => t.to_string(),
                     None => self.parser.error(n.kids[0].token, &format!("'For each' needs a list, but this is a {}", typ), "to count, write: For each i from 1 to 10:"),
@@ -383,6 +397,7 @@ impl Emitter {
                 self.locals.truncate(names);
                 self.slots = slots;
             }
+            "sort" => self.sort(n),
             "range" => {
                 let (names, slots) = (self.locals.len(), self.slots);
                 self.want(&n.kids[0], "Number", "the start of a range");
@@ -449,6 +464,56 @@ impl Emitter {
         }
     }
 
+    /// Makes a list of what to compare, and then sorts both lists together.
+    fn sort(&mut self, n: &Node) {
+        let (names, slots) = (self.locals.len(), self.slots);
+        let typ = self.expression(&n.kids[0]);
+        let item = match element(&typ) {
+            Some(t) => t.to_string(),
+            None => self.parser.error(n.kids[0].token, &format!("only a list can be sorted, but this is a {}", typ), "to sort a map, sort its keys: names is the keys of ages."),
+        };
+        let list = self.slot();
+        self.store_local(list);
+        self.number(0);
+        self.push();
+        self.call_runtime("raw-list", 1);
+        let ranks = self.slot();
+        self.store_local(ranks);
+        self.number(0);
+        let index = self.slot();
+        self.store_local(index);
+        let value = self.declare("raw-item".into(), item, true);
+        let top = self.code.len();
+        self.local(&[0x48, 0x8B, 0x85], list);
+        self.local(&[0x48, 0x8B, 0x8D], index);
+        self.bytes(&[0x48, 0x3B, 0x08]);
+        let end = self.jump(&[0x0F, 0x8D]);
+        self.bytes(&[0x48, 0x8B, 0x40, 0x10, 0x48, 0x8B, 0x04, 0xC8]);
+        self.store_local(value);
+        self.local(&[0x48, 0x8B, 0x85], ranks);
+        self.push();
+        let rank = self.expression(&n.kids[1]);
+        if rank != "Number" && rank != "Text" {
+            self.parser.error(n.kids[1].token, &format!("a {} has no order", rank), "sort by a Number or a Text, for example: The program sorts players by score.");
+        }
+        self.push();
+        self.call_runtime("raw-gains", 2);
+        self.local(&[0x48, 0xFF, 0x85], index);
+        self.jump_back(top);
+        self.land(end);
+        for slot in [list, ranks] {
+            self.local(&[0x48, 0x8B, 0x85], slot);
+            self.push();
+        }
+        for flag in [rank == "Text", n.text == b"falling"] {
+            self.number(flag as i64);
+            self.push();
+        }
+        self.call_runtime("raw-sorts", 4);
+        self.locals.truncate(names);
+        self.slots = slots;
+    }
+
     fn loop_body(&mut self, body: &Node) -> (usize, usize) {
         let marks = (self.breaks.len(), self.continues.len());
         self.loops += 1;
@@ -492,6 +557,17 @@ impl Emitter {
             self.bytes(&[0x48, 0x89, 0xC2, 0x58, 0x59]);
             self.check_position(target.token);
             self.bytes(&[0x48, 0x8B, 0x49, 0x10, 0x48, 0x89, 0x14, 0xC1]);
+        } else if name == "value" && target.preps == ["in"] {
+            let typ = self.expression(&target.kids[1]);
+            let (key, held) = match map_types(&typ) {
+                Some(t) => t,
+                None => self.parser.error(n.token, &format!("the value in a {} cannot be changed", typ), "write: The value of key in map becomes 5."),
+            };
+            self.must(target.kids[0].token, &owner, key, "the key");
+            self.push();
+            self.want(value, held, "the new value");
+            self.push();
+            self.call_runtime("raw-enters", 3);
         } else if name == "raw-word" || name == "raw-byte" {
             self.want(value, "Number", "the new value");
             self.bytes(&[0x59]);
@@ -531,6 +607,20 @@ impl Emitter {
                 let f = self.runtime("raw-shrinks");
                 return self.call(f, 3);
             }
+        }
+        if let Some((key, value)) = map_types(&types[0]) {
+            if name == "loses" && types.len() == 2 && n.preps.is_empty() {
+                self.must(n.kids[1].token, &types[1], key, "the key");
+                return self.call_runtime("raw-loses", 2);
+            }
+            if name == "starts" && types.len() == 3 && n.preps == ["at"] {
+                self.must(n.kids[1].token, &types[1], key, "the key");
+                self.must(n.kids[2].token, &types[2], value, "the first value");
+                return self.call_runtime("raw-starts", 3);
+            }
+        }
+        if name == "reverses" && types.len() == 2 && types[0] == "Program" && element(&types[1]).is_some() {
+            return self.call_runtime("raw-reverses", 2);
         }
         self.resolve("verb", n, &types);
     }
@@ -656,6 +746,10 @@ impl Emitter {
             "noun" => self.noun(n),
             "adjective" => {
                 let mut types = vec![self.expression(&n.kids[0])];
+                if n.text == b"empty" && map_types(&types[0]).is_some() {
+                    self.bytes(&[0x48, 0x8B, 0x00, 0x48, 0x83, 0x38, 0x00, 0x0F, 0x94, 0xC0, 0x0F, 0xB6, 0xC0]);
+                    return "Truth".into();
+                }
                 if n.text == b"empty" && element(&types[0]).is_some() {
                     self.bytes(&[0x48, 0x83, 0x38, 0x00, 0x0F, 0x94, 0xC0, 0x0F, 0xB6, 0xC0]);
                     return "Truth".into();
@@ -664,6 +758,20 @@ impl Emitter {
                 for k in &n.kids[1..] {
                     types.push(self.expression(k));
                     self.push();
+                }
+                if n.text == b"containing" && types.len() == 2 && n.preps.is_empty() {
+                    if let Some((key, _)) = map_types(&types[0]) {
+                        self.must(n.kids[1].token, &types[1], key, "the key");
+                        self.call_runtime("raw-holding", 2);
+                        return "Truth".into();
+                    }
+                    if let Some(item) = element(&types[0]) {
+                        self.must(n.kids[1].token, &types[1], item, "the item");
+                        self.number((item == "Text") as i64);
+                        self.push();
+                        self.call_runtime("raw-presence", 3);
+                        return "Truth".into();
+                    }
                 }
                 self.resolve("adjective", n, &types)
             }
@@ -686,6 +794,13 @@ impl Emitter {
                     self.bytes(&[0x48, 0xC7, 0x00]);
                     self.int(n.kids.len() as i32);
                 }
+                typ
+            }
+            "map" => {
+                let typ = n.name();
+                self.number((map_types(&typ).unwrap().0 == "Text") as i64);
+                self.push();
+                self.call_runtime("raw-map", 1);
                 typ
             }
             "create" => {
@@ -807,6 +922,17 @@ impl Emitter {
             self.bytes(&[0x48, 0x8B, 0x00]);
             return "Number".into();
         }
+        if let Some((key, _)) = map_types(&owner).filter(|_| n.preps.is_empty()) {
+            if name == "length" {
+                self.bytes(&[0x48, 0x8B, 0x00, 0x48, 0x8B, 0x00]);
+                return "Number".into();
+            }
+            if name == "keys" {
+                self.push();
+                self.call_runtime("raw-keys", 1);
+                return format!("List of {}", key);
+            }
+        }
         match name.as_str() {
             "raw-word" => {
                 self.bytes(&[0x48, 0x8B, 0x00]);
@@ -830,6 +956,15 @@ impl Emitter {
         for k in &n.kids[1..] {
             types.push(self.expression(k));
             self.push();
+        }
+        if name == "value" && n.preps == ["in"] {
+            if let Some((key, value)) = map_types(&types[1]) {
+                self.must(n.kids[0].token, &types[0], key, "the key");
+                self.place(n.token);
+                self.push();
+                self.call_runtime("raw-fetch", 3);
+                return value.into();
+            }
         }
         self.resolve("noun", n, &types)
     }

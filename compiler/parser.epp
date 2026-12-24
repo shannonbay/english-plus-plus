@@ -30,7 +30,7 @@ Note: These words may name a value, because their place in a sentence shows whic
 The operators is a new List of Text with "a", "plus", "minus", "times", "divided", "modulo", "followed".
 
 The beginning of a Text called runtime is a Parser:
-    signatures is a new List of Text with "noun item at ", "noun byte at ", "noun length ", "noun embedding ", "noun raw-word ", "noun raw-byte ", "noun raw-address ", "noun raw-text ", "adjective empty ".
+    signatures is a new List of Text with "noun item at ", "noun byte at ", "noun length ", "noun embedding ", "noun raw-word ", "noun raw-byte ", "noun raw-address ", "noun raw-text ", "adjective empty ", "noun value in ", "noun keys ", "adjective containing * ".
     parser is a new Parser with tokens a new List of Token, spot 1, functions a new List of Function, things a new List of Thing, globals a new List of Global, signatures signatures, files a new List of Text, mentions a new List of Parameter, runtime-globals 0, runtime-signatures 0, inside-runtime false.
     parser loads runtime from runtime-name.
     The runtime-globals of parser becomes the length of the globals of parser.
@@ -168,6 +168,14 @@ The type-name of a Parser called parser is a Text:
     If the text of token is "List":
         parser expects "of" with "say what the list holds, for example List of Number".
         The answer is "List of " followed by the type-name of parser.
+    If the text of token is "Map":
+        hint is "say what the map connects, for example Map of Text to Number".
+        parser expects "of" with hint.
+        key is the type-name of parser.
+        If key is not "Text" and key is not "Number":
+            The program fails with the complaint of parser at (the spot of parser minus 1) for ("a " followed by key followed by " cannot be the key of a map") with "keys are Text or Number".
+        parser expects "to" with hint.
+        The answer is "Map of " followed by key followed by " to " followed by the type-name of parser.
     The mentions of parser gains a new Parameter with name the text of token, type "", token the spot of parser minus 1.
     The answer is the text of token.
 
@@ -304,7 +312,7 @@ A List of Parameter called parameters is naming a Text called name:
     The answer is false.
 
 A Parser called parser describes a Text called name at a Number called token:
-    builtin is a new List of Text with "Number", "Text", "Truth", "Program", "List".
+    builtin is a new List of Text with "Number", "Text", "Truth", "Program", "List", "Map".
     If name is listed in builtin or (the thing of parser for name) is not empty:
         The program fails with the complaint of parser at token for ("the type '" followed by name followed by "' already exists") with "choose another name".
     fields is a new List of Parameter.
@@ -501,7 +509,10 @@ The sentence of a Parser called parser under a Number called column is a Node:
     parser advances.
     If the kind of subject is "variable" and (the peek of parser is saying "is" or the peek of parser is saying "becomes"):
         The program fails with the complaint of parser at (the spot of parser minus 1) for "the name of a value must be one word" with ("join the words with a hyphen: " followed by the text of subject followed by "-" followed by the text of verb).
-    result is the node of "act" for (the longest name of parser for "verb" from (the text of verb)) at token.
+    name is the longest name of parser for "verb" from (the text of verb).
+    If the kind of subject is "program" and name is "sorts":
+        The answer is the sorting of parser at token.
+    result is the node of "act" for name at token.
     The children of result gains subject.
     If parser is not seeing-preposition and the peek of parser is not marking ".":
         The children of result gains the expression of parser.
@@ -510,6 +521,34 @@ The sentence of a Parser called parser under a Number called column is a Node:
         parser advances.
         The children of result gains the expression of parser.
     parser finishes.
+    The answer is result.
+
+Note: The rest of 'The program sorts players by falling score.' The second child
+Note: is the noun phrase to compare, applied to a hidden name for each item.
+The sorting of a Parser called parser at a Number called token is a Node:
+    result is the node of "sort" for "rising" at token.
+    The children of result gains the expression of parser.
+    key is the node of "variable" for "raw-item" at token.
+    If parser is accepting "by":
+        next is the peek of parser.
+        If (next is saying "falling" or next is saying "rising") and (the peek of parser over 1) is continuing names:
+            The text of result becomes the text of next.
+            parser advances.
+        count is 0.
+        While (the peek of parser over count) is continuing names:
+            count becomes count plus 1.
+        If count is 0:
+            The program fails with the complaint of parser at (the spot of parser) for ("expected a noun but found " followed by the description of the peek of parser) with "for example: The program sorts players by falling score.".
+        start is the spot of parser.
+        name is the joined words of parser for count.
+        If parser is not knowing ("noun " followed by name followed by " "):
+            The program fails with the complaint of parser at start for ("nothing defines the noun '" followed by name followed by "'") with "sort by a part of a thing or by a noun, for example: The program sorts words by length.".
+        noun is the node of "noun" for name at start.
+        The children of noun gains key.
+        noun completes from parser.
+        key becomes noun.
+    parser finishes.
+    The children of result gains key.
     The answer is result.
 
 The pairing of a Node called left and a Node called right as a Text called kind for a Text called text at a Number called token is a Node:
@@ -699,6 +738,9 @@ The creation of a Parser called parser at a Number called token is a Node:
         While more:
             The children of result gains the sum of parser.
             more becomes parser is separating.
+        The answer is result.
+    If type is starting with "Map of ":
+        The kind of result becomes "map".
         The answer is result.
     found is the thing of parser for type.
     If found is empty:

@@ -1,0 +1,4 @@
+The program runs:
+    x is a new Map of Text to Number.
+    The program prints the value of "bob" in x.
+Note: expect: line 3: the map has no value for "bob"

@@ -1,7 +1,7 @@
 """Compares how well a model writes English++ and Python.
 
     python bench/run.py [--model ID] [--trials N] [--only task,task] [--jobs N]
-                        [--languages epp,python] [--examples]
+                        [--languages epp,python] [--guide FILE]
 
 For each task the model gets one try. If a test fails, it sees the first error
 and gets one repair. Models are called through the Claude Code CLI, without
@@ -24,18 +24,14 @@ from tasks import TASKS
 
 ROOT = Path(__file__).resolve().parent.parent
 EPP = ROOT / "epp.exe"
-GUIDE = (ROOT / "docs/LANGUAGE.md").read_text(encoding="utf8")
-EXAMPLES = "\n\n".join(f"```\n{p.read_text(encoding='utf8')}```" for p in sorted((ROOT / "bench/examples").glob("*.epp")))
 LANGUAGES = {"epp": "English++", "python": "Python 3"}
 SECONDS = 10
 
 
-def ask(prompt, language, model, examples):
+def ask(prompt, language, model, guide):
     system = f"You write {LANGUAGES[language]} programs. Reply with one complete program in a single code block, and nothing else."
     if language == "epp":
-        system += "\n\nThis is the complete guide to English++:\n\n" + GUIDE
-        if examples:
-            system += "\n\n## Worked programs\n\n" + EXAMPLES
+        system += "\n\nThis is the complete guide to English++:\n\n" + guide
     folder = tempfile.mkdtemp(prefix="bench-ask-")
     try:
         # A file avoids the limits on the length and quoting of an argument.
@@ -102,13 +98,13 @@ def check(code, language, task):
 
 
 def attempt(job):
-    task, language, trial, model, examples = job
+    task, language, trial, model, guide = job
     solve, description, inputs = TASKS[task]
     prompt = (f"Write a program in {LANGUAGES[language]} that reads standard input and writes standard output.\n\n{description}\n\n"
               f"Example input:\n{inputs[0]}\nExample output:\n{solve(inputs[0])}\n")
     result = {"task": task, "language": language, "trial": trial, "tries": []}
     for _ in range(2):
-        reply = ask(prompt, language, model, examples)
+        reply = ask(prompt, language, model, guide)
         code = code_in(reply["result"])
         outcome, feedback = check(code, language, task)
         usage = reply["usage"]
@@ -145,21 +141,22 @@ def main():
     options.add_argument("--only", help="task names separated by commas")
     options.add_argument("--jobs", type=int, default=8)
     options.add_argument("--languages", default="epp,python")
-    options.add_argument("--examples", action="store_true", help="add bench/examples to the English++ guide")
+    options.add_argument("--guide", type=Path, default=ROOT / "docs/LANGUAGE.md", help="the guide to English++")
     o = options.parse_args()
     languages = o.languages.split(",")
+    guide = o.guide.read_text(encoding="utf8")
     if not EPP.exists() or not shutil.which("claude"):
         sys.exit("This needs epp.exe (run build.ps1) and the claude command.")
     names = o.only.split(",") if o.only else list(TASKS)
-    jobs = [(t, l, n, o.model, o.examples) for n in range(1, o.trials + 1) for t in names for l in languages]
+    jobs = [(t, l, n, o.model, guide) for n in range(1, o.trials + 1) for t in names for l in languages]
     with ThreadPoolExecutor(o.jobs) as pool:
         results = list(pool.map(attempt, jobs))
-    text = summary(results, f"Model: {o.model}" + (", with worked programs" if o.examples else ""), languages)
+    text = summary(results, f"Model: {o.model}, guide: {o.guide.name}", languages)
     print("\n" + text)
     if not o.only:
         folder = ROOT / "bench/results"
         folder.mkdir(exist_ok=True)
-        name = f"{o.model}{'-examples' if o.examples else ''}-{time.strftime('%Y%m%d-%H%M')}"
+        name = f"{o.model}-{time.strftime('%Y%m%d-%H%M')}"
         (folder / f"{name}.json").write_text(json.dumps(results, indent=1), encoding="utf8")
         (folder / f"{name}.md").write_text(text + "\n", encoding="utf8")
         print(f"\nSaved in bench/results/{name}.json")

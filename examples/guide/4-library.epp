@@ -1,16 +1,10 @@
 Note: Keeps books that people borrow. Commands: "add TITLE COPIES", "borrow TITLE", "return TITLE".
+Note: At the end it lists the books, the most borrowed first.
 
 A Book has a Text called title, a Number called copies, and a Number called lent.
 
 A Book called book is available:
     The answer is the lent of book is less than the copies of book.
-
-Note: There is no null, so a search answers with a position, or 0 if nothing is found.
-The place of a Text called title in a List of Book called books is a Number:
-    For each i from 1 to the length of books:
-        If the title of the item of books at i is title:
-            The answer is i.
-    The answer is 0.
 
 A Book called book leaves:
     If book is not available:
@@ -19,20 +13,24 @@ A Book called book leaves:
     The lent of book becomes the lent of book plus 1.
 
 The program runs:
-    books is a new List of Book.
+    books is a new Map of Text to Book.
     For each line in the lines of the input of the program:
         words is the pieces of line by " ".
         command is the item of words at 1.
         title is the item of words at 2.
-        place is the place of title in books.
         If command is "add":
-            books gains a new Book with title title, copies the number of the item of words at 3, and lent 0.
-        Otherwise, if place is 0:
+            The value of title in books becomes a new Book with title title, copies the number of the item of words at 3, and lent 0.
+        Otherwise, if books is not containing title:
             The program prints "no such book: " followed by title.
         Otherwise, if command is "borrow":
-            (the item of books at place) leaves.
+            (the value of title in books) leaves.
         Otherwise:
-            book is the item of books at place.
+            book is the value of title in books.
             The lent of book becomes the lent of book minus 1.
-    For each book in books:
+    shelf is a new List of Book.
+    For each title in books:
+        shelf gains the value of title in books.
+    The program sorts shelf by title.
+    The program sorts shelf by falling lent.
+    For each book in shelf:
         The program prints the title of book followed by " " followed by the lent of book followed by "/" followed by the copies of book.
