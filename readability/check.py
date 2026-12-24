@@ -1,5 +1,6 @@
 """Checks the programs in index.html: every correct version passes its tests, and
-every faulty version compiles, fails a test, and does the same in both languages."""
+every faulty version compiles, fails the example shown to the reader,
+and does the same in both languages."""
 
 import json
 import re
@@ -28,10 +29,10 @@ with tempfile.TemporaryDirectory() as folder:
                 if language == "epp":
                     subprocess.run([ROOT / "epp.exe", source.name], cwd=folder, check=True)
                     command = [str(source.with_suffix(".exe"))]
-                runs = [subprocess.run(command, input=given.encode(), capture_output=True, check=True).stdout.decode().replace("\r\n", "\n") for given, _ in item["tests"]]
+                runs = [subprocess.run(command, input=given.encode(), capture_output=True, check=True).stdout.decode().replace("\r\n", "\n") for given, _ in [item["case"]] + item["tests"]]
                 seen[language, faulty] = runs
-        wanted = [expected for _, expected in item["tests"]]
-        good = seen["epp", False] == seen["py", False] == wanted and seen["epp", True] == seen["py", True] != wanted
+        wanted = [expected for _, expected in [item["case"]] + item["tests"]]
+        good = seen["epp", False] == seen["py", False] == wanted and seen["epp", True] == seen["py", True] and seen["epp", True][0] != wanted[0]
         problems += not good
         print(f"{item['id']:10} {'as expected' if good else 'PROBLEM ' + str(seen)}")
 sys.exit(problems)

@@ -1,8 +1,9 @@
 # Can people read English++ more easily than Python?
 
-`index.html` is a test that takes about ten minutes. Each person reads 8 short programs, 4 in each language, and decides whether each does what it should. Half of them have one mistake, and the person must point at its line.
+`index.html` is a test that takes 15 to 20 minutes. Each person reads 8 short programs, 4 in each language, and decides whether each does what it should. Half of them have one mistake, and the person must point at its line.
 
 - Chance decides which programs a person sees in which language, which have a mistake, and their order. Everyone gets two faulty and two correct programs in each language.
+- Each task comes with an example that the faulty version gets wrong, so that the test is about reading the program and not about how carefully people read the task.
 - The languages are not named or explained until the end.
 - An answer counts as right if a correct program is accepted, or if the wrong line of a faulty one is found.
 - Only the first test in each browser counts.

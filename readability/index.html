@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Spot the mistake</title>
-<meta name="claude:search" content="A ten-minute reading test. People read eight short computer programs written in two different styles, decide whether each does what it should, and point at the line with the mistake. Yellow and white pages with numbered, clickable lines, like proofreading. Also shows the combined results. Similar to a quiz, survey or code-reading experiment.">
+<meta name="claude:search" content="A reading test of 15 to 20 minutes. People read eight short computer programs written in two different styles, compare each with its task and example, and point at the line with the mistake. Yellow and white pages with numbered, clickable lines, like proofreading. Also shows the combined results. Similar to a quiz, survey or code-reading experiment.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
 <style>
@@ -37,48 +37,56 @@ textarea{width:100%;min-height:90px;font:16px "JetBrains Mono",monospace;padding
 <script type="application/json" id="items">
 [
 {"id":"discount","task":"A shop takes 10 off every order of 100 or more. For each order the program should print the price to pay.",
+"example":"An order of 100 costs 90, and an order of 99 costs 99.","case":["100\n99\n", "90\n99\n"],
 "tests":[["100\n99\n250\n","90\n99\n240\n"]],
 "epp":["The program runs:","    For each line in the lines of the input of the program:","        price is the number of line.","        If price is at least 100:","            price becomes price minus 10.","        The program prints price."],
 "py":["import sys","for line in sys.stdin:","    price = int(line)","    if price >= 100:","        price = price - 10","    print(price)"],
 "bug":{"epp":[4,"        If price is greater than 100:"],"py":[4,"    if price > 100:"]},
 "why":"An order of exactly 100 should get the discount too."},
 {"id":"warmest","task":"The program reads the temperature of each day, which can be below zero, and should print the highest one.",
+"example":"For the temperatures -5, -2 and -9 it should print -2.","case":["-5\n-2\n-9\n", "-2\n"],
 "tests":[["-5\n-2\n-9\n","-2\n"],["3\n8\n-1\n","8\n"]],
 "epp":["The program runs:","    temperatures is the number of each line in the lines of the input of the program.","    highest is the item of temperatures at 1.","    For each temperature in temperatures:","        If temperature is greater than highest:","            highest becomes temperature.","    The program prints highest."],
 "py":["import sys","temperatures = [int(line) for line in sys.stdin]","highest = temperatures[0]","for temperature in temperatures:","    if temperature > highest:","        highest = temperature","print(highest)"],
 "bug":{"epp":[3,"    highest is 0."],"py":[3,"highest = 0"]},
 "why":"If every day is below zero, nothing is higher than the 0 it starts with, so it prints 0."},
 {"id":"ride","task":"Children may go on a ride if they are at least 140 cm tall. If they are with an adult, 120 cm is enough. Each line has a height, and yes or no for the adult. The program should print who may ride.",
+"example":"A child of 130 cm may ride with an adult but is too small to ride alone. A child of 110 cm is too small even with an adult.","case":["130 yes\n130 no\n110 yes\n", "may ride\ntoo small\ntoo small\n"],
 "tests":[["140 no\n139 no\n120 yes\n119 yes\n150 yes\n","may ride\ntoo small\nmay ride\ntoo small\nmay ride\n"]],
 "epp":["The program runs:","    For each line in the lines of the input of the program:","        words is the pieces of line by \" \".","        height is the number of the item of words at 1.","        adult is the item of words at 2.","        If height is at least 140 or (height is at least 120 and adult is \"yes\"):","            The program prints \"may ride\".","        Otherwise:","            The program prints \"too small\"."],
 "py":["import sys","for line in sys.stdin:","    words = line.split()","    height = int(words[0])","    adult = words[1]","    if height >= 140 or (height >= 120 and adult == \"yes\"):","        print(\"may ride\")","    else:","        print(\"too small\")"],
 "bug":{"epp":[6,"        If height is at least 140 or (height is at least 120 or adult is \"yes\"):"],"py":[6,"    if height >= 140 or (height >= 120 or adult == \"yes\"):"]},
 "why":"With the second 'or', any child of 120 cm may ride alone, and any child with an adult may ride at any height."},
 {"id":"podium","task":"Each line has the name and points of a player. The program should print the names of all players, starting with the one who has the most points.",
+"example":"If ann has 5 points, bob 9 and cyd 7, it should print bob, cyd, ann.","case":["ann 5\nbob 9\ncyd 7\n", "bob\ncyd\nann\n"],
 "tests":[["ann 5\nbob 9\ncyd 7\n","bob\ncyd\nann\n"]],
 "epp":["The program runs:","    points is a new Map of Text to Number.","    For each line in the lines of the input of the program:","        words is the pieces of line by \" \".","        name is the item of words at 1.","        The value of name in points becomes the number of the item of words at 2.","    names is the keys of points.","    The program sorts names by falling value in points.","    For each name in names:","        The program prints name."],
 "py":["import sys","points = {}","for line in sys.stdin:","    words = line.split()","    name = words[0]","    points[name] = int(words[1])","names = list(points)","names.sort(key=points.get, reverse=True)","for name in names:","    print(name)"],
 "bug":{"epp":[8,"    The program sorts names by value in points."],"py":[8,"names.sort(key=points.get)"]},
 "why":"This sorts from the fewest points to the most."},
 {"id":"transfer","task":"Ann and Bob each have 50. Each line is an amount that Ann wants to send to Bob. If she does not have enough, nothing should happen. At the end the program should print what Ann has and what Bob has.",
+"example":"If Ann wants to send 30 and then 40, only the 30 is sent, so it should print 20 and 80.","case":["30\n40\n", "20\n80\n"],
 "tests":[["30\n40\n10\n","10\n90\n"]],
 "epp":["The program runs:","    ann is 50.","    bob is 50.","    For each line in the lines of the input of the program:","        amount is the number of line.","        If amount is at most ann:","            ann shrinks by amount.","            bob grows by amount.","    The program prints ann.","    The program prints bob."],
 "py":["import sys","ann = 50","bob = 50","for line in sys.stdin:","    amount = int(line)","    if amount <= ann:","        ann -= amount","        bob += amount","print(ann)","print(bob)"],
 "bug":{"epp":[8,"        bob grows by amount."],"py":[8,"    bob += amount"]},
 "why":"This line is not inside the 'if', so Bob gets the money even when Ann does not have enough."},
 {"id":"average","task":"The program reads the test scores of a class. A score of 0 means that the student was absent. It should print the average score of the students who were there, without the fraction.",
+"example":"For the scores 10, 0 and 20 it should print 15.","case":["10\n0\n20\n", "15\n"],
 "tests":[["10\n0\n20\n","15\n"]],
 "epp":["The program runs:","    scores is the number of each line in the lines of the input of the program.","    sum is 0.","    count is 0.","    For each score in scores:","        If score is greater than 0:","            sum grows by score.","            count grows by 1.","    The program prints sum divided by count."],
 "py":["import sys","scores = [int(line) for line in sys.stdin]","sum = 0","count = 0","for score in scores:","    if score > 0:","        sum += score","        count += 1","print(sum // count)"],
 "bug":{"epp":[9,"    The program prints sum divided by the length of scores."],"py":[9,"print(sum // len(scores))"]},
 "why":"It divides by the size of the whole class, including the students who were absent."},
 {"id":"password","task":"Each line has a user name and a password. A password is good if it has at least 8 characters and does not contain the user name. The program should print good or bad.",
+"example":"For the user bob, the password bobsecret is bad and the password mysecret is good.","case":["bob bobsecret\nbob mysecret\n", "bad\ngood\n"],
 "tests":[["ann mysecret1\nbob bobsecret\ncyd short\n","good\nbad\nbad\n"]],
 "epp":["The program runs:","    For each line in the lines of the input of the program:","        words is the pieces of line by \" \".","        name is the item of words at 1.","        password is the item of words at 2.","        If the length of password is at least 8 and password is not containing name:","            The program prints \"good\".","        Otherwise:","            The program prints \"bad\"."],
 "py":["import sys","for line in sys.stdin:","    words = line.split()","    name = words[0]","    password = words[1]","    if len(password) >= 8 and name not in password:","        print(\"good\")","    else:","        print(\"bad\")"],
 "bug":{"epp":[6,"        If the length of password is at least 8 and password is not name:"],"py":[6,"    if len(password) >= 8 and password != name:"]},
 "why":"It only checks that the password is not the same as the name, so bobsecret counts as good for bob."},
 {"id":"change","task":"A ticket machine has coins of 50, 20 and 10. The program reads an amount and should print the coins to give as change, using as few coins as possible.",
+"example":"For the amount 80 it should print 50, 20, 10.","case":["80\n", "50\n20\n10\n"],
 "tests":[["80\n","50\n20\n10\n"],["40\n","20\n20\n"]],
 "epp":["The program runs:","    amount is the number of the line of the program.","    coins is a new List of Number with 50, 20, 10.","    For each coin in coins:","        While amount is at least coin:","            The program prints coin.","            amount shrinks by coin."],
 "py":["amount = int(input())","coins = [50, 20, 10]","for coin in coins:","    while amount >= coin:","        print(coin)","        amount -= coin"],
@@ -105,7 +113,7 @@ const on=(q,f)=>document.querySelectorAll(q).forEach(e=>e.addEventListener('clic
 
 function start(){
   draw(`<header><h1>Spot the mistake</h1>
-<p>You will read 8 short computer programs. For each one, decide whether it does what it should. If not, point at the line that is wrong. <b>You do not need to know anything about programming.</b> It takes about ten minutes.</p>
+<p>You will read 8 short computer programs. For each one, decide whether it does what it should. If not, point at the line that is wrong. <b>You do not need to know anything about programming.</b> It takes 15 to 20 minutes.</p>
 <p>Try it with this recipe for a hard-boiled egg. Tap the line that is wrong:</p>${code(RECIPE,'pick',0)}<p id="hint" role="status">&nbsp;</p></header>
 <main><p>The programs are written in two different styles. About half of them have one mistake. A mistake is always about what the program does, never about spelling or punctuation. Please do not run the programs, look anything up or ask anyone, and avoid breaks while a program is on the screen, because the time counts.</p>
 <fieldset><legend>How much programming have you done?</legend>${LEVELS.map((x,i)=>`<label class="o"><input type="radio" name="exp" id="exp${i}" value="${i}" ${S.exp===i?'checked':''}>${x}</label>`).join('')}</fieldset>
@@ -123,7 +131,7 @@ function start(){
 function read(again){
   const k=S.answers.length,p=S.plan[k],x=items.find(x=>x.id===p.i);
   pick=0;away=!!again;shown=performance.now();
-  draw(`<header><p>Program ${k+1} of ${S.plan.length}</p><h1 style="font-size:clamp(24px,4vw,32px);line-height:1.2">What it should do</h1><p style="font-size:18px">${esc(x.task)}</p></header>
+  draw(`<header><p>Program ${k+1} of ${S.plan.length}</p><h1 style="font-size:clamp(24px,4vw,32px);line-height:1.2">What it should do</h1><p style="font-size:18px">${esc(x.task)}</p><p style="font-size:18px"><b>Example:</b> ${esc(x.example)}</p></header>
 <main><div id="c">${code(lines(p),'plain',0)}</div><p id="q"><b>Does the program do that?</b></p>
 <div class="row" id="b"><button class="btn" data-a="yes">Yes, it is right</button><button class="btn" data-a="no">No, there is a mistake</button><button class="btn" data-a="unsure">I can’t tell</button></div></main>`);
   on('#b .btn',e=>{
