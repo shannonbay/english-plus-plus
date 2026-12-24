@@ -19,6 +19,8 @@ The compiler turns this directly into a small Windows x64 `.exe`. It needs no li
 
 ## Use it
 
+Download `epp.exe` from the [latest release](https://github.com/shannonbay/english-plus-plus/releases/latest), or build it:
+
 ```powershell
 .\build.ps1                      # needs Rust, once
 .\epp examples\tour.epp          # writes examples\tour.exe
