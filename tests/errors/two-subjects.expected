@@ -1,0 +1,2 @@
+tests/errors/two-subjects.epp:1: error: a definition has one subject
+  hint: put the other values after a preposition, for example: A Number called row is free with a Number called column:

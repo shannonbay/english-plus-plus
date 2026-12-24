@@ -1,0 +1,56 @@
+Note: 'and' between the values of adjectives and verbs, and adjectives with an article.
+
+A Cell has a Number called row and a Number called column.
+
+A Number called n is between a Number called low and a Number called high:
+    The answer is n is at least low and n is at most high.
+
+A Cell called cell is placed at a Number called row and a Number called column:
+    The answer is the row of cell is row and the column of cell is column.
+
+A Text called word is an operator:
+    The answer is word is "+" or word is "-".
+
+A Number called n is a perfect square:
+    For each i from 0 to n:
+        If i times i is n:
+            The answer is true.
+    The answer is false.
+
+The program swaps a Number called i and a Number called j in a List of Number called numbers:
+    old is the item of numbers at i.
+    The item of numbers at i becomes the item of numbers at j.
+    The item of numbers at j becomes old.
+
+A Cell called cell moves to a Number called row and a Number called column:
+    The row of cell becomes row.
+    The column of cell becomes column.
+
+The program shows a Truth called flag:
+    The program prints flag.
+
+The program runs:
+    ready is true.
+    x is 5.
+    The program prints x is between 1 and 10.
+    The program prints x is between 1 and 4 and ready.
+    The program prints x is between 1 and 5 and ready.
+    The program prints x is not between 6 and (x plus 5).
+    If x is between 1 and 10 and x is between 5 and 6:
+        The program prints "both".
+    cell is a new Cell with row 1 and column 2.
+    If cell is placed at 1 and 2 and ready:
+        The program prints "placed".
+    cell moves to 3 plus 1 and the maximum of 7 and 8.
+    The program prints the row of cell followed by "," followed by the column of cell.
+    numbers is a new List of Number with 1, 2, 3.
+    The program swaps 1 and 3 in numbers.
+    The program prints the item of numbers at 1.
+    The program shows ready and x is 6.
+    The program prints "+" is an operator.
+    The program prints "x" is not an operator.
+    The program prints "-" is operator.
+    The program prints 9 is a perfect square.
+    signs is a new List of Text with "+", "a", "-".
+    The program prints the length of the signs that are not an operator.
+    The program prints the length of the numbers that are between 2 and 3.

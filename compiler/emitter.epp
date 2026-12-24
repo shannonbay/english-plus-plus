@@ -462,7 +462,7 @@ The choice of a Node called node by an Emitter called emitter is a Text:
     slots is the slots of emitter.
     type is the outcome of (the item of parts at 1) by emitter.
     If the element of type is "":
-        The program fails with the complaint of the parser of emitter at (the token of node) for ("'that are' chooses items of a list, but this is a " followed by type) with "write 'the' before the list, as in 'the length of the players that are ready', or put parentheses around it".
+        The program fails with the complaint of the parser of emitter at (the token of node) for ("'that are' chooses items of a list, but this is a " followed by type) with "put parentheses around the list, for example: (the lines of the input of the program) that are not empty".
     list is the slot of emitter.
     emitter keeps list.
     emitter loads 0.
@@ -717,7 +717,9 @@ The resolution of a Node called node as a Text called kind with a List of Text c
         If the kind of function is kind and the name of function is name:
             known gains the outline of kind for name with (the preps of function) to (the types of function).
     hint is "check the type of the value".
-    If known is not empty:
+    If name is "gains" and the key-type of (the item of types at 1) is not "":
+        hint becomes "a map changes like this: The value of key in ages becomes 5.".
+    Otherwise, if known is not empty:
         hint becomes "these exist: " followed by the joining of known with "; ".
     Otherwise, if kind is "verb":
         hint becomes "define it: A Text called text " followed by name followed by ":".

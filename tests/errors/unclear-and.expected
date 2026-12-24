@@ -1,0 +1,2 @@
+tests/errors/unclear-and.epp:4: error: 'and' after 'near' could be read in two ways
+  hint: another definition ends where this one continues with 'and', so choose another name

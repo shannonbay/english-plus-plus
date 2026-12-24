@@ -1,0 +1,2 @@
+tests/errors/adjective-type.epp:1: error: expected ':' but found 'is'
+  hint: an adjective always answers with a Truth, so end the line here with a colon

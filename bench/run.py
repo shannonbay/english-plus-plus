@@ -1,7 +1,7 @@
 """Compares how well a model writes English++ and Python.
 
     python bench/run.py [--model ID] [--trials N] [--only task,task] [--jobs N]
-                        [--languages epp,python] [--guide FILE]
+                        [--languages epp,python] [--guide FILE] [--hard]
 
 For each task the model gets one try. If a test fails, it sees the first error
 and gets one repair. Models are called through the Claude Code CLI, without
@@ -20,7 +20,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from tasks import TASKS
+import hard
+import tasks
+
+TASKS = tasks.TASKS | hard.TASKS
 
 ROOT = Path(__file__).resolve().parent.parent
 EPP = ROOT / "epp.exe"
@@ -102,6 +105,9 @@ def attempt(job):
     solve, description, inputs = TASKS[task]
     prompt = (f"Write a program in {LANGUAGES[language]} that reads standard input and writes standard output.\n\n{description}\n\n"
               f"Example input:\n{inputs[0]}\nExample output:\n{solve(inputs[0])}\n")
+    if task in hard.GIVEN:
+        prompt = (f"Here is a program in {LANGUAGES[language]} that reads standard input and writes standard output.\n\n```\n{hard.GIVEN[task][language]}```\n\n"
+                  f"{description}\n\nReply with the whole new program.\n\nExample input:\n{inputs[0]}\nExample output:\n{solve(inputs[0])}\n")
     result = {"task": task, "language": language, "trial": trial, "tries": []}
     for _ in range(2):
         reply = ask(prompt, language, model, guide)
@@ -142,12 +148,13 @@ def main():
     options.add_argument("--jobs", type=int, default=8)
     options.add_argument("--languages", default="epp,python")
     options.add_argument("--guide", type=Path, default=ROOT / "docs/LANGUAGE.md", help="the guide to English++")
+    options.add_argument("--hard", action="store_true", help="the tasks in hard.py")
     o = options.parse_args()
     languages = o.languages.split(",")
     guide = o.guide.read_text(encoding="utf8")
     if not EPP.exists() or not shutil.which("claude"):
         sys.exit("This needs epp.exe (run build.ps1) and the claude command.")
-    names = o.only.split(",") if o.only else list(TASKS)
+    names = o.only.split(",") if o.only else list(hard.TASKS if o.hard else tasks.TASKS)
     jobs = [(t, l, n, o.model, guide) for n in range(1, o.trials + 1) for t in names for l in languages]
     with ThreadPoolExecutor(o.jobs) as pool:
         results = list(pool.map(attempt, jobs))
@@ -156,7 +163,7 @@ def main():
     if not o.only:
         folder = ROOT / "bench/results"
         folder.mkdir(exist_ok=True)
-        name = f"{o.model}-{o.guide.stem}-{time.strftime('%Y%m%d-%H%M%S')}"
+        name = f"{o.model}-{o.guide.stem}{'-hard' * o.hard}-{time.strftime('%Y%m%d-%H%M%S')}"
         (folder / f"{name}.json").write_text(json.dumps(results, indent=1), encoding="utf8")
         (folder / f"{name}.md").write_text(text + "\n", encoding="utf8")
         print(f"\nSaved in bench/results/{name}.json")

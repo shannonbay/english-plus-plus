@@ -1,0 +1,2 @@
+tests/errors/map-gains.epp:3: error: nothing defines: Map of Text to Number gains Text with Number
+  hint: a map changes like this: The value of key in ages becomes 5.

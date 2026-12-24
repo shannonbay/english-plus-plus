@@ -156,7 +156,13 @@ The longest name of a Parser called parser for a Text called kind from a Text ca
         parser advances.
     The answer is name.
 
+Note: Explains 'The symbols are ...', when the next word is 'are'.
+A Parser called parser rejects-plurals for a Text called name:
+    If the peek of parser is saying "are":
+        The program fails with the complaint of parser at (the spot of parser) for "expected 'is' but found 'are'" with ("a name takes 'is', even if it is plural: " followed by name followed by " is ...").
+
 A Parser called parser demands single words after a Text called name:
+    parser rejects-plurals for name.
     If the peek of parser is continuing names:
         The program fails with the complaint of parser at (the spot of parser) for "the name of a value must be one word" with ("join the words with a hyphen: " followed by name followed by "-" followed by the text of the peek of parser).
 
@@ -276,6 +282,8 @@ A Parser called parser declares:
             parser learns-nouns as name at token.
             The work ends.
         parser demands single words after name.
+        If parser is seeing-preposition:
+            The program fails with the complaint of parser at (the spot of parser) for ("expected 'of' but found " followed by the description of the peek of parser) with ("a noun first says what it belongs to, for example: The " followed by name followed by " of a Text called text " followed by the text of the peek of parser followed by " ...").
         parser expects "is" with "outside definitions, write: The limit is 10.".
         For each global in the globals of parser:
             If the name of global is name:
@@ -330,6 +338,8 @@ A Parser called parser describes a Text called name at a Number called token:
 Note: The rest of a verb or adjective definition, after its subject.
 A Parser called parser learns-actions from a Parameter called subject:
     token is the spot of parser.
+    If the peek of parser is saying "and":
+        The program fails with the complaint of parser at token for "a definition has one subject" with "put the other values after a preposition, for example: A Number called row is free with a Number called column:".
     parameters is a new List of Parameter with subject.
     kind is "verb".
     purpose is "a verb".
@@ -338,6 +348,9 @@ A Parser called parser learns-actions from a Parameter called subject:
         kind becomes "adjective".
         purpose becomes "an adjective".
         result becomes "Truth".
+        Note: 'is an operator' defines the same adjective as 'is operator'.
+        If parser is seeing-article:
+            parser advances.
     name is the fresh-name of parser for purpose.
     If kind is "verb":
         If name is listed in operators:
@@ -351,8 +364,14 @@ A Parser called parser learns-actions from a Parameter called subject:
     If parser is seeing-article:
         parameters gains the inner parameter of parser.
         pattern becomes name followed by " *".
-    preps is the linked of parser onto parameters with false.
-    parser signs the signature of kind for pattern with preps.
+    preps is the linked of parser onto parameters with (the length of parameters is greater than 1).
+    If kind is "adjective" and the peek of parser is saying "is":
+        The program fails with the complaint of parser at (the spot of parser) for ("expected ':' but found 'is'") with "an adjective always answers with a Truth, so end the line here with a colon".
+    signature is the signature of kind for pattern with preps.
+    For each other in the signatures of parser:
+        If signature is starting with (other followed by "and ") or other is starting with (signature followed by "and "):
+            The program fails with the complaint of parser at token for ("'and' after '" followed by name followed by "' could be read in two ways") with "another definition ends where this one continues with 'and', so choose another name".
+    parser signs signature.
     parser defines a new Function with key "", kind kind, name name, preps preps, types a new List of Text, parameters parameters, result result, token token, body 0.
 
 A Parser called parser learns-nouns as a Text called name at a Number called token:
@@ -370,13 +389,15 @@ A Parser called parser learns-nouns as a Text called name at a Number called tok
     parser signs the signature of "noun" for name with preps.
     parser defines a new Function with key "", kind "noun", name name, preps preps, types a new List of Text, parameters parameters, result result, token token, body 0.
 
-Note: Reads a parameter after each preposition, and answers with the prepositions.
+Note: Reads a parameter after each preposition, and answers with the prepositions. A
+Note: conjunction may come first in a noun, but only after another value in a verb or adjective.
 The linked of a Parser called parser onto a List of Parameter called parameters with a Truth called conjunction is a List of Text:
     preps is a new List of Text.
     While parser is seeing-preposition or (conjunction and the peek of parser is saying "and"):
         preps gains the text of the peek of parser.
         parser advances.
         parameters gains the inner parameter of parser.
+        conjunction becomes true.
     The answer is preps.
 
 The key of a Text called kind for a Text called name with a List of Text called preps to a List of Text called types is a Text:
@@ -495,6 +516,8 @@ The sentence of a Parser called parser under a Number called column is a Node:
             The answer is result.
     subject is the primary of parser.
     verb is the peek of parser.
+    If the kind of subject is "variable":
+        parser rejects-plurals for (the text of subject).
     If parser is accepting "is":
         If the kind of subject is not "variable":
             The program fails with the complaint of parser at token for "'is' introduces a new name" with "use 'becomes' to change something that exists".
@@ -520,14 +543,24 @@ The sentence of a Parser called parser under a Number called column is a Node:
         The answer is the sorting of parser at token.
     result is the node of "act" for name at token.
     The children of result gains subject.
+    signature is "verb " followed by name followed by " ".
     If parser is not seeing-preposition and the peek of parser is not marking ".":
-        The children of result gains the expression of parser.
-    While parser is seeing-preposition:
-        The preps of result gains the text of the peek of parser.
+        signature becomes signature followed by "* ".
+        The children of result gains the operand of parser from signature.
+    While parser is seeing-preposition or (the peek of parser is saying "and" and parser is knowing (signature followed by "and ")):
+        prep is the text of the peek of parser.
+        The preps of result gains prep.
+        signature becomes signature followed by prep followed by " ".
         parser advances.
-        The children of result gains the expression of parser.
+        The children of result gains the operand of parser from signature.
     parser finishes.
     The answer is result.
+
+Note: A value of a verb. If the verb continues with 'and', the value ends there.
+The operand of a Parser called parser from a Text called signature is a Node:
+    If parser is knowing (signature followed by "and "):
+        The answer is the comparison of parser.
+    The answer is the expression of parser.
 
 Note: The rest of 'The program sorts players by falling score.' The second child
 Note: is the noun phrase to compare, applied to a hidden name for each item.
@@ -607,6 +640,10 @@ The measure of a Parser called parser with a Truth called short is a Node:
 Note: What follows 'is' or 'that are'.
 The predicate of a Parser called parser from a Node called left at a Number called token with a Truth called short is a Node:
     negated is parser is accepting "not".
+    If parser is seeing-article and (the peek of parser over 1) is continuing names:
+        start is "adjective " followed by the text of (the peek of parser over 1).
+        If parser is knowing (start followed by " ") or parser is knowing (start followed by "-"):
+            parser advances.
     word is the peek of parser.
     after is the peek of parser over 1.
     pair is the text of word followed by " " followed by the text of after.
