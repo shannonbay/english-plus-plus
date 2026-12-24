@@ -6,6 +6,7 @@
 python bench/run.py                              # 20 tasks, 2 languages, 2 trials
 python bench/run.py --model claude-haiku-5-5
 python bench/run.py --only maze,rpn --trials 5
+python bench/run.py --languages epp --examples   # adds seven worked programs to the guide
 ```
 
 It needs `epp.exe`, Python 3 and a signed-in `claude` command, and it uses your Claude plan or credit. Generated programs run on your computer with a time limit but **no sandbox**.

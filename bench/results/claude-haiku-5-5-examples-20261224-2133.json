@@ -1,0 +1,634 @@
+[
+ {
+  "task": "word-count",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Counts the words read from standard input and prints each word with its count, highest count first and then alphabetically.\n\nThe place of a Text called wanted in a List of Text called known is a Number:\n    For each i from 1 to the length of known:\n        If the item of known at i is wanted:\n            The answer is i.\n    The answer is 0.\n\nThe program runs:\n    words is a new List of Text.\n    counts is a new List of Number.\n    For each line in the lines of the input of the program:\n        For each word in the pieces of line by \" \":\n            If word is not empty:\n                place is the place of word in words.\n                If place is 0:\n                    words gains word.\n                    counts gains 1.\n                Otherwise:\n                    The item of counts at place becomes the item of counts at place plus 1.\n    total is the length of words.\n    taken is a new List of Truth.\n    For each i from 1 to total:\n        taken gains false.\n    For each round from 1 to total:\n        best is 0.\n        best-count is 0.\n        best-word is \"\".\n        For each i from 1 to total:\n            If the item of taken at i is false:\n                word is the item of words at i.\n                count is the item of counts at i.\n                better is false.\n                If best is 0 or count is greater than best-count:\n                    better becomes true.\n                Otherwise, if count is best-count:\n                    comparison is the order of word and best-word.\n                    If comparison is less than 0:\n                        better becomes true.\n                If better is true:\n                    best becomes i.\n                    best-count becomes count.\n                    best-word becomes word.\n        The program prints best-word followed by \" \" followed by best-count.\n        The item of taken at best becomes true.\n",
+    "output_tokens": 5570,
+    "thinking_tokens": 5035,
+    "cost": 0.0039132
+   }
+  ]
+ },
+ {
+  "task": "roman",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads one number per line and prints each as an upper-case Roman numeral.\n\nThe roman numeral of a Number called n is a Text:\n    values is a new List of Number with 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1.\n    symbols is a new List of Text with \"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\".\n    result is \"\".\n    remaining is n.\n    For each i from 1 to the length of values:\n        While remaining is at least the item of values at i:\n            result becomes result followed by the item of symbols at i.\n            remaining becomes remaining minus the item of values at i.\n    The answer is result.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            The program prints the roman numeral of (the number of line).\n",
+    "output_tokens": 1712,
+    "thinking_tokens": 1410,
+    "cost": 0.0019768
+   }
+  ]
+ },
+ {
+  "task": "brackets",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:3: error: 'an' cannot name an adjective\n  hint: this word is part of the grammar, so choose another\n",
+    "code": "Note: Checks each line for balanced and correctly nested brackets, printing yes or no.\n\nA Text called character is an opener:\n    The answer is character is \"(\" or character is \"[\" or character is \"{\".\n\nA Text called character is a closer:\n    The answer is character is \")\" or character is \"]\" or character is \"}\".\n\nThe partner of a Text called close is a Text:\n    If close is \")\":\n        The answer is \"(\".\n    Otherwise, if close is \"]\":\n        The answer is \"[\".\n    The answer is \"{\".\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        stack is a new List of Text.\n        good is true.\n        For each i from 1 to the length of line:\n            character is the slice of line from i to i.\n            If character is an opener:\n                stack gains character.\n            Otherwise, if character is a closer:\n                If stack is empty:\n                    good becomes false.\n                Otherwise:\n                    top is the item of stack at (the length of stack).\n                    If top is not the partner of character:\n                        good becomes false.\n                    stack shrinks to (the length of stack minus 1).\n        If not stack is empty:\n            good becomes false.\n        If good:\n            The program prints \"yes\".\n        Otherwise:\n            The program prints \"no\".\n",
+    "output_tokens": 2982,
+    "thinking_tokens": 2577,
+    "cost": 0.0026162
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Checks each line for balanced and correctly nested brackets, printing yes or no.\n\nA Text called character is opener:\n    The answer is character is \"(\" or character is \"[\" or character is \"{\".\n\nA Text called character is closer:\n    The answer is character is \")\" or character is \"]\" or character is \"}\".\n\nThe partner of a Text called close is a Text:\n    If close is \")\":\n        The answer is \"(\".\n    Otherwise, if close is \"]\":\n        The answer is \"[\".\n    The answer is \"{\".\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        stack is a new List of Text.\n        good is true.\n        For each i from 1 to the length of line:\n            character is the slice of line from i to i.\n            If character is opener:\n                stack gains character.\n            Otherwise, if character is closer:\n                If stack is empty:\n                    good becomes false.\n                Otherwise:\n                    top is the item of stack at (the length of stack).\n                    If top is not the partner of character:\n                        good becomes false.\n                    stack shrinks to (the length of stack minus 1).\n        If not stack is empty:\n            good becomes false.\n        If good:\n            The program prints \"yes\".\n        Otherwise:\n            The program prints \"no\".\n",
+    "output_tokens": 1243,
+    "thinking_tokens": 842,
+    "cost": 0.00091193
+   }
+  ]
+ },
+ {
+  "task": "run-length",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Replaces each run of equal letters on each line with the letter and the length of the run.\n\nThe encoding of a Text called text is a Text:\n    result is \"\".\n    size is the length of text.\n    position is 1.\n    While position is at most size:\n        letter is the slice of text from position to position.\n        count is 0.\n        While position is at most size:\n            current is the slice of text from position to position.\n            If current is not letter:\n                The loop ends.\n            count becomes count plus 1.\n            position becomes position plus 1.\n        result becomes result followed by letter followed by the text of count.\n    The answer is result.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        The program prints the encoding of line.\n",
+    "output_tokens": 1984,
+    "thinking_tokens": 1754,
+    "cost": 0.0011864299999999998
+   }
+  ]
+ },
+ {
+  "task": "caesar",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Caesar-shifts the letters of each line by the shift on the first line.\n\nThe wrapped of a Number called offset is a Number:\n    The answer is ((offset modulo 26) plus 26) modulo 26.\n\nThe shifted of a Text called text by a Number called shift is a Text:\n    letters is a new List of Text.\n    For each i from 1 to the length of text:\n        code is the byte of text at i.\n        If code is at least 65 and code is at most 90:\n            letters gains the character of (65 plus the wrapped of (code minus 65 plus shift)).\n        Otherwise, if code is at least 97 and code is at most 122:\n            letters gains the character of (97 plus the wrapped of (code minus 97 plus shift)).\n        Otherwise:\n            letters gains the character of code.\n    The answer is the joining of letters with \"\".\n\nThe program runs:\n    shift is the number of the line of the program.\n    While the program is not exhausted:\n        line is the line of the program.\n        The program prints the shifted of line by shift.\n",
+    "output_tokens": 3354,
+    "thinking_tokens": 3015,
+    "cost": 0.0018774299999999998
+   }
+  ]
+ },
+ {
+  "task": "gcd-lcm",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line with two numbers, prints their greatest common divisor and least common multiple.\n\nThe gcd of a Number called first and a Number called second is a Number:\n    x is first.\n    y is second.\n    While y is not 0:\n        r is x modulo y.\n        x becomes y.\n        y becomes r.\n    The answer is x.\n\nThe lcm of a Number called first and a Number called second is a Number:\n    The answer is (first divided by (the gcd of first and second)) times second.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            parts is the pieces of line by \" \".\n            x is the number of the item of parts at 1.\n            y is the number of the item of parts at 2.\n            The program prints the text of (the gcd of x and y) followed by \" \" followed by the text of (the lcm of x and y).\n",
+    "output_tokens": 2591,
+    "thinking_tokens": 2314,
+    "cost": 0.0014899299999999998
+   }
+  ]
+ },
+ {
+  "task": "factors",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line holding a number, prints the number and its prime factors, smallest first, joined by \" x \".\n\nThe prime-factors of a Number called n is a List of Number:\n    result is a new List of Number.\n    rest is n.\n    d is 2.\n    While d times d is at most rest:\n        While rest is divisible by d:\n            result gains d.\n            rest becomes rest divided by d.\n        d becomes d plus 1.\n    If rest is greater than 1:\n        result gains rest.\n    The answer is result.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            n is the number of line.\n            found is the prime-factors of n.\n            texts is a new List of Text.\n            For each f in found:\n                texts gains the text of f.\n            The program prints the text of n followed by \" = \" followed by (the joining of texts with \" x \").\n",
+    "output_tokens": 2088,
+    "thinking_tokens": 1803,
+    "cost": 0.0012438299999999998
+   }
+  ]
+ },
+ {
+  "task": "transpose",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads a matrix with one row per line, values separated by single spaces, and prints its transpose in the same format.\n\nThe program runs:\n    rows is a new List of List of Text.\n    For each line in the lines of the input of the program:\n        rows gains the pieces of line by \" \".\n    If rows is empty:\n        The work ends.\n    width is the length of the item of rows at 1.\n    For each column from 1 to width:\n        cells is a new List of Text.\n        For each row in rows:\n            cells gains the item of row at column.\n        The program prints the joining of cells with \" \".\n",
+    "output_tokens": 189,
+    "thinking_tokens": 0,
+    "cost": 0.00028833000000000005
+   }
+  ]
+ },
+ {
+  "task": "increasing",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line of numbers, prints the length of the longest strictly increasing subsequence.\n\nThe longest rising run of a List of Number called values is a Number:\n    count is the length of values.\n    lengths is a new List of Number.\n    For each i from 1 to count:\n        lengths gains 1.\n    For each i from 1 to count:\n        For each j from 1 to i minus 1:\n            If the item of values at j is less than the item of values at i:\n                If (the item of lengths at j) plus 1 is greater than the item of lengths at i:\n                    The item of lengths at i becomes (the item of lengths at j) plus 1.\n    best is 0.\n    For each entry in lengths:\n        If entry is greater than best:\n            best becomes entry.\n    The answer is best.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        numbers is a new List of Number.\n        For each word in the pieces of line by \" \":\n            If word is not empty:\n                numbers gains the number of word.\n        The program prints the longest rising run of numbers.\n",
+    "output_tokens": 2223,
+    "thinking_tokens": 1881,
+    "cost": 0.0013075299999999999
+   }
+  ]
+ },
+ {
+  "task": "edit-distance",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads lines of two words each and prints their Levenshtein distance, one per line.\n\nThe distance of a Text called first to a Text called second is a Number:\n    n is the length of first.\n    m is the length of second.\n    previous is a new List of Number.\n    For each j from 0 to m:\n        previous gains j.\n    For each i from 1 to n:\n        current is a new List of Number.\n        current gains i.\n        ca is the byte of first at i.\n        For each j from 1 to m:\n            cb is the byte of second at j.\n            cost is 1.\n            If ca is cb:\n                cost becomes 0.\n            diagonal is the item of previous at j plus cost.\n            down is the item of previous at (j plus 1) plus 1.\n            left is the item of current at j plus 1.\n            best is the minimum of diagonal and down.\n            best becomes the minimum of best and left.\n            current gains best.\n        previous becomes current.\n    The answer is the item of previous at (m plus 1).\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        first is the item of words at 1.\n        second is the item of words at 2.\n        The program prints the distance of first to second.\n",
+    "output_tokens": 3428,
+    "thinking_tokens": 3031,
+    "cost": 0.0019108299999999999
+   }
+  ]
+ },
+ {
+  "task": "rpn",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates reverse Polish notation, one expression per line. Prints the result or \"error\".\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        stack is a new List of Number.\n        failed is false.\n        tokens is the pieces of line by \" \".\n        For each token in tokens:\n            If failed is false:\n                If token is \"+\" or token is \"-\" or token is \"*\" or token is \"/\":\n                    If the length of stack is less than 2:\n                        failed becomes true.\n                    Otherwise:\n                        right is the item of stack at (the length of stack).\n                        stack shrinks to (the length of stack minus 1).\n                        left is the item of stack at (the length of stack).\n                        stack shrinks to (the length of stack minus 1).\n                        If token is \"+\":\n                            stack gains left plus right.\n                        Otherwise, if token is \"-\":\n                            stack gains left minus right.\n                        Otherwise, if token is \"*\":\n                            stack gains left times right.\n                        Otherwise:\n                            If right is 0:\n                                failed becomes true.\n                            Otherwise:\n                                stack gains left divided by right.\n                Otherwise:\n                    stack gains the number of token.\n        If failed is false:\n            If the length of stack is not 1:\n                failed becomes true.\n        If failed is true:\n            The program prints \"error\".\n        Otherwise:\n            The program prints the item of stack at 1.\n",
+    "output_tokens": 465,
+    "thinking_tokens": 0,
+    "cost": 0.00043973000000000005
+   }
+  ]
+ },
+ {
+  "task": "maze",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the fewest steps from S to E on a grid read from the input, or \"no path\".\n\nThe program runs:\n    cells is a new List of Text.\n    width is 0.\n    height is 0.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            height becomes height plus 1.\n            If width is 0:\n                width becomes the length of line.\n            For each c from 1 to the length of line:\n                cells gains the slice of line from c to c.\n    total is the length of cells.\n    start is 0.\n    goal is 0.\n    For each i from 1 to total:\n        If the item of cells at i is \"S\":\n            start becomes i.\n        If the item of cells at i is \"E\":\n            goal becomes i.\n    dist is a new List of Number.\n    For each i from 1 to total:\n        dist gains 0.\n    The item of dist at start becomes 1.\n    queue is a new List of Number.\n    queue gains start.\n    head is 1.\n    While head is at most the length of queue:\n        current is the item of queue at head.\n        head becomes head plus 1.\n        row is (current minus 1) divided by width.\n        col is (current minus 1) modulo width.\n        candidates is a new List of Number.\n        If row is greater than 0:\n            candidates gains (current minus width).\n        If row plus 1 is less than height:\n            candidates gains (current plus width).\n        If col is greater than 0:\n            candidates gains (current minus 1).\n        If col plus 1 is less than width:\n            candidates gains (current plus 1).\n        For each n in candidates:\n            If the item of cells at n is not \"#\" and the item of dist at n is 0:\n                The item of dist at n becomes (the item of dist at current) plus 1.\n                queue gains n.\n    If the item of dist at goal is 0:\n        The program prints \"no path\".\n    Otherwise:\n        steps is (the item of dist at goal) minus 1.\n        The program prints steps.\n",
+    "output_tokens": 5158,
+    "thinking_tokens": 4527,
+    "cost": 0.0027772300000000003
+   }
+  ]
+ },
+ {
+  "task": "bank",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Keeps bank accounts. Commands: \"open NAME\", \"deposit NAME AMOUNT\", \"transfer FROM TO AMOUNT\".\n\nAn Account has a Text called name and a Number called balance.\n\nAn Account called account deposits a Number called amount:\n    The balance of account becomes the balance of account plus amount.\n\nAn Account called payer sends a Number called amount to an Account called payee:\n    The balance of payer becomes the balance of payer minus amount.\n    The balance of payee becomes the balance of payee plus amount.\n\nThe place of a Text called wanted in a List of Account called accounts is a Number:\n    For each i from 1 to the length of accounts:\n        If the name of the item of accounts at i is wanted:\n            The answer is i.\n    The answer is 0.\n\nThe program runs:\n    accounts is a new List of Account.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            words is the pieces of line by \" \".\n            command is the item of words at 1.\n            If command is \"open\":\n                owner is the item of words at 2.\n                found is the place of owner in accounts.\n                If found is not 0:\n                    The program prints owner followed by \" already exists\".\n                Otherwise:\n                    accounts gains a new Account with name owner, and balance 0.\n            Otherwise, if command is \"deposit\":\n                target is the item of words at 2.\n                amount is the number of the item of words at 3.\n                account is the item of accounts at (the place of target in accounts).\n                account deposits amount.\n            Otherwise, if command is \"transfer\":\n                source is the item of words at 2.\n                target is the item of words at 3.\n                amount is the number of the item of words at 4.\n                payer is the item of accounts at (the place of source in accounts).\n                payee is the item of accounts at (the place of target in accounts).\n                If amount is greater than the balance of payer:\n                    The program prints source followed by \" has insufficient funds\".\n                Otherwise:\n                    payer sends amount to payee.\n    For each account in accounts:\n        The program prints the name of account followed by \": \" followed by the balance of account.\n",
+    "output_tokens": 5804,
+    "thinking_tokens": 5117,
+    "cost": 0.0031282300000000005
+   }
+  ]
+ },
+ {
+  "task": "life",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Conway's Game of Life. The first line is the number of generations, and the rest is the grid. The grid is padded with dead cells so that neighbours never fall outside it.\n\nThe program runs:\n    generations is the number of the line of the program.\n    rows is a new List of Text.\n    While the program is not exhausted:\n        line is the line of the program.\n        If the length of line is greater than 0:\n            rows gains line.\n    height is the length of rows.\n    width is the length of the item of rows at 1.\n    stride is width plus 2.\n    total is stride times (height plus 2).\n    cells is a new List of Number.\n    For each i from 1 to total:\n        cells gains 0.\n    For each r from 1 to height:\n        line is the item of rows at r.\n        For each c from 1 to width:\n            If the slice of line from c to c is \"#\":\n                The item of cells at (r times stride plus c plus 1) becomes 1.\n    For each g from 1 to generations:\n        after is a new List of Number.\n        For each i from 1 to total:\n            after gains 0.\n        For each r from 1 to height:\n            For each c from 1 to width:\n                count is 0.\n                For each dr from 0 to 2:\n                    For each dc from 0 to 2:\n                        index is (r plus dr minus 1) times stride plus c plus dc.\n                        count becomes count plus the item of cells at index.\n                alive is the item of cells at (r times stride plus c plus 1).\n                count becomes count minus alive.\n                If count is 3 or (alive is 1 and count is 2):\n                    The item of after at (r times stride plus c plus 1) becomes 1.\n        For each i from 1 to total:\n            The item of cells at i becomes the item of after at i.\n    For each r from 1 to height:\n        line is \"\".\n        For each c from 1 to width:\n            If the item of cells at (r times stride plus c plus 1) is 1:\n                line becomes line followed by \"#\".\n            Otherwise:\n                line becomes line followed by \".\".\n        The program prints line.\n",
+    "output_tokens": 6030,
+    "thinking_tokens": 5366,
+    "cost": 0.00321843
+   }
+  ]
+ },
+ {
+  "task": "anagrams",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Groups anagrams. Each word gets a signature: how many times each letter a to z occurs.\n\nThe signature of a Text called word is a Text:\n    counts is a new List of Number.\n    For each i from 1 to 26:\n        counts gains 0.\n    For each i from 1 to the length of word:\n        index is (the byte of word at i) minus 96.\n        The item of counts at index becomes the item of counts at index plus 1.\n    parts is a new List of Text.\n    For each count in counts:\n        parts gains the text of count.\n    The answer is the joining of parts with \",\".\n\nThe place of a Text called key in a List of Text called keys is a Number:\n    For each i from 1 to the length of keys:\n        If the item of keys at i is key:\n            The answer is i.\n    The answer is 0.\n\nThe program runs:\n    keys is a new List of Text.\n    members is a new List of List of Text.\n    For each line in the lines of the input of the program:\n        For each word in the pieces of line by \" \":\n            If word is not empty:\n                key is the signature of word.\n                place is the place of key in keys.\n                If place is 0:\n                    keys gains key.\n                    fresh is a new List of Text.\n                    fresh gains word.\n                    members gains fresh.\n                Otherwise:\n                    group is the item of members at place.\n                    group gains word.\n    For each group in members:\n        The program prints the joining of group with \" \".\n",
+    "output_tokens": 2373,
+    "thinking_tokens": 1915,
+    "cost": 0.00138913
+   }
+  ]
+ },
+ {
+  "task": "intervals",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Merges overlapping or touching intervals. Each input line is \"start end\". Prints the merged intervals ordered by start.\n\nA Span has a Number called start and a Number called finish.\n\nThe program runs:\n    spans is a new List of Span.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            parts is the pieces of line by \" \".\n            spans gains a new Span with start the number of the item of parts at 1 and finish the number of the item of parts at 2.\n    count is the length of spans.\n    used is a new List of Truth.\n    For each i from 1 to count:\n        used gains false.\n    order is a new List of Number.\n    For each i from 1 to count:\n        best is 0.\n        For each j from 1 to count:\n            If the item of used at j is false:\n                If best is 0:\n                    best becomes j.\n                Otherwise, if the start of the item of spans at j is less than the start of the item of spans at best:\n                    best becomes j.\n        order gains best.\n        The item of used at best becomes true.\n    curStart is 0.\n    curFinish is 0.\n    started is false.\n    For each k in order:\n        s is the start of the item of spans at k.\n        f is the finish of the item of spans at k.\n        If started is false:\n            curStart becomes s.\n            curFinish becomes f.\n            started becomes true.\n        Otherwise, if s is at most curFinish:\n            If f is greater than curFinish:\n                curFinish becomes f.\n        Otherwise:\n            The program prints curStart followed by \" \" followed by curFinish.\n            curStart becomes s.\n            curFinish becomes f.\n    If started is true:\n        The program prints curStart followed by \" \" followed by curFinish.\n",
+    "output_tokens": 3663,
+    "thinking_tokens": 3105,
+    "cost": 0.0020307299999999997
+   }
+  ]
+ },
+ {
+  "task": "bases",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads lines like \"ff 16 2\" and prints the number in the target base, in lower case.\n\nThe digit-letters is \"0123456789abcdef\".\n\nThe digit value of a Text called symbol is a Number:\n    The answer is (the position of symbol in the digit-letters) minus 1.\n\nThe reading of a Text called word in a Number called source is a Number:\n    result is 0.\n    For each i from 1 to the length of word:\n        symbol is the slice of word from i to i.\n        result becomes result times source plus the digit value of symbol.\n    The answer is result.\n\nThe spelling of a Number called amount in a Number called target is a Text:\n    If amount is 0:\n        The answer is \"0\".\n    result is \"\".\n    rest is amount.\n    While rest is greater than 0:\n        digit is rest modulo target.\n        result becomes (the slice of the digit-letters from (digit plus 1) to (digit plus 1)) followed by result.\n        rest becomes rest divided by target.\n    The answer is result.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is empty:\n            The loop continues.\n        parts is the pieces of line by \" \".\n        word is the item of parts at 1.\n        from-base is the number of the item of parts at 2.\n        to-base is the number of the item of parts at 3.\n        value is the reading of word in from-base.\n        The program prints the spelling of value in to-base.\n",
+    "output_tokens": 4454,
+    "thinking_tokens": 3992,
+    "cost": 0.00242763
+   }
+  ]
+ },
+ {
+  "task": "expressions",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates one arithmetic expression per input line. Numbers are non-negative, * binds tighter than + and -, and + and - group to the left.\n\nA Parser has a Text called source and a Number called position.\n\nA Parser called parser is finished:\n    The answer is the position of parser is greater than the length of the source of parser.\n\nA Parser called parser advances:\n    The position of parser becomes the position of parser plus 1.\n\nNote: Returns the next character, or \"\" at the end.\nThe next of a Parser called parser is a Text:\n    If parser is finished:\n        The answer is \"\".\n    here is the position of parser.\n    The answer is the slice of the source of parser from here to here.\n\nNote: A parenthesized expression or a number.\nThe factor of a Parser called parser is a Number:\n    If the next of parser is \"(\":\n        parser advances.\n        inner is the expression of parser.\n        parser advances.\n        The answer is inner.\n    value is 0.\n    While the next of parser is numeric:\n        value becomes value times 10 plus the number of the next of parser.\n        parser advances.\n    The answer is value.\n\nThe term of a Parser called parser is a Number:\n    value is the factor of parser.\n    While the next of parser is \"*\":\n        parser advances.\n        value becomes value times the factor of parser.\n    The answer is value.\n\nThe expression of a Parser called parser is a Number:\n    value is the term of parser.\n    While the next of parser is \"+\" or the next of parser is \"-\":\n        If the next of parser is \"+\":\n            parser advances.\n            value becomes value plus the term of parser.\n        Otherwise:\n            parser advances.\n            value becomes value minus the term of parser.\n    The answer is value.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        parts is the pieces of line by \" \".\n        typed is the joining of parts with \"\".\n        parser is a new Parser with source typed and position 1.\n        The program prints the expression of parser.\n",
+    "output_tokens": 4774,
+    "thinking_tokens": 4142,
+    "cost": 0.00259203
+   }
+  ]
+ },
+ {
+  "task": "invoice",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads lines such as \"coffee,2,450\" (name, quantity, unit price in cents) and prints each cost in dollars, then the total.\n\nThe money of a Number called cents is a Text:\n    dollars is cents divided by 100.\n    rest is cents modulo 100.\n    If rest is less than 10:\n        The answer is the text of dollars followed by \".0\" followed by the text of rest.\n    Otherwise:\n        The answer is the text of dollars followed by \".\" followed by the text of rest.\n\nThe program runs:\n    total is 0.\n    For each line in the lines of the input of the program:\n        If line is not \"\":\n            parts is the pieces of line by \",\".\n            name is the item of parts at 1.\n            quantity is the number of the item of parts at 2.\n            price is the number of the item of parts at 3.\n            cost is quantity times price.\n            total becomes total plus cost.\n            The program prints name followed by \": \" followed by the money of cost.\n    The program prints \"Total: \" followed by the money of total.\n",
+    "output_tokens": 2546,
+    "thinking_tokens": 2214,
+    "cost": 0.0014796299999999998
+   }
+  ]
+ },
+ {
+  "task": "queens",
+  "language": "epp",
+  "trial": 1,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line holding a number N, prints the number of ways to place N queens on an N by N board so that no two attack each other.\n\nA Number called column is safe for a List of Number called columns:\n    rows is the length of columns.\n    For each i from 1 to rows:\n        placed is the item of columns at i.\n        gap is (rows plus 1) minus i.\n        diff is placed minus column.\n        If placed is column or diff is gap or diff is 0 minus gap:\n            The answer is false.\n    The answer is true.\n\nThe completions of a Number called size with a List of Number called columns is a Number:\n    Note: columns holds the column of the queen in each row placed so far.\n    If the length of columns is size:\n        The answer is 1.\n    total is 0.\n    For each column from 1 to size:\n        If column is safe for columns:\n            columns gains column.\n            total becomes total plus the completions of size with columns.\n            columns shrinks to (the length of columns minus 1).\n    The answer is total.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is empty:\n            The loop continues.\n        size is the number of line.\n        queens is a new List of Number.\n        The program prints the completions of size with queens.\n",
+    "output_tokens": 4976,
+    "thinking_tokens": 4581,
+    "cost": 0.0026818300000000005
+   }
+  ]
+ },
+ {
+  "task": "word-count",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Counts the words read from standard input and prints each word with its count, highest count first, then alphabetically.\n\nAn Entry has a Text called word and a Number called occurrences.\n\nAn Entry called entry is ranked higher than an Entry called other:\n    If the occurrences of entry is greater than the occurrences of other:\n        The answer is true.\n    If the occurrences of entry is less than the occurrences of other:\n        The answer is false.\n    first is the word of entry.\n    second is the word of other.\n    The answer is the order of first and second is less than 0.\n\nThe place of a Text called wanted in a List of Entry called entries is a Number:\n    For each i from 1 to the length of entries:\n        If the word of the item of entries at i is wanted:\n            The answer is i.\n    The answer is 0.\n\nThe program runs:\n    entries is a new List of Entry.\n    For each line in the lines of the input of the program:\n        For each word in the pieces of line by \" \":\n            If word is not empty:\n                place is the place of word in entries.\n                If place is 0:\n                    entries gains a new Entry with word word, and occurrences 1.\n                Otherwise:\n                    entry is the item of entries at place.\n                    The occurrences of entry becomes the occurrences of entry plus 1.\n    size is the length of entries.\n    limit is size minus 1.\n    For each pass from 1 to size:\n        For each i from 1 to limit:\n            left is the item of entries at i.\n            right is the item of entries at (i plus 1).\n            If right is ranked higher than left:\n                The item of entries at i becomes right.\n                The item of entries at (i plus 1) becomes left.\n    For each entry in entries:\n        The program prints the word of entry followed by \" \" followed by the occurrences of entry.\n",
+    "output_tokens": 6807,
+    "thinking_tokens": 6235,
+    "cost": 0.00354617
+   }
+  ]
+ },
+ {
+  "task": "roman",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Converts each number on its own line to an upper-case Roman numeral.\n\nThe roman numeral of a Number called n is a Text:\n    values is a new List of Number with 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1.\n    symbols is a new List of Text with \"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\".\n    result is \"\".\n    remaining is n.\n    For each i from 1 to the length of values:\n        While remaining is at least the item of values at i:\n            result becomes result followed by the item of symbols at i.\n            remaining becomes remaining minus the item of values at i.\n    The answer is result.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            value is the number of line.\n            The program prints the roman numeral of value.\n",
+    "output_tokens": 1630,
+    "thinking_tokens": 1325,
+    "cost": 0.00095729
+   }
+  ]
+ },
+ {
+  "task": "brackets",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints yes for each line whose brackets are balanced and correctly nested, otherwise no.\n\nA Text called text is balanced:\n    stack is a new List of Text.\n    For each i from 1 to the length of text:\n        ch is the slice of text from i to i.\n        If ch is \"(\" or ch is \"[\" or ch is \"{\":\n            stack gains ch.\n        Otherwise, if ch is \")\" or ch is \"]\" or ch is \"}\":\n            If stack is empty:\n                The answer is false.\n            top is the item of stack at (the length of stack).\n            If (ch is \")\" and top is not \"(\") or (ch is \"]\" and top is not \"[\") or (ch is \"}\" and top is not \"{\"):\n                The answer is false.\n            stack shrinks to (the length of stack minus 1).\n    The answer is the length of stack is 0.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is balanced:\n            The program prints \"yes\".\n        Otherwise:\n            The program prints \"no\".\n",
+    "output_tokens": 3117,
+    "thinking_tokens": 2781,
+    "cost": 0.0017013999999999998
+   }
+  ]
+ },
+ {
+  "task": "run-length",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:12: error: this definition must give an answer\n  hint: write 'The answer is ...'\n",
+    "code": "Note: Run-length encodes each line of the input: each run of equal letters becomes the letter followed by the run's length.\n\nThe encoding of a Text called line is a Text:\n    result is a new List of Text.\n    size is the length of line.\n    i is 1.\n    While i is at most size:\n        letter is the slice of line from i to i.\n        run is 1.\n        While i plus run is at most size:\n            If the slice of line from (i plus run) to (i plus run) is not letter:\n                The work ends.\n            run becomes run plus 1.\n        result gains letter followed by the text of run.\n        i becomes i plus run.\n    The answer is the joining of result with \"\".\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        The program prints the encoding of line.\n",
+    "output_tokens": 250,
+    "thinking_tokens": 0,
+    "cost": 0.00026736
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Run-length encodes each line of the input: each run of equal letters becomes the letter followed by the run's length.\n\nThe encoding of a Text called line is a Text:\n    result is a new List of Text.\n    size is the length of line.\n    i is 1.\n    While i is at most size:\n        letter is the slice of line from i to i.\n        run is 1.\n        While i plus run is at most size and the slice of line from (i plus run) to (i plus run) is letter:\n            run becomes run plus 1.\n        result gains letter followed by the text of run.\n        i becomes i plus run.\n    The answer is the joining of result with \"\".\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        The program prints the encoding of line.\n",
+    "output_tokens": 1470,
+    "thinking_tokens": 1231,
+    "cost": 0.00099023
+   }
+  ]
+ },
+ {
+  "task": "caesar",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Shifts the letters of each line after the first by the number on the first line. Other characters are kept.\n\nThe shifted of a Text called text by a Number called shift is a Text:\n    offset is shift modulo 26.\n    offset becomes (offset plus 26) modulo 26.\n    result is \"\".\n    For each i from 1 to the length of text:\n        code is the byte of text at i.\n        If code is at least 65 and code is at most 90:\n            result becomes result followed by the character of (((code minus 65) plus offset) modulo 26 plus 65).\n        Otherwise, if code is at least 97 and code is at most 122:\n            result becomes result followed by the character of (((code minus 97) plus offset) modulo 26 plus 97).\n        Otherwise:\n            result becomes result followed by the slice of text from i to i.\n    The answer is result.\n\nThe program runs:\n    shift is the number of the line of the program.\n    While the program is not exhausted:\n        row is the line of the program.\n        The program prints the shifted of row by shift.\n",
+    "output_tokens": 3670,
+    "thinking_tokens": 3332,
+    "cost": 0.0019772599999999998
+   }
+  ]
+ },
+ {
+  "task": "gcd-lcm",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads pairs of numbers, one pair per line, and prints their greatest common divisor and least common multiple.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        numbers is a new List of Number.\n        For each word in words:\n            If word is not empty:\n                numbers gains the number of word.\n        If the length of numbers is less than 2:\n            The loop continues.\n        first is the item of numbers at 1.\n        second is the item of numbers at 2.\n        x is first.\n        y is second.\n        While y is not 0:\n            r is x modulo y.\n            x becomes y.\n            y becomes r.\n        gcd is x.\n        lcm is (first divided by gcd) times second.\n        The program prints gcd followed by \" \" followed by lcm.\n",
+    "output_tokens": 1367,
+    "thinking_tokens": 1100,
+    "cost": 0.00082625
+   }
+  ]
+ },
+ {
+  "task": "factors",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each number on a line, prints it followed by its prime factors, smallest first, joined by \" x \".\n\nThe factors of a Number called n is a Text:\n    result is a new List of Text.\n    rest is n.\n    divisor is 2.\n    While divisor times divisor is at most rest:\n        While rest modulo divisor is 0:\n            result gains the text of divisor.\n            rest becomes rest divided by divisor.\n        divisor becomes divisor plus 1.\n    If rest is greater than 1:\n        result gains the text of rest.\n    The answer is the joining of result with \" x \".\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is empty:\n            The loop continues.\n        n is the number of line.\n        The program prints the text of n followed by \" = \" followed by the factors of n.\n",
+    "output_tokens": 1404,
+    "thinking_tokens": 1136,
+    "cost": 0.0008450300000000001
+   }
+  ]
+ },
+ {
+  "task": "transpose",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints the transpose of a matrix read from the input. Each line is a row of numbers separated by single spaces.\n\nThe program runs:\n    rows is a new List of List of Number.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            cells is a new List of Number.\n            For each word in the pieces of line by \" \":\n                If word is not empty:\n                    cells gains the number of word.\n            rows gains cells.\n    If rows is not empty:\n        columns is the length of the item of rows at 1.\n        For each c from 1 to columns:\n            parts is a new List of Text.\n            For each r from 1 to the length of rows:\n                parts gains the text of (the item of (the item of rows at r) at c).\n            The program prints the joining of parts with \" \".\n",
+    "output_tokens": 2108,
+    "thinking_tokens": 1852,
+    "cost": 0.0011963299999999998
+   }
+  ]
+ },
+ {
+  "task": "increasing",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line of numbers, prints the length of the longest strictly increasing subsequence. Uses patience sorting: tails holds the smallest tail of an increasing run of each length.\n\nThe lis of a List of Number called values is a Number:\n    tails is a new List of Number.\n    For each value in values:\n        low is 1.\n        high is the length of tails.\n        While low is at most high:\n            middle is (low plus high) divided by 2.\n            If the item of tails at middle is less than value:\n                low becomes middle plus 1.\n            Otherwise:\n                high becomes middle minus 1.\n        If low is greater than the length of tails:\n            tails gains value.\n        Otherwise:\n            The item of tails at low becomes value.\n    The answer is the length of tails.\n\nThe numbers of a Text called line is a List of Number:\n    result is a new List of Number.\n    For each word in the pieces of line by \" \":\n        If word is not empty:\n            result gains the number of word.\n    The answer is result.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        values is the numbers of line.\n        The program prints the lis of values.\n",
+    "output_tokens": 368,
+    "thinking_tokens": 0,
+    "cost": 0.00032683
+   }
+  ]
+ },
+ {
+  "task": "edit-distance",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line with two words, prints their Levenshtein distance.\n\nThe distance of a Text called source to a Text called target is a Number:\n    source-length is the length of source.\n    target-length is the length of target.\n    previous is a new List of Number.\n    For each j from 0 to target-length:\n        previous gains j.\n    For each i from 1 to source-length:\n        current is a new List of Number.\n        current gains i.\n        For each j from 1 to target-length:\n            cost is 1.\n            If the byte of source at i is the byte of target at j:\n                cost becomes 0.\n            diagonal is (the item of previous at j) plus cost.\n            upward is (the item of previous at (j plus 1)) plus 1.\n            leftward is (the item of current at j) plus 1.\n            best is the minimum of diagonal and upward.\n            best becomes the minimum of best and leftward.\n            current gains best.\n        previous becomes current.\n    The answer is the item of previous at (target-length plus 1).\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If the length of line is greater than 0:\n            words is the pieces of line by \" \".\n            left is the item of words at 1.\n            right is the item of words at 2.\n            The program prints the distance of left to right.\n",
+    "output_tokens": 3837,
+    "thinking_tokens": 3425,
+    "cost": 0.0020611699999999998
+   }
+  ]
+ },
+ {
+  "task": "rpn",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:29: error: nothing is called 'result' here\n  hint: introduce it first: result is 0.\n",
+    "code": "Note: Evaluates reverse Polish notation, one expression per line.\n\nThe program runs:\n    While the program is not exhausted:\n        line is the line of the program.\n        The program prints the evaluation of line.\n\nThe evaluation of a Text called line is a Text:\n    stack is a new List of Number.\n    For each token in the pieces of line by \" \":\n        If token is not empty:\n            If token is \"+\" or token is \"-\" or token is \"*\" or token is \"/\":\n                If the length of stack is less than 2:\n                    The answer is \"error\".\n                count is the length of stack.\n                right is the item of stack at count.\n                left is the item of stack at (count minus 1).\n                stack shrinks to (count minus 2).\n                If token is \"/\" and right is 0:\n                    The answer is \"error\".\n                If token is \"+\":\n                    result is left plus right.\n                Otherwise, if token is \"-\":\n                    result is left minus right.\n                Otherwise, if token is \"*\":\n                    result is left times right.\n                Otherwise:\n                    result is left divided by right.\n                stack gains result.\n            Otherwise:\n                stack gains the number of token.\n    If the length of stack is not 1:\n        The answer is \"error\".\n    The answer is the text of the item of stack at 1.\n",
+    "output_tokens": 2535,
+    "thinking_tokens": 2130,
+    "cost": 0.0014109099999999998
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates reverse Polish notation, one expression per line.\n\nThe program runs:\n    While the program is not exhausted:\n        line is the line of the program.\n        The program prints the evaluation of line.\n\nThe evaluation of a Text called line is a Text:\n    stack is a new List of Number.\n    For each token in the pieces of line by \" \":\n        If token is not empty:\n            If token is \"+\" or token is \"-\" or token is \"*\" or token is \"/\":\n                If the length of stack is less than 2:\n                    The answer is \"error\".\n                count is the length of stack.\n                right is the item of stack at count.\n                left is the item of stack at (count minus 1).\n                stack shrinks to (count minus 2).\n                If token is \"/\" and right is 0:\n                    The answer is \"error\".\n                result is 0.\n                If token is \"+\":\n                    result becomes left plus right.\n                Otherwise, if token is \"-\":\n                    result becomes left minus right.\n                Otherwise, if token is \"*\":\n                    result becomes left times right.\n                Otherwise:\n                    result becomes left divided by right.\n                stack gains result.\n            Otherwise:\n                stack gains the number of token.\n    If the length of stack is not 1:\n        The answer is \"error\".\n    The answer is the text of the item of stack at 1.\n",
+    "output_tokens": 1101,
+    "thinking_tokens": 681,
+    "cost": 0.00085013
+   }
+  ]
+ },
+ {
+  "task": "maze",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Reads a grid of S, E, # and . and prints the fewest steps from S to E, or \"no path\".\n\nThe program runs:\n    grid is a new List of Text.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            grid gains line.\n    height is the length of grid.\n    width is the length of the item of grid at 1.\n    total is height times width.\n    flat is a new List of Text.\n    For each line in grid:\n        For each c from 1 to width:\n            flat gains the slice of line from c to c.\n    start is 0.\n    finish is 0.\n    For each i from 1 to total:\n        If the item of flat at i is \"S\":\n            start becomes i.\n        If the item of flat at i is \"E\":\n            finish becomes i.\n    Note: dist holds the steps plus 1 for each cell, so 0 means not yet reached.\n    dist is a new List of Number.\n    For each i from 1 to total:\n        dist gains 0.\n    The item of dist at start becomes 1.\n    queue is a new List of Number.\n    queue gains start.\n    head is 1.\n    While head is at most the length of queue:\n        current is the item of queue at head.\n        head becomes head plus 1.\n        row is (current minus 1) divided by width plus 1.\n        column is (current minus 1) modulo width plus 1.\n        For each k from 1 to 4:\n            nr is row.\n            nc is column.\n            If k is 1:\n                nr becomes row minus 1.\n            Otherwise, if k is 2:\n                nr becomes row plus 1.\n            Otherwise, if k is 3:\n                nc becomes column minus 1.\n            Otherwise:\n                nc becomes column plus 1.\n            If nr is at least 1 and nr is at most height and nc is at least 1 and nc is at most width:\n                target is (nr minus 1) times width plus nc.\n                If the item of flat at target is not \"#\" and the item of dist at target is 0:\n                    The item of dist at target becomes the item of dist at current plus 1.\n                    queue gains target.\n    If the item of dist at finish is 0:\n        The program prints \"no path\".\n    Otherwise:\n        The program prints the item of dist at finish minus 1.\n",
+    "output_tokens": 3581,
+    "thinking_tokens": 2858,
+    "cost": 0.0019332499999999999
+   }
+  ]
+ },
+ {
+  "task": "bank",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "compile",
+    "feedback": "program.epp:28: error: expected '.' but found 'Otherwise'\n  hint: every sentence ends with a period; put parentheses around a nested expression\n",
+    "code": "Note: Keeps bank accounts. Commands: \"open NAME\", \"deposit NAME AMOUNT\", \"transfer FROM TO AMOUNT\".\n\nAn Account has a Text called name and a Number called balance.\n\nAn Account called account takes a Number called amount:\n    The balance of account becomes the balance of account plus amount.\n\nAn Account called account gives a Number called amount:\n    The balance of account becomes the balance of account minus amount.\n\nNote: There is no null, so a search answers with a position, or 0 if nothing is found.\nThe place of a Text called wanted in a List of Account called accounts is a Number:\n    For each i from 1 to the length of accounts:\n        If the name of the item of accounts at i is wanted:\n            The answer is i.\n    The answer is 0.\n\nThe program runs:\n    accounts is a new List of Account.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        command is the item of words at 1.\n        If command is \"open\":\n            person is the item of words at 2.\n            place is the place of person in accounts.\n            If place is not 0:\n                The program prints person followed by \" already exists.\"\n            Otherwise:\n                accounts gains a new Account with name person and balance 0.\n        Otherwise, if command is \"deposit\":\n            person is the item of words at 2.\n            amount is the number of the item of words at 3.\n            place is the place of person in accounts.\n            account is the item of accounts at place.\n            account takes amount.\n        Otherwise, if command is \"transfer\":\n            sender is the item of words at 2.\n            recipient is the item of words at 3.\n            amount is the number of the item of words at 4.\n            sender-place is the place of sender in accounts.\n            recipient-place is the place of recipient in accounts.\n            giver is the item of accounts at sender-place.\n            If the balance of giver is less than amount:\n                The program prints sender followed by \" has insufficient funds.\"\n            Otherwise:\n                giver gives amount.\n                receiver is the item of accounts at recipient-place.\n                receiver takes amount.\n    For each account in accounts:\n        The program prints the name of account followed by \": \" followed by the balance of account.\n",
+    "output_tokens": 4965,
+    "thinking_tokens": 4258,
+    "cost": 0.00262665
+   },
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Keeps bank accounts. Commands: \"open NAME\", \"deposit NAME AMOUNT\", \"transfer FROM TO AMOUNT\".\n\nAn Account has a Text called name and a Number called balance.\n\nAn Account called account takes a Number called amount:\n    The balance of account becomes the balance of account plus amount.\n\nAn Account called account gives a Number called amount:\n    The balance of account becomes the balance of account minus amount.\n\nNote: There is no null, so a search answers with a position, or 0 if nothing is found.\nThe position of a Text called wanted in a List of Account called accounts is a Number:\n    For each i from 1 to the length of accounts:\n        If the name of the item of accounts at i is wanted:\n            The answer is i.\n    The answer is 0.\n\nThe program runs:\n    accounts is a new List of Account.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        command is the item of words at 1.\n        If command is \"open\":\n            person is the item of words at 2.\n            found is the position of person in accounts.\n            If found is 0:\n                accounts gains a new Account with name person, balance 0.\n            If found is not 0:\n                The program prints person followed by \" already exists\".\n        If command is \"deposit\":\n            person is the item of words at 2.\n            amount is the number of the item of words at 3.\n            where is the position of person in accounts.\n            account is the item of accounts at where.\n            account takes amount.\n        If command is \"transfer\":\n            sender is the item of words at 2.\n            recipient is the item of words at 3.\n            amount is the number of the item of words at 4.\n            giver is the item of accounts at (the position of sender in accounts).\n            receiver is the item of accounts at (the position of recipient in accounts).\n            enough is the balance of giver is at least amount.\n            If enough is true:\n                giver gives amount.\n                receiver takes amount.\n            If enough is false:\n                The program prints sender followed by \" has insufficient funds\".\n    For each account in accounts:\n        The program prints the name of account followed by \": \" followed by the balance of account.\n",
+    "output_tokens": 3909,
+    "thinking_tokens": 3228,
+    "cost": 0.0023365300000000003
+   }
+  ]
+ },
+ {
+  "task": "life",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Plays Conway's Game of Life. The first line is the number of generations; the rest is the grid.\n\nThe cell of a List of Text called grid at a Number called row and a Number called column is a Number:\n    If row is less than 1 or row is greater than the length of grid:\n        The answer is 0.\n    If column is less than 1 or column is greater than the length of (the item of grid at row):\n        The answer is 0.\n    If the byte of (the item of grid at row) at column is 35:\n        The answer is 1.\n    The answer is 0.\n\nThe neighbours of a List of Text called grid at a Number called row and a Number called column is a Number:\n    count is 0.\n    For each dr from 0 to 2:\n        For each dc from 0 to 2:\n            If dr is not 1 or dc is not 1:\n                count becomes count plus the cell of grid at (row minus 1 plus dr) and (column minus 1 plus dc).\n    The answer is count.\n\nThe program runs:\n    generations is the number of the line of the program.\n    grid is a new List of Text.\n    While the program is not exhausted:\n        raw is the line of the program.\n        If raw is not empty:\n            grid gains raw.\n    For each turn from 1 to generations:\n        future is a new List of Text.\n        For each row from 1 to the length of grid:\n            built is \"\".\n            For each column from 1 to the length of (the item of grid at row):\n                n is the neighbours of grid at row and column.\n                alive is the cell of grid at row and column.\n                If n is 3 or (alive is 1 and n is 2):\n                    built becomes built followed by \"#\".\n                Otherwise:\n                    built becomes built followed by \".\".\n            future gains built.\n        grid becomes future.\n    For each text in grid:\n        The program prints text.\n",
+    "output_tokens": 5101,
+    "thinking_tokens": 4522,
+    "cost": 0.0026935199999999996
+   }
+  ]
+ },
+ {
+  "task": "anagrams",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Groups the words of the input that are anagrams of each other. Groups are printed in the order of their first word.\n\nThe signature of a Text called word is a Text:\n    result is \"\".\n    For each code from 97 to 122:\n        count is 0.\n        For each i from 1 to the length of word:\n            If the byte of word at i is code:\n                count becomes count plus 1.\n        result becomes result followed by the character of code followed by the text of count.\n    The answer is result.\n\nThe slot of a Text called key in a List of Text called keys is a Number:\n    For each i from 1 to the length of keys:\n        If the item of keys at i is key:\n            The answer is i.\n    The answer is 0.\n\nThe program runs:\n    keys is a new List of Text.\n    groups is a new List of List of Text.\n    For each line in the lines of the input of the program:\n        words is the pieces of line by \" \".\n        For each word in words:\n            If word is not empty:\n                key is the signature of word.\n                index is the slot of key in keys.\n                If index is 0:\n                    keys gains key.\n                    groups gains a new List of Text.\n                    index becomes the length of groups.\n                (the item of groups at index) gains word.\n    For each group in groups:\n        The program prints the joining of group with \" \".\n",
+    "output_tokens": 3694,
+    "thinking_tokens": 3287,
+    "cost": 0.0019899699999999998
+   }
+  ]
+ },
+ {
+  "task": "intervals",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Merges overlapping or touching intervals. Each input line is \"start end\", and the output lists the merged intervals ordered by start.\n\nAn Interval has a Number called start and a Number called finish.\n\nThe program runs:\n    intervals is a new List of Interval.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            parts is the pieces of line by \" \".\n            intervals gains a new Interval with start the number of the item of parts at 1, and finish the number of the item of parts at 2.\n    Note: Insertion sort by start.\n    For each i from 2 to the length of intervals:\n        current is the item of intervals at i.\n        j is i.\n        While j is greater than 1 and the start of (the item of intervals at (j minus 1)) is greater than the start of current:\n            The item of intervals at j becomes the item of intervals at (j minus 1).\n            j becomes j minus 1.\n        The item of intervals at j becomes current.\n    merged is a new List of Interval.\n    For each interval in intervals:\n        If merged is empty:\n            merged gains interval.\n        Otherwise:\n            last is the item of merged at (the length of merged).\n            If the start of interval is at most the finish of last:\n                If the finish of interval is greater than the finish of last:\n                    The finish of last becomes the finish of interval.\n            Otherwise:\n                merged gains interval.\n    For each interval in merged:\n        The program prints the start of interval followed by \" \" followed by the finish of interval.\n",
+    "output_tokens": 2312,
+    "thinking_tokens": 1825,
+    "cost": 0.0012985999999999998
+   }
+  ]
+ },
+ {
+  "task": "bases",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Converts each line \"number base target\" into the target base, in lower case.\n\nThe score of a Text called symbol is a Number:\n    The answer is (the position of symbol in \"0123456789abcdef\") minus 1.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is empty:\n            The loop continues.\n        parts is the pieces of line by \" \".\n        digits is the item of parts at 1.\n        source-base is the number of the item of parts at 2.\n        target-base is the number of the item of parts at 3.\n        amount is 0.\n        For each i from 1 to the length of digits:\n            symbol is the slice of digits from i to i.\n            amount becomes amount times source-base plus (the score of symbol).\n        result is \"\".\n        If amount is 0:\n            result becomes \"0\".\n        While amount is greater than 0:\n            remainder is amount modulo target-base.\n            result becomes (the slice of \"0123456789abcdef\" from (remainder plus 1) to (remainder plus 1)) followed by result.\n            amount becomes amount divided by target-base.\n        The program prints result.\n",
+    "output_tokens": 4235,
+    "thinking_tokens": 3872,
+    "cost": 0.00226018
+   }
+  ]
+ },
+ {
+  "task": "expressions",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Evaluates one arithmetic expression per input line, with + - * and parentheses.\n\nA Parser has a List of Text called items, and a Number called spot.\n\nA Parser called parser advances:\n    The spot of parser becomes the spot of parser plus 1.\n\nThe current of a Parser called parser is a Text:\n    tokens is the items of parser.\n    If the spot of parser is greater than the length of tokens:\n        The answer is \"\".\n    The answer is the item of tokens at (the spot of parser).\n\nThe split of a Text called line is a List of Text:\n    result is a new List of Text.\n    value is 0.\n    building is false.\n    For each i from 1 to the length of line:\n        code is the byte of line at i.\n        If code is at least 48 and code is at most 57:\n            value becomes value times 10 plus (code minus 48).\n            building becomes true.\n        Otherwise:\n            If building is true:\n                result gains the text of value.\n                value becomes 0.\n                building becomes false.\n            If code is not 32:\n                result gains the character of code.\n    If building is true:\n        result gains the text of value.\n    The answer is result.\n\nThe expression of a Parser called parser is a Number:\n    total is the term of parser.\n    token is the current of parser.\n    While token is \"+\" or token is \"-\":\n        parser advances.\n        right is the term of parser.\n        If token is \"+\":\n            total becomes total plus right.\n        Otherwise:\n            total becomes total minus right.\n        token becomes the current of parser.\n    The answer is total.\n\nThe term of a Parser called parser is a Number:\n    product is the factor of parser.\n    token is the current of parser.\n    While token is \"*\":\n        parser advances.\n        right is the factor of parser.\n        product becomes product times right.\n        token becomes the current of parser.\n    The answer is product.\n\nThe factor of a Parser called parser is a Number:\n    value is 0.\n    token is the current of parser.\n    If token is \"(\":\n        parser advances.\n        inner is the expression of parser.\n        value becomes inner.\n    Otherwise:\n        value becomes the number of token.\n    parser advances.\n    The answer is value.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        tokens is the split of line.\n        If tokens is not empty:\n            parser is a new Parser with items tokens and spot 1.\n            result is the expression of parser.\n            The program prints result.\n",
+    "output_tokens": 11721,
+    "thinking_tokens": 10947,
+    "cost": 0.0060036
+   }
+  ]
+ },
+ {
+  "task": "invoice",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: Prints each line's cost in dollars with two decimals, then the total.\n\nThe money of a Number called cents is a Text:\n    dollars is cents divided by 100.\n    rest is cents modulo 100.\n    digits is the text of rest.\n    If rest is less than 10:\n        digits becomes \"0\" followed by digits.\n    The answer is the text of dollars followed by \".\" followed by digits.\n\nThe program runs:\n    total is 0.\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            parts is the pieces of line by \",\".\n            name is the item of parts at 1.\n            quantity is the number of the item of parts at 2.\n            unit is the number of the item of parts at 3.\n            cost is quantity times unit.\n            total becomes total plus cost.\n            The program prints name followed by \": \" followed by the money of cost.\n    The program prints \"Total: \" followed by the money of total.\n",
+    "output_tokens": 1701,
+    "thinking_tokens": 1401,
+    "cost": 0.00099366
+   }
+  ]
+ },
+ {
+  "task": "queens",
+  "language": "epp",
+  "trial": 2,
+  "tries": [
+   {
+    "outcome": "pass",
+    "feedback": "",
+    "code": "Note: For each line holding a number N from 1 to 8, prints how many ways N queens fit on an N by N board with none attacking another.\n\nA Search has a Number called size, a Number called found, and a List of Number called columns.\n\nA Search called search tries a Number called row:\n    If row is greater than the size of search:\n        The found of search becomes the found of search plus 1.\n        The work ends.\n    cols is the columns of search.\n    For each column from 1 to the size of search:\n        safe is true.\n        For each earlier from 1 to row minus 1:\n            placed is the item of cols at earlier.\n            gap is row minus earlier.\n            If placed is column or (placed minus column) is gap or (placed minus column) is (0 minus gap):\n                safe becomes false.\n        If safe:\n            cols gains column.\n            search tries row plus 1.\n            cols shrinks to row minus 1.\n\nThe program runs:\n    For each line in the lines of the input of the program:\n        If line is not empty:\n            size is the number of line.\n            cols is a new List of Number.\n            search is a new Search with size size, found 0, and columns cols.\n            search tries 1.\n            The program prints the found of search.\n",
+    "output_tokens": 5023,
+    "thinking_tokens": 4640,
+    "cost": 0.00265403
+   }
+  ]
+ }
+]

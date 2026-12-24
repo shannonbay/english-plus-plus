@@ -1,0 +1,22 @@
+Note: Prints a multiplication table with aligned columns. The input is its size.
+
+The padding of a Text called text to a Number called width is a Text:
+    result is text.
+    While the length of result is less than width:
+        result becomes " " followed by result.
+    The answer is result.
+
+The program runs:
+    size is the number of the line of the program.
+    grid is a new List of List of Number.
+    For each row from 1 to size:
+        cells is a new List of Number.
+        For each column from 1 to size:
+            cells gains row times column.
+        grid gains cells.
+    width is the length of the text of (size times size).
+    For each cells in grid:
+        words is a new List of Text.
+        For each cell in cells:
+            words gains the padding of (the text of cell) to width.
+        The program prints the joining of words with " ".

@@ -1,0 +1,18 @@
+Note: Says for each line whether it reads the same backwards.
+
+The backwards of a Text called text is a Text:
+    letters is a new List of Text.
+    size is the length of text.
+    For each i from 1 to size:
+        letters gains the character of (the byte of text at (size minus i plus 1)).
+    The answer is the joining of letters with "".
+
+A Text called text is symmetrical:
+    The answer is text is the backwards of text.
+
+The program runs:
+    For each line in the lines of the input of the program:
+        If line is symmetrical:
+            The program prints line followed by ": yes".
+        Otherwise:
+            The program prints line followed by ": no".

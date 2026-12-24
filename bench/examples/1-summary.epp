@@ -1,0 +1,15 @@
+Note: Reads one number per line and prints how many there are, their sum and the largest.
+
+The program runs:
+    count is 0.
+    sum is 0.
+    largest is 0.
+    While the program is not exhausted:
+        value is the number of the line of the program.
+        If count is 0 or value is greater than largest:
+            largest becomes value.
+        count becomes count plus 1.
+        sum becomes sum plus value.
+    The program prints "count " followed by count.
+    The program prints "sum " followed by sum.
+    The program prints "largest " followed by largest.

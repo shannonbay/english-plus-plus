@@ -1,0 +1,28 @@
+Note: Moves a robot by letters: L and R turn, F goes forward. Other letters are skipped. Prints where it ends.
+
+A Robot has a Number called x, a Number called y, a Number called x-step, and a Number called y-step.
+
+A Robot called robot turns left:
+    old is the x-step of robot.
+    The x-step of robot becomes 0 minus the y-step of robot.
+    The y-step of robot becomes old.
+
+A Robot called robot moves a Number called distance:
+    The x of robot becomes the x of robot plus the x-step of robot times distance.
+    The y of robot becomes the y of robot plus the y-step of robot times distance.
+
+A Robot called robot obeys a Text called letter:
+    If letter is "L":
+        robot turns left.
+    Otherwise, if letter is "R":
+        For each i from 1 to 3:
+            robot turns left.
+    Otherwise, if letter is "F":
+        robot moves 1.
+
+The program runs:
+    robot is a new Robot with x 0, y 0, x-step 0, and y-step 1.
+    orders is the line of the program.
+    For each i from 1 to the length of orders:
+        robot obeys the slice of orders from i to i.
+    The program prints the x of robot followed by " " followed by the y of robot.

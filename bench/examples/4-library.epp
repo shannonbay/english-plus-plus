@@ -1,0 +1,38 @@
+Note: Keeps books that people borrow. Commands: "add TITLE COPIES", "borrow TITLE", "return TITLE".
+
+A Book has a Text called title, a Number called copies, and a Number called lent.
+
+A Book called book is available:
+    The answer is the lent of book is less than the copies of book.
+
+Note: There is no null, so a search answers with a position, or 0 if nothing is found.
+The place of a Text called title in a List of Book called books is a Number:
+    For each i from 1 to the length of books:
+        If the title of the item of books at i is title:
+            The answer is i.
+    The answer is 0.
+
+A Book called book leaves:
+    If book is not available:
+        The program prints "no copies of " followed by the title of book.
+        The work ends.
+    The lent of book becomes the lent of book plus 1.
+
+The program runs:
+    books is a new List of Book.
+    For each line in the lines of the input of the program:
+        words is the pieces of line by " ".
+        command is the item of words at 1.
+        title is the item of words at 2.
+        place is the place of title in books.
+        If command is "add":
+            books gains a new Book with title title, copies the number of the item of words at 3, and lent 0.
+        Otherwise, if place is 0:
+            The program prints "no such book: " followed by title.
+        Otherwise, if command is "borrow":
+            (the item of books at place) leaves.
+        Otherwise:
+            book is the item of books at place.
+            The lent of book becomes the lent of book minus 1.
+    For each book in books:
+        The program prints the title of book followed by " " followed by the lent of book followed by "/" followed by the copies of book.

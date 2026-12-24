@@ -1,0 +1,31 @@
+Note: The first line holds numbers in rising order. For each later line, prints the place of that number, or "absent".
+
+The numbers of a Text called line is a List of Number:
+    result is a new List of Number.
+    For each word in the pieces of line by " ":
+        If word is not empty:
+            result gains the number of word.
+    The answer is result.
+
+The place of a Number called wanted in a List of Number called values is a Number:
+    low is 1.
+    high is the length of values.
+    While low is at most high:
+        middle is (low plus high) divided by 2.
+        value is the item of values at middle.
+        If value is wanted:
+            The answer is middle.
+        If value is less than wanted:
+            low becomes middle plus 1.
+        Otherwise:
+            high becomes middle minus 1.
+    The answer is 0.
+
+The program runs:
+    values is the numbers of the line of the program.
+    While the program is not exhausted:
+        place is the place of (the number of the line of the program) in values.
+        If place is 0:
+            The program prints "absent".
+        Otherwise:
+            The program prints place.

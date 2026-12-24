@@ -1,0 +1,22 @@
+Note: Prints the prime numbers up to the number on the first line, on one line.
+
+The primes of a Number called limit is a List of Number:
+    crossed is a new List of Truth.
+    For each i from 1 to limit:
+        crossed gains false.
+    result is a new List of Number.
+    For each i from 2 to limit:
+        If the item of crossed at i is false:
+            result gains i.
+            multiple is i times i.
+            While multiple is at most limit:
+                The item of crossed at multiple becomes true.
+                multiple becomes multiple plus i.
+    The answer is result.
+
+The program runs:
+    limit is the number of the line of the program.
+    words is a new List of Text.
+    For each prime in the primes of limit:
+        words gains the text of prime.
+    The program prints the joining of words with " ".
